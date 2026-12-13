@@ -1,0 +1,1010 @@
+// แกนกลางของเว็บ Cloudy Pillow:
+// 1) เชื่อมต่อสต็อกสด Google Sheets (CLOUDY_API_URL)
+// 2) จัดการตะกร้าสินค้าแบบซิงค์ข้ามทุกหน้าด้วย localStorage (cloudy_pillow_cart)
+// 3) จัดการสมาชิก (cloudy_user)
+// 4) เสียงคลิก + เพลงคลอเบาๆ ต่อเนื่องข้ามหน้า (Ambient Lounge WAV + sessionStorage sync)
+// 5) เกล็ดหิมะธีมคริสต์มาสตกแบบธรรมชาติ + Header/Footer ระดับ Luxury Atelier
+
+window.CLOUDY_API_URL =
+  'https://script.google.com/macros/s/AKfycbxPTDSeVNgqaK2kkCJDMgkQonC00ZMnXPKdJn1uhGWOVlqE88ZuuBUnf7vcps9vWyDtqQ/exec';
+window.CLOUDY_LIVE_STOCK = null;
+
+(function () {
+  const CART_KEY = 'cloudy_pillow_cart';
+  const LEGACY_CART_KEY = 'cloudy_cart';
+  const USER_KEY = 'cloudy_user';
+  const ORDERS_KEY = 'cloudy_pillow_orders';
+  const REVIEWS_KEY = 'cloudy_reviews';
+  const FREE_SHIPPING_THRESHOLD = 599;
+  const BASE_SHIPPING_FEE = 50;
+
+  const SOUND_KEY = 'cloudy_sound_enabled';
+  const SNOW_KEY = 'cloudy_xmas_snow_enabled';
+  const BGM_ENABLED_KEY = 'cloudy_bgm_enabled';
+  const BGM_TIME_KEY = 'cloudy_bgm_time';
+  const BGM_TS_KEY = 'cloudy_bgm_ts';
+
+  let toastTimer = null;
+  let audioCtx = null;
+  let bgmAudioEl = null;
+  let bgmBlobUrl = null;
+  let bgmDurationSec = 28.235;
+  let bgmPendingPlay = false;
+
+  function migrateLegacyCartIfNeeded() {
+    try {
+      const currentRaw = localStorage.getItem(CART_KEY);
+      const legacyRaw = localStorage.getItem(LEGACY_CART_KEY);
+      if (!currentRaw && legacyRaw) {
+        const legacyIds = JSON.parse(legacyRaw);
+        if (Array.isArray(legacyIds) && legacyIds.length > 0) {
+          const map = new Map();
+          legacyIds.forEach((id) => {
+            const prod = window.findCloudyProduct ? window.findCloudyProduct(id) : null;
+            if (!prod) return;
+            if (map.has(prod.id)) {
+              map.get(prod.id).qty += 1;
+            } else {
+              map.set(prod.id, {
+                id: prod.id,
+                name: prod.name,
+                price: prod.price,
+                image: prod.image || '',
+                qty: 1
+              });
+            }
+          });
+          localStorage.setItem(CART_KEY, JSON.stringify(Array.from(map.values())));
+        }
+        localStorage.removeItem(LEGACY_CART_KEY);
+      }
+    } catch (e) {}
+  }
+
+  function getCart() {
+    migrateLegacyCartIfNeeded();
+    try {
+      const raw = JSON.parse(localStorage.getItem(CART_KEY) || '[]');
+      if (!Array.isArray(raw)) return [];
+      return raw.filter((item) => item && item.id && (Number(item.qty) || 0) > 0);
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveCart(items) {
+    try {
+      localStorage.setItem(CART_KEY, JSON.stringify(items || []));
+    } catch (e) {}
+    updateAllCartBadges();
+    window.dispatchEvent(new CustomEvent('cloudy:cart-updated', { detail: items || [] }));
+  }
+
+  function getTotalCartQty() {
+    return getCart().reduce((sum, item) => sum + (Number(item.qty) || 1), 0);
+  }
+
+  function updateAllCartBadges() {
+    const count = getTotalCartQty();
+    document.querySelectorAll('#cart-badge, [data-cart-badge]').forEach((el) => {
+      el.textContent = count;
+    });
+  }
+
+  function getUser() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(USER_KEY) || 'null');
+      return raw && raw.email ? raw : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function setUser(userObj) {
+    try {
+      if (userObj) {
+        localStorage.setItem(USER_KEY, JSON.stringify(userObj));
+      } else {
+        localStorage.removeItem(USER_KEY);
+      }
+    } catch (e) {}
+    updateAuthHeaderLinks();
+    window.dispatchEvent(new CustomEvent('cloudy:auth-updated', { detail: userObj || null }));
+  }
+
+  function updateAuthHeaderLinks() {
+    const user = getUser();
+    document.querySelectorAll('[data-auth-link]').forEach((el) => {
+      const labelEl = el.querySelector('[data-auth-label]');
+      if (!labelEl) return;
+      if (user) {
+        const displayName = (user.name || user.email.split('@')[0]).slice(0, 14);
+        labelEl.textContent = displayName;
+        el.title = `บัญชีของ ${user.name || user.email}`;
+      } else {
+        labelEl.textContent = 'สมาชิก';
+        el.title = 'เข้าสู่ระบบ / สมัครสมาชิก';
+      }
+    });
+  }
+
+  function ensureToastElement() {
+    let box = document.getElementById('toast-box');
+    if (box) return box;
+
+    box = document.createElement('div');
+    box.id = 'toast-box';
+    box.className =
+      'fixed bottom-5 right-5 z-50 hidden bg-[#1B1128]/95 backdrop-blur-md text-amber-50 border border-amber-300/40 shadow-2xl rounded-2xl px-4 py-3.5 flex items-center gap-3 max-w-sm animate-fade-up';
+    box.innerHTML = `
+      <div id="toast-icon" class="w-9 h-9 rounded-xl bg-amber-300/15 text-amber-200 flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <div class="text-xs sm:text-sm min-w-0">
+        <p id="toast-text" class="font-semibold text-white leading-snug"></p>
+        <a id="toast-cart-link" href="cart.html" class="text-xs text-amber-200 font-semibold hover:underline inline-block mt-0.5">ดูตะกร้าสินค้า →</a>
+      </div>
+    `;
+    document.body.appendChild(box);
+    return box;
+  }
+
+  function showToast(message, isWarning) {
+    const box = ensureToastElement();
+    const textEl = document.getElementById('toast-text');
+    const iconEl = document.getElementById('toast-icon');
+    const linkEl = document.getElementById('toast-cart-link');
+
+    if (textEl) textEl.textContent = message;
+    if (iconEl) {
+      if (isWarning) {
+        iconEl.className = 'w-9 h-9 rounded-xl bg-amber-400/20 text-amber-200 flex items-center justify-center shrink-0';
+        iconEl.innerHTML =
+          '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-7.5 13A1 1 0 003.65 18.5h16.7a1 1 0 00.86-1.5l-7.5-13a1 1 0 00-1.72 0z"/></svg>';
+      } else {
+        iconEl.className = 'w-9 h-9 rounded-xl bg-emerald-400/20 text-emerald-200 flex items-center justify-center shrink-0';
+        iconEl.innerHTML =
+          '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>';
+      }
+    }
+    if (linkEl) {
+      linkEl.classList.toggle('hidden', !!isWarning);
+    }
+
+    box.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      box.classList.add('hidden');
+    }, 3400);
+  }
+
+  function getAvailableStock(productId, catalogFallback) {
+    if (window.CLOUDY_LIVE_STOCK && window.CLOUDY_LIVE_STOCK[productId] !== undefined) {
+      return Number(window.CLOUDY_LIVE_STOCK[productId].stock) || 0;
+    }
+    if (typeof catalogFallback === 'number') return catalogFallback;
+    const prod = window.findCloudyProduct ? window.findCloudyProduct(productId) : null;
+    return prod && typeof prod.stock === 'number' ? prod.stock : 20;
+  }
+
+  window.addToCart = function (productId, nameOrQty, priceArg, imageArg) {
+    const prod = window.findCloudyProduct ? window.findCloudyProduct(productId) : null;
+    const resolvedId = prod ? prod.id : productId;
+    const qtyToAdd = typeof nameOrQty === 'number' && nameOrQty > 0 ? nameOrQty : 1;
+    const itemName = prod ? prod.name : typeof nameOrQty === 'string' ? nameOrQty : `สินค้า (${resolvedId})`;
+    const itemPrice = prod ? prod.price : Number(priceArg) || 299;
+    const itemImage = prod ? prod.image : imageArg || '';
+
+    const cart = getCart();
+    const existing = cart.find((item) => item.id === resolvedId);
+    const currentQty = existing ? Number(existing.qty) || 0 : 0;
+    const available = getAvailableStock(resolvedId, prod ? prod.stock : undefined);
+
+    if (available <= 0) {
+      showToast(`ขออภัย "${itemName}" สินค้าหมดชั่วคราว`, true);
+      return false;
+    }
+
+    if (currentQty + qtyToAdd > available) {
+      showToast(`"${itemName}" มีในสต็อกสูงสุด ${available} ชิ้น`, true);
+      return false;
+    }
+
+    if (existing) {
+      existing.qty = currentQty + qtyToAdd;
+      existing.name = itemName;
+      existing.price = itemPrice;
+      if (itemImage) existing.image = itemImage;
+    } else {
+      cart.push({
+        id: resolvedId,
+        name: itemName,
+        price: itemPrice,
+        image: itemImage,
+        qty: qtyToAdd
+      });
+    }
+
+    saveCart(cart);
+    playClickSound('cart');
+    showToast(`เพิ่ม "${itemName}" (${qtyToAdd} ชิ้น) ลงตะกร้าแล้ว`, false);
+    return true;
+  };
+
+  // =========================================================================
+  // 1) เสียงคลิกเบาๆ แบบนุ่มนวล (Web Audio API)
+  // =========================================================================
+  function isSoundEnabled() {
+    try {
+      return localStorage.getItem(SOUND_KEY) !== 'false';
+    } catch (e) {
+      return true;
+    }
+  }
+
+  function isSnowEnabled() {
+    try {
+      return localStorage.getItem(SNOW_KEY) !== 'false';
+    } catch (e) {
+      return true;
+    }
+  }
+
+  function isBgmEnabled() {
+    try {
+      return localStorage.getItem(BGM_ENABLED_KEY) !== 'false';
+    } catch (e) {
+      return true;
+    }
+  }
+
+  function getAudioContext() {
+    if (!audioCtx) {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (Ctx) audioCtx = new Ctx();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') {
+      audioCtx.resume().catch(() => {});
+    }
+    return audioCtx;
+  }
+
+  function playClickSound(kind) {
+    if (!isSoundEnabled()) return;
+    const ctx = getAudioContext();
+    if (!ctx) return;
+
+    const now = ctx.currentTime;
+    try {
+      if (kind === 'cart') {
+        [587.33, 880].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.065);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.065);
+          gain.gain.exponentialRampToValueAtTime(0.085, now + idx * 0.065 + 0.012);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.065 + 0.14);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.065);
+          osc.stop(now + idx * 0.065 + 0.15);
+        });
+        return;
+      }
+
+      const isButton = kind === 'button';
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = isButton ? 'triangle' : 'sine';
+
+      const startFreq = isButton ? 580 : 440;
+      const endFreq = isButton ? 860 : 660;
+      const peakGain = isButton ? 0.075 : 0.055;
+      const dur = isButton ? 0.06 : 0.045;
+
+      osc.frequency.setValueAtTime(startFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur);
+
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(peakGain, now + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.01);
+    } catch (e) {}
+  }
+
+  // =========================================================================
+  // 2) เพลงคลอเบาๆ สไตล์ Luxury Spa / Sleep Lounge เล่นต่อเนื่องข้ามหน้า
+  // =========================================================================
+  function buildAmbientLoungeWavUrl() {
+    if (bgmBlobUrl) return bgmBlobUrl;
+
+    const sampleRate = 22050;
+    const bpm = 68;
+    const beatSec = 60 / bpm; // ~0.882s
+    const barSec = beatSec * 4; // ~3.529s
+    const totalBars = 8;
+    bgmDurationSec = barSec * totalBars; // ~28.235s seamless loop
+    const totalSamples = Math.floor(sampleRate * bgmDurationSec);
+
+    const left = new Float32Array(totalSamples);
+    const right = new Float32Array(totalSamples);
+
+    function addWarmNote(startSec, durSec, freq, amp, pan) {
+      const s0 = Math.floor(startSec * sampleRate);
+      const len = Math.floor(durSec * sampleRate);
+      const lGain = amp * Math.cos((pan + 1) * 0.25 * Math.PI);
+      const rGain = amp * Math.sin((pan + 1) * 0.25 * Math.PI);
+      const omega = 2 * Math.PI * freq;
+
+      for (let i = 0; i < len; i++) {
+        const idx = (s0 + i) % totalSamples;
+        const t = i / sampleRate;
+        const attack = Math.min(1, t / 0.05);
+        const env = attack * Math.exp((-3.2 * t) / durSec);
+        // โทน Rhodes อุ่นนุ่ม (fundamental + harmonic เบาๆ)
+        const val = (Math.sin(omega * t) * 0.82 + Math.sin(omega * 2 * t) * 0.14 + Math.sin(omega * 0.5 * t) * 0.06) * env;
+        left[idx] += val * lGain;
+        right[idx] += val * rGain;
+      }
+    }
+
+    function addSoftPad(startSec, durSec, freqs, amp) {
+      const s0 = Math.floor(startSec * sampleRate);
+      const len = Math.floor(durSec * sampleRate);
+      for (let i = 0; i < len; i++) {
+        const idx = (s0 + i) % totalSamples;
+        const t = i / sampleRate;
+        const norm = t / durSec;
+        const env = Math.sin(Math.PI * norm);
+        let sumL = 0;
+        let sumR = 0;
+        for (let c = 0; c < freqs.length; c++) {
+          const w = 2 * Math.PI * freqs[c];
+          sumL += Math.sin(w * t + c * 0.4);
+          sumR += Math.sin((w + 0.35) * t + c * 0.7);
+        }
+        left[idx] += (sumL / freqs.length) * env * amp;
+        right[idx] += (sumR / freqs.length) * env * amp;
+      }
+    }
+
+    // คอร์ดโปรเกรสชัน Fmaj7 -> Em7 -> Dm9 -> Cmaj9 (อบอุ่น ผ่อนคลาย เหมือนโรงแรมหรู)
+    const progression = [
+      { pad: [174.61, 220.0, 261.63, 329.63], arp: [349.23, 440.0, 523.25, 659.25, 523.25, 440.0, 659.25, 523.25] }, // Fmaj7
+      { pad: [164.81, 196.0, 246.94, 293.66], arp: [329.63, 392.0, 493.88, 587.33, 493.88, 392.0, 587.33, 493.88] }, // Em7
+      { pad: [146.83, 220.0, 261.63, 329.63], arp: [293.66, 349.23, 440.0, 659.25, 523.25, 440.0, 587.33, 440.0] }, // Dm9
+      { pad: [130.81, 196.0, 246.94, 293.66], arp: [261.63, 329.63, 392.0, 587.33, 493.88, 392.0, 523.25, 392.0] }  // Cmaj9
+    ];
+
+    const melodyPool = [
+      [880.0, 783.99, 659.25],
+      [783.99, 659.25, 587.33],
+      [659.25, 587.33, 523.25],
+      [783.99, 659.25, 523.25]
+    ];
+
+    for (let bar = 0; bar < totalBars; bar++) {
+      const ch = progression[bar % progression.length];
+      const barStart = bar * barSec;
+
+      addSoftPad(barStart, barSec + 0.35, ch.pad, 0.14);
+
+      for (let step = 0; step < 8; step++) {
+        const noteTime = barStart + step * (beatSec * 0.5);
+        const pan = (step % 2 === 0 ? -0.35 : 0.35);
+        addWarmNote(noteTime, beatSec * 2.1, ch.arp[step], 0.13, pan);
+      }
+
+      if (bar % 2 === 1) {
+        const mel = melodyPool[(bar >> 1) % melodyPool.length];
+        addWarmNote(barStart + beatSec * 0.5, beatSec * 1.8, mel[0], 0.08, 0.25);
+        addWarmNote(barStart + beatSec * 2.0, beatSec * 1.9, mel[1], 0.075, -0.25);
+        addWarmNote(barStart + beatSec * 3.0, beatSec * 2.2, mel[2], 0.07, 0.15);
+      }
+    }
+
+    // เข้ารหัสเป็น Stereo 16-bit PCM WAV
+    const numChannels = 2;
+    const dataBytes = totalSamples * numChannels * 2;
+    const buffer = new ArrayBuffer(44 + dataBytes);
+    const view = new DataView(buffer);
+
+    function writeStr(offset, str) {
+      for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+    }
+
+    writeStr(0, 'RIFF');
+    view.setUint32(4, 36 + dataBytes, true);
+    writeStr(8, 'WAVE');
+    writeStr(12, 'fmt ');
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, numChannels, true);
+    view.setUint32(24, sampleRate, true);
+    view.setUint32(28, sampleRate * numChannels * 2, true);
+    view.setUint16(32, numChannels * 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, 'data');
+    view.setUint32(40, dataBytes, true);
+
+    let offset = 44;
+    for (let i = 0; i < totalSamples; i++) {
+      const l = Math.max(-0.95, Math.min(0.95, left[i]));
+      const r = Math.max(-0.95, Math.min(0.95, right[i]));
+      view.setInt16(offset, Math.round(l * 32767), true);
+      view.setInt16(offset + 2, Math.round(r * 32767), true);
+      offset += 4;
+    }
+
+    const blob = new Blob([buffer], { type: 'audio/wav' });
+    bgmBlobUrl = URL.createObjectURL(blob);
+    return bgmBlobUrl;
+  }
+
+  function saveBgmPosition() {
+    if (!bgmAudioEl) return;
+    try {
+      sessionStorage.setItem(BGM_TIME_KEY, String(bgmAudioEl.currentTime || 0));
+      sessionStorage.setItem(BGM_TS_KEY, String(Date.now()));
+    } catch (e) {}
+  }
+
+  function initBackgroundMusic() {
+    if (!bgmAudioEl) {
+      bgmAudioEl = document.createElement('audio');
+      bgmAudioEl.loop = true;
+      bgmAudioEl.preload = 'auto';
+      bgmAudioEl.volume = 0.28;
+      bgmAudioEl.src = buildAmbientLoungeWavUrl();
+
+      // คืนค่าเวลาที่เล่นค้างไว้จากหน้าก่อนหน้า เพื่อเล่นต่อเนื่องไม่เริ่มใหม่
+      try {
+        const savedTime = parseFloat(sessionStorage.getItem(BGM_TIME_KEY) || '0');
+        const savedTs = parseInt(sessionStorage.getItem(BGM_TS_KEY) || '0', 10);
+        if (!Number.isNaN(savedTime) && savedTime > 0) {
+          const elapsed = savedTs > 0 ? Math.min(3, Math.max(0, (Date.now() - savedTs) / 1000)) : 0;
+          const targetTime = (savedTime + elapsed) % bgmDurationSec;
+          bgmAudioEl.addEventListener(
+            'loadedmetadata',
+            () => {
+              try {
+                bgmAudioEl.currentTime = targetTime;
+              } catch (e) {}
+            },
+            { once: true }
+          );
+        }
+      } catch (e) {}
+
+      setInterval(() => {
+        if (bgmAudioEl && !bgmAudioEl.paused) saveBgmPosition();
+      }, 400);
+
+      window.addEventListener('pagehide', saveBgmPosition);
+      window.addEventListener('beforeunload', saveBgmPosition);
+    }
+
+    if (isBgmEnabled()) {
+      const p = bgmAudioEl.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          bgmPendingPlay = true;
+        });
+      }
+    }
+  }
+
+  function toggleBgm() {
+    const next = !isBgmEnabled();
+    try {
+      localStorage.setItem(BGM_ENABLED_KEY, next ? 'true' : 'false');
+    } catch (e) {}
+    if (!bgmAudioEl) initBackgroundMusic();
+    if (next) {
+      bgmPendingPlay = false;
+      bgmAudioEl.play().catch(() => {
+        bgmPendingPlay = true;
+      });
+    } else if (bgmAudioEl) {
+      bgmPendingPlay = false;
+      bgmAudioEl.pause();
+    }
+    return next;
+  }
+
+  // =========================================================================
+  // 3) เกล็ดหิมะธีมคริสต์มาสร่วงแบบธรรมชาติ ไม่รบกวนหน้าจอ
+  // =========================================================================
+  const SNOWFLAKE_SVGS = [
+    `<svg viewBox="0 0 32 32" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="rgba(91,64,132,0.55)" stroke-width="2.6" stroke-linecap="round"><line x1="16" y1="3" x2="16" y2="29"/><line x1="4.7" y1="9.5" x2="27.3" y2="22.5"/><line x1="27.3" y1="9.5" x2="4.7" y2="22.5"/></g><g stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"><line x1="16" y1="3" x2="16" y2="29"/><line x1="4.7" y1="9.5" x2="27.3" y2="22.5"/><line x1="27.3" y1="9.5" x2="4.7" y2="22.5"/><path d="M13 6l3 3 3-3M13 26l3-3 3 3M7 12.5l3.8-1-1-3.8M25 19.5l-3.8 1 1 3.8M22.2 7.7l-1 3.8 3.8 1M9.8 24.3l1-3.8-3.8-1"/></g></svg>`,
+    `<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="4" fill="rgba(124,92,168,0.45)"/><circle cx="12" cy="12" r="3" fill="#FFFFFF"/><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17" stroke="rgba(107,78,141,0.72)" stroke-width="1.8" stroke-linecap="round"/><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round"/></svg>`
+  ];
+
+  function setupChristmasSnow() {
+    let layer = document.getElementById('christmas-snow-layer');
+    if (!layer) {
+      layer = document.createElement('div');
+      layer.id = 'christmas-snow-layer';
+      layer.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(layer);
+    }
+
+    if (!isSnowEnabled()) {
+      layer.innerHTML = '';
+      layer.style.display = 'none';
+      return;
+    }
+
+    layer.style.display = 'block';
+    if (layer.children.length > 0) return;
+
+    const totalFlakes = 16;
+    for (let i = 0; i < totalFlakes; i++) {
+      const el = document.createElement('div');
+      el.className = 'falling-snowflake-item';
+      const size = 13 + (i % 4) * 3; // 13px - 22px คมชัดขึ้นแต่ไม่บังสายตา
+      const leftPct = ((i * 100) / totalFlakes + (i % 3) * 2.7) % 97;
+      const duration = 11 + (i % 5) * 2.4;
+      const delay = -(i * 1.35);
+      const dir = i % 2 === 0 ? 1 : -1;
+      const swayA = dir * (14 + (i % 4) * 6) + 'px';
+      const swayB = -dir * (12 + (i % 3) * 7) + 'px';
+      const swayC = dir * (10 + (i % 4) * 5) + 'px';
+      const maxOp = (0.72 + (i % 3) * 0.1).toFixed(2);
+
+      el.style.width = `${size}px`;
+      el.style.height = `${size}px`;
+      el.style.left = `${leftPct}%`;
+      el.style.animationDuration = `${duration}s`;
+      el.style.animationDelay = `${delay}s`;
+      el.style.setProperty('--sway-a', swayA);
+      el.style.setProperty('--sway-b', swayB);
+      el.style.setProperty('--sway-c', swayC);
+      el.style.setProperty('--max-op', maxOp);
+      el.innerHTML = SNOWFLAKE_SVGS[i % SNOWFLAKE_SVGS.length];
+      layer.appendChild(el);
+    }
+  }
+
+  // =========================================================================
+  // 3.5) เอฟเฟกต์หิมะร่วงลงมาจากเคอเซอร์ตอนคลิก (ชัดเจนทุกจุดบนหน้าเว็บ)
+  // =========================================================================
+  const CURSOR_SNOW_SVGS = [
+    // เกล็ดหิมะคริสต์มาส 6 แฉก (ขาวตัดขอบม่วงเข้ม คมชัดทั้งพื้นอ่อนและเข้ม)
+    `<svg viewBox="0 0 32 32" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="rgba(45,27,78,0.82)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><line x1="16" y1="2.5" x2="16" y2="29.5"/><line x1="4.3" y1="9.25" x2="27.7" y2="22.75"/><line x1="27.7" y1="9.25" x2="4.3" y2="22.75"/><path d="M12.5 6.2L16 9.6L19.5 6.2M12.5 25.8L16 22.4L19.5 25.8M6.6 13.5L10.8 12.4L9.7 8.2M25.4 18.5L21.2 19.6L22.3 23.8M22.3 8.2L21.2 12.4L25.4 13.5M9.7 23.8L10.8 19.6L6.6 18.5"/></g><g stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="16" y1="2.5" x2="16" y2="29.5"/><line x1="4.3" y1="9.25" x2="27.7" y2="22.75"/><line x1="27.7" y1="9.25" x2="4.3" y2="22.75"/><path d="M12.5 6.2L16 9.6L19.5 6.2M12.5 25.8L16 22.4L19.5 25.8M6.6 13.5L10.8 12.4L9.7 8.2M25.4 18.5L21.2 19.6L22.3 23.8M22.3 8.2L21.2 12.4L25.4 13.5M9.7 23.8L10.8 19.6L6.6 18.5"/></g><circle cx="16" cy="16" r="2.2" fill="#FFF8E7"/></svg>`,
+    // ดาวน้ำแข็งประกายทองแชมเปญ
+    `<svg viewBox="0 0 28 28" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 2L16.8 11.2L26 14L16.8 16.8L14 26L11.2 16.8L2 14L11.2 11.2L14 2Z" fill="#FFFFFF" stroke="rgba(45,27,78,0.78)" stroke-width="1.8" stroke-linejoin="round"/><circle cx="14" cy="14" r="3" fill="#FDE68A" stroke="rgba(184,139,58,0.9)" stroke-width="0.9"/></svg>`,
+    // เกล็ดน้ำแข็งคริสตัล
+    `<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="5" fill="#FFFFFF" stroke="rgba(59,39,94,0.75)" stroke-width="1.8"/><path d="M12 2V22M3.4 7L20.6 17M20.6 7L3.4 17" stroke="rgba(59,39,94,0.8)" stroke-width="2.2" stroke-linecap="round"/><path d="M12 2V22M3.4 7L20.6 17M20.6 7L3.4 17" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round"/></svg>`
+  ];
+
+  function getCursorSnowLayer() {
+    let layer = document.getElementById('cursor-snow-layer');
+    if (!layer && document.body) {
+      layer = document.createElement('div');
+      layer.id = 'cursor-snow-layer';
+      layer.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(layer);
+    }
+    return layer;
+  }
+
+  function spawnCursorSnowBurst(clientX, clientY) {
+    if (!isSnowEnabled()) return;
+    if (typeof clientX !== 'number' || typeof clientY !== 'number') return;
+    if (clientX === 0 && clientY === 0) return;
+
+    const layer = getCursorSnowLayer();
+    if (!layer) return;
+
+    // ป้องกันจำนวน DOM สะสมเกินจำเป็นเมื่อคลิกรัวๆ
+    while (layer.children.length > 96) {
+      layer.removeChild(layer.firstChild);
+    }
+
+    // วงแหวนแสงน้ำแข็งที่จุดคลิก
+    const ring = document.createElement('div');
+    ring.className = 'cursor-frost-ring';
+    ring.style.left = `${clientX}px`;
+    ring.style.top = `${clientY}px`;
+    layer.appendChild(ring);
+    ring.addEventListener('animationend', () => ring.remove(), { once: true });
+    setTimeout(() => ring.remove(), 750);
+
+    // เกล็ดหิมะกระจายตัวแล้วร่วงลงมาจากเคอเซอร์อย่างชัดเจน 12 เกล็ด
+    const count = 12;
+    for (let i = 0; i < count; i++) {
+      const flake = document.createElement('div');
+      flake.className = 'cursor-snow-flake';
+
+      const size = Math.round(14 + Math.random() * 12); // 14px - 26px คมชัดมองเห็นทันที
+      const spreadX = (Math.random() - 0.5) * 68;
+      const burstY = -(8 + Math.random() * 24);
+      const swayMid = spreadX + (Math.random() - 0.5) * 34;
+      const swayEnd = spreadX * 1.15 + (Math.random() - 0.5) * 42;
+      const midY = 44 + Math.random() * 44;
+      const endY = 115 + Math.random() * 88;
+      const dur = (1.15 + Math.random() * 0.55).toFixed(2);
+      const delay = (i * 0.018).toFixed(3);
+
+      flake.style.width = `${size}px`;
+      flake.style.height = `${size}px`;
+      flake.style.left = `${Math.round(clientX - size / 2)}px`;
+      flake.style.top = `${Math.round(clientY - size / 2)}px`;
+      flake.style.animationDelay = `${delay}s`;
+      flake.style.setProperty('--fall-dur', `${dur}s`);
+      flake.style.setProperty('--burst-x', `${spreadX.toFixed(1)}px`);
+      flake.style.setProperty('--burst-y', `${burstY.toFixed(1)}px`);
+      flake.style.setProperty('--mid-x', `${swayMid.toFixed(1)}px`);
+      flake.style.setProperty('--mid-y', `${midY.toFixed(1)}px`);
+      flake.style.setProperty('--end-x', `${swayEnd.toFixed(1)}px`);
+      flake.style.setProperty('--end-y', `${endY.toFixed(1)}px`);
+      flake.innerHTML = CURSOR_SNOW_SVGS[i % CURSOR_SNOW_SVGS.length];
+
+      layer.appendChild(flake);
+      flake.addEventListener('animationend', () => flake.remove(), { once: true });
+      setTimeout(() => flake.remove(), 2100);
+    }
+  }
+
+  function renderFloatingControls() {
+    if (document.getElementById('cloudy-fx-controls')) return;
+    const bar = document.createElement('div');
+    bar.id = 'cloudy-fx-controls';
+    bar.className =
+      'fixed bottom-5 left-5 z-40 flex flex-wrap items-center gap-1.5 bg-[#1B1128]/90 text-amber-50 backdrop-blur-md border border-amber-300/35 shadow-xl rounded-full px-3 py-1.5 text-[11px] font-medium';
+
+    const bgmBtn = document.createElement('button');
+    bgmBtn.type = 'button';
+    bgmBtn.className = 'px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-amber-100 transition cursor-pointer';
+
+    const soundBtn = document.createElement('button');
+    soundBtn.type = 'button';
+    soundBtn.className = 'px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-purple-100 transition cursor-pointer';
+
+    const snowBtn = document.createElement('button');
+    snowBtn.type = 'button';
+    snowBtn.className = 'px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-slate-100 transition cursor-pointer';
+
+    function syncLabels() {
+      bgmBtn.textContent = isBgmEnabled() ? '♪ เพลง: เปิด' : '♪ เพลง: ปิด';
+      soundBtn.textContent = isSoundEnabled() ? 'เสียงคลิก: เปิด' : 'เสียงคลิก: ปิด';
+      snowBtn.textContent = isSnowEnabled() ? '❄ หิมะ: เปิด' : '❄ หิมะ: ปิด';
+    }
+
+    bgmBtn.addEventListener('click', () => {
+      toggleBgm();
+      syncLabels();
+    });
+
+    soundBtn.addEventListener('click', () => {
+      const next = !isSoundEnabled();
+      try {
+        localStorage.setItem(SOUND_KEY, next ? 'true' : 'false');
+      } catch (e) {}
+      syncLabels();
+      if (next) playClickSound('button');
+    });
+
+    snowBtn.addEventListener('click', () => {
+      const next = !isSnowEnabled();
+      try {
+        localStorage.setItem(SNOW_KEY, next ? 'true' : 'false');
+      } catch (e) {}
+      syncLabels();
+      setupChristmasSnow();
+    });
+
+    syncLabels();
+    bar.appendChild(bgmBtn);
+    bar.appendChild(soundBtn);
+    bar.appendChild(snowBtn);
+    document.body.appendChild(bar);
+  }
+
+  document.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.button && e.button !== 0) return;
+
+      // ปลดล็อกเสียงเพลงอัตโนมัติในคลิกแรกถ้าเบราว์เซอร์บล็อก autoplay
+      if (bgmPendingPlay && isBgmEnabled() && bgmAudioEl) {
+        bgmPendingPlay = false;
+        bgmAudioEl.play().catch(() => {});
+      }
+
+      const target = e.target;
+      const isInteractive =
+        target &&
+        typeof target.closest === 'function' &&
+        target.closest('button, a, select, input, textarea, summary, label, [onclick]');
+      playClickSound(isInteractive ? 'button' : 'screen');
+      spawnCursorSnowBurst(e.clientX, e.clientY);
+    },
+    true
+  );
+
+  window.fetchLiveStock = async function () {
+    if (!window.CLOUDY_API_URL || window.CLOUDY_API_URL.includes('วาง_URL')) return null;
+    try {
+      const res = await fetch(window.CLOUDY_API_URL);
+      const data = await res.json();
+      if (data && data.status === 'success' && data.stock) {
+        window.CLOUDY_LIVE_STOCK = data.stock;
+        applyStockBadgesToButtons();
+        return data.stock;
+      }
+    } catch (e) {
+      console.warn('ไม่สามารถดึงข้อมูลสต็อกจาก Google Sheets ได้:', e);
+    }
+    return null;
+  };
+
+  function applyStockBadgesToButtons() {
+    const stockMap = window.CLOUDY_LIVE_STOCK;
+    if (!stockMap) return;
+
+    document.querySelectorAll('[data-stock-id]').forEach((el) => {
+      const productId = el.getAttribute('data-stock-id');
+      const info = stockMap[productId];
+      if (!info) return;
+      const count = Number(info.stock) || 0;
+      if (count <= 0) {
+        el.textContent = 'สินค้าหมด';
+        el.className = 'live-stock-badge inline-flex items-center gap-1 text-[11px] font-semibold mt-1 text-rose-600';
+      } else if (count <= 5) {
+        el.textContent = `เหลือเพียง ${count} ชิ้น`;
+        el.className = 'live-stock-badge inline-flex items-center gap-1 text-[11px] font-semibold mt-1 text-amber-700';
+      } else {
+        el.textContent = `คงเหลือ ${count} ชิ้น`;
+        el.className = 'live-stock-badge inline-flex items-center gap-1 text-[11px] font-semibold mt-1 text-emerald-700';
+      }
+    });
+
+    document.querySelectorAll('button[onclick*="addToCart("]').forEach((btn) => {
+      const onclickAttr = btn.getAttribute('onclick') || '';
+      const match = onclickAttr.match(/addToCart\(\s*'([^']+)'/);
+      if (!match) return;
+      const productId = match[1];
+      const info = stockMap[productId];
+      if (!info) return;
+      const stockCount = Number(info.stock) || 0;
+      if (stockCount <= 0) {
+        btn.disabled = true;
+        btn.textContent = 'สินค้าหมด';
+        btn.className =
+          'px-4 py-2.5 rounded-full bg-slate-200 text-slate-400 text-xs sm:text-sm font-semibold cursor-not-allowed';
+      }
+    });
+  }
+
+  function injectFavicon() {
+    if (document.querySelector('link[rel="icon"]')) return;
+    const link = document.createElement('link');
+    link.rel = 'icon';
+    link.type = 'image/jpeg';
+    link.href = 'Pic/LOGO.jpg';
+    document.head.appendChild(link);
+  }
+
+  function renderHeader(options) {
+    const opts = options || {};
+    const active = opts.activePage || '';
+    const showBanner = !!opts.showBanner;
+    const host = document.getElementById('site-header');
+    if (!host) return;
+
+    const navItems = [
+      { key: 'index', href: 'index.html', label: 'หน้าหลัก' },
+      { key: 'products', href: 'products.html', label: 'คอลเลกชันสินค้า' },
+      { key: 'reviews', href: 'reviews.html', label: 'รีวิวจากลูกค้า' },
+      { key: 'contact', href: 'contact.html', label: 'ติดต่อบูทีค' }
+    ];
+
+    const desktopLinks = navItems
+      .map((item) => {
+        const isActive = active === item.key;
+        const cls = isActive
+          ? 'px-4 py-2 rounded-full bg-[#1B1128] text-amber-100 border border-amber-300/45 font-medium text-sm shadow-sm'
+          : 'px-4 py-2 rounded-full text-slate-700 hover:text-[#1B1128] hover:bg-purple-50/70 font-medium text-sm transition';
+        return `<a href="${item.href}" class="${cls}">${item.label}</a>`;
+      })
+      .join('');
+
+    const mobileLinks = [
+      ...navItems,
+      { key: 'cart', href: 'cart.html', label: 'ตะกร้าสินค้า' },
+      { key: 'login', href: 'login.html', label: 'สมาชิก & ที่อยู่จัดส่ง' }
+    ]
+      .map((item) => {
+        const isActive = active === item.key;
+        const cls = isActive
+          ? 'block px-4 py-2.5 rounded-2xl bg-[#1B1128] text-amber-100 font-medium text-sm'
+          : 'block px-4 py-2.5 rounded-2xl text-slate-700 hover:bg-purple-50/70 text-sm font-medium';
+        return `<a href="${item.href}" class="${cls}">${item.label}</a>`;
+      })
+      .join('');
+
+    const bannerHtml = showBanner
+      ? `
+      <div id="top-banner-wrapper" class="w-full bg-[#1B1128]/10 overflow-hidden border-b border-amber-200/50">
+        <img
+          id="top-banner-img"
+          src="Pic/banner.jpg"
+          alt="แบนเนอร์ร้าน Cloudy Pillow"
+          onerror="this.parentElement.style.display='none';"
+          class="w-full max-h-[220px] sm:max-h-[300px] lg:max-h-[360px] object-cover object-center block"
+        />
+      </div>`
+      : '';
+
+    const loginActiveCls =
+      active === 'login'
+        ? 'bg-[#1B1128] text-amber-100 border-amber-300/50 font-medium'
+        : 'bg-white/80 hover:bg-purple-50 text-slate-700 hover:text-[#1B1128] border-amber-200/70 font-medium';
+
+    host.innerHTML = `
+      <div class="w-full bg-gradient-to-r from-[#180F24] via-[#341E4E] to-[#571E3B] text-amber-50/95 text-[11px] sm:text-xs py-2.5 px-4 text-center tracking-wide border-b border-amber-300/35">
+        <span class="font-serif-luxury italic text-sm text-amber-200 mr-1.5">Maison Cloudy Privilege</span>
+        • จัดส่งฟรีเมื่อช้อปครบ ฿599 (หรือโค้ด <b class="text-amber-200">FREESHIP</b>) • รับสเปรย์ลาเวนเดอร์เมื่อชำระผ่าน PromptPay
+      </div>
+      ${bannerHtml}
+      <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-amber-200/55 shadow-[0_8px_30px_rgba(27,17,40,0.06)]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex items-center justify-between h-20">
+            <a href="index.html" class="flex items-center gap-3.5 group shrink-0">
+              <img
+                src="Pic/LOGO.jpg"
+                alt="โลโก้ร้าน Cloudy Pillow"
+                onerror="this.src='https://placehold.co/80x80/F3E8FF/7E22CE?text=CP';"
+                class="w-13 h-13 sm:w-14 sm:h-14 rounded-full object-cover border border-amber-300/80 ring-2 ring-amber-100/80 shadow-sm group-hover:scale-105 transition-transform bg-white"
+              />
+              <div>
+                <div class="font-serif-luxury text-2xl sm:text-[1.7rem] font-bold tracking-tight leading-none">
+                  <span class="text-[#1B1424]">Cloudy</span> <span class="italic text-[#7A2946]">Pillow</span>
+                </div>
+                <p class="text-[9px] sm:text-[10px] text-[#8E6A2A] font-semibold tracking-[0.24em] uppercase mt-1">
+                  MAISON DU SOMMEIL
+                </p>
+              </div>
+            </a>
+
+            <nav class="hidden lg:flex items-center gap-1.5">
+              ${desktopLinks}
+            </nav>
+
+            <div class="flex items-center gap-2.5">
+              <a
+                href="login.html"
+                data-auth-link="true"
+                class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full border text-xs sm:text-sm transition shadow-2xs ${loginActiveCls}"
+              >
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                <span data-auth-label>สมาชิก</span>
+              </a>
+
+              <a
+                id="nav-cart-link"
+                href="cart.html"
+                class="luxury-btn-primary inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full text-white text-xs sm:text-sm font-medium transition"
+              >
+                <svg class="w-4 h-4 shrink-0 text-amber-200" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                <span class="hidden xs:inline">ตะกร้า</span>
+                <span id="cart-badge" data-cart-badge class="bg-amber-100 text-[#1B1128] text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+              </a>
+
+              <button
+                type="button"
+                id="mobile-menu-btn"
+                aria-label="เปิดเมนู"
+                class="lg:hidden p-2.5 rounded-full bg-white text-[#1B1424] hover:bg-purple-50 border border-amber-200/80 transition cursor-pointer"
+              >
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden lg:hidden bg-white/95 backdrop-blur-xl border-t border-amber-200/50 px-4 pt-3 pb-5 space-y-1.5 shadow-xl">
+          ${mobileLinks}
+        </div>
+      </header>
+    `;
+
+    const mobileBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    if (mobileBtn && mobileMenu) {
+      mobileBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+    }
+
+    updateAllCartBadges();
+    updateAuthHeaderLinks();
+  }
+
+  function renderFooter(activePage) {
+    const host = document.getElementById('site-footer');
+    if (!host) return;
+
+    const links = [
+      { key: 'index', href: 'index.html', label: 'หน้าหลัก' },
+      { key: 'products', href: 'products.html', label: 'คอลเลกชันสินค้า' },
+      { key: 'reviews', href: 'reviews.html', label: 'รีวิวจากลูกค้า' },
+      { key: 'contact', href: 'contact.html', label: 'ติดต่อบูทีค' },
+      { key: 'cart', href: 'cart.html', label: 'ตะกร้าสินค้า' },
+      { key: 'login', href: 'login.html', label: 'สมาชิก & ที่อยู่' }
+    ];
+
+    const linksHtml = links
+      .map((l) => {
+        const cls =
+          activePage === l.key
+            ? 'px-3.5 py-1.5 rounded-full bg-amber-300/20 text-amber-200 border border-amber-300/40 font-medium'
+            : 'px-3.5 py-1.5 rounded-full hover:bg-white/10 text-purple-100/75 hover:text-amber-100 transition';
+        return `<a href="${l.href}" class="${cls}">${l.label}</a>`;
+      })
+      .join('');
+
+    host.innerHTML = `
+      <footer class="bg-gradient-to-b from-[#1A1026] to-[#120A1B] text-purple-100 border-t border-amber-300/35 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-5">
+          <div class="flex flex-col md:flex-row items-center justify-between gap-4 pb-5 border-b border-white/10">
+            <div class="flex items-center gap-3.5">
+              <img src="Pic/LOGO.jpg" alt="Cloudy Pillow" onerror="this.style.display='none'" class="w-11 h-11 rounded-full object-cover border border-amber-300/70" />
+              <div>
+                <p class="font-serif-luxury text-xl font-bold tracking-wide text-amber-100">Cloudy Pillow Atelier</p>
+                <p class="text-xs text-purple-200/70">หมอนเพื่อสุขภาพเกรดโรงแรม 5 ดาว • รับประกันความสบาย 14 วัน</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm">
+              ${linksHtml}
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-purple-200/60">
+            <p>© 2026 Cloudy Pillow Thailand • Maison du Sommeil</p>
+            <p>Line OA: <span class="text-amber-200 font-semibold">@cloudypillow</span> • โทร 095-854-7241</p>
+          </div>
+        </div>
+      </footer>
+    `;
+  }
+
+  window.CloudyApp = {
+    CART_KEY,
+    USER_KEY,
+    ORDERS_KEY,
+    REVIEWS_KEY,
+    FREE_SHIPPING_THRESHOLD,
+    BASE_SHIPPING_FEE,
+    getCart,
+    saveCart,
+    getTotalCartQty,
+    updateAllCartBadges,
+    getUser,
+    setUser,
+    updateAuthHeaderLinks,
+    showToast,
+    getAvailableStock,
+    applyStockBadgesToButtons,
+    renderShell(options) {
+      injectFavicon();
+      renderHeader(options);
+      renderFooter(options ? options.activePage : '');
+    }
+  };
+
+  document.addEventListener('DOMContentLoaded', () => {
+    updateAllCartBadges();
+    updateAuthHeaderLinks();
+    setupChristmasSnow();
+    renderFloatingControls();
+    initBackgroundMusic();
+    window.fetchLiveStock();
+  });
+})();

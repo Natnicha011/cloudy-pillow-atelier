@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ตะกร้าสินค้าและชำระเงิน | Cloudy Pillow</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body class="flex flex-col min-h-screen overflow-x-hidden">
+
+  <div id="site-header"></div>
+
+  <main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <div class="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+      <div>
+        <span
+          class="luxury-pill-badge inline-flex items-center gap-1.5 text-xs font-semibold tracking-wider px-3.5 py-1 rounded-full">
+          <span>🎟️</span>
+          <span class="font-serif-luxury italic text-sm">Boutique Checkout</span>
+        </span>
+        <h1 class="text-2xl sm:text-3xl font-extrabold text-[#1E152A] mt-2">
+          ตะกร้าสินค้าและดำเนินการสั่งซื้อ
+        </h1>
+      </div>
+      <a href="products.html" class="text-sm font-semibold text-purple-700 hover:text-pink-600 transition">
+        ← เลือกซื้อหมอนรุ่นอื่นๆ เพิ่มเติม
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- ฝั่งซ้าย: แถบส่งฟรี + รายการสินค้าในตะกร้า + ข้อมูลจัดส่ง -->
+      <div class="lg:col-span-7 space-y-5">
+        <!-- แถบแสดงความคืบหน้าสิทธิ์ส่งฟรี -->
+        <div id="free-shipping-banner"
+          class="luxury-card rounded-3xl p-5 space-y-2.5">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-semibold">
+            <span id="free-ship-text" class="text-[#2D2438]">🚚 ช้อปครบ ฿599 ส่งฟรีทั่วประเทศ!</span>
+            <span id="free-ship-pct" class="text-purple-700">0%</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-purple-100 overflow-hidden">
+            <div id="free-ship-bar"
+              class="h-full rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] transition-all duration-300"
+              style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- รายการสินค้า -->
+        <div id="cart-items-list" class="space-y-3.5"></div>
+
+        <!-- ข้อมูลจัดส่ง & วิธีชำระเงิน -->
+        <section class="luxury-card rounded-3xl p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-lg font-bold text-[#2D2438] flex items-center gap-2">
+                <span>📦</span> ข้อมูลสำหรับจัดส่งพัสดุ
+              </h2>
+              <p id="member-autofill-hint" class="text-xs text-slate-500 mt-0.5">
+                กรอกชื่อ เบอร์โทร และที่อยู่จัดส่ง (หากล็อกอินระบบจะกรอกให้อัตโนมัติ)
+              </p>
+            </div>
+            <a href="login.html" id="checkout-login-link"
+              class="px-3.5 py-1.5 rounded-full bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-semibold transition">
+              👤 ดึงข้อมูลจากบัญชีสมาชิก
+            </a>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="ship-name" class="block text-xs font-semibold text-slate-700 mb-1">ชื่อผู้รับ <span
+                  class="text-rose-500">*</span></label>
+              <input type="text" id="ship-name" placeholder="ชื่อ-นามสกุลผู้รับ"
+                class="w-full px-4 py-2.5 rounded-xl border border-purple-100 bg-purple-50/30 text-sm focus:outline-none focus:border-purple-400" />
+            </div>
+            <div>
+              <label for="ship-phone" class="block text-xs font-semibold text-slate-700 mb-1">เบอร์โทรศัพท์ <span
+                  class="text-rose-500">*</span></label>
+              <input type="tel" id="ship-phone" placeholder="08X-XXX-XXXX"
+                class="w-full px-4 py-2.5 rounded-xl border border-purple-100 bg-purple-50/30 text-sm focus:outline-none focus:border-purple-400" />
+            </div>
+          </div>
+
+          <div>
+            <label for="ship-address" class="block text-xs font-semibold text-slate-700 mb-1">ที่อยู่จัดส่ง <span
+                class="text-rose-500">*</span></label>
+            <textarea id="ship-address" rows="2"
+              placeholder="บ้านเลขที่, หมู่บ้าน/อาคาร, ถนน, ตำบล/แขวง, อำเภอ/เขต, จังหวัด, รหัสไปรษณีย์"
+              class="w-full px-4 py-2.5 rounded-xl border border-purple-100 bg-purple-50/30 text-sm focus:outline-none focus:border-purple-400 resize-none"></textarea>
+          </div>
+
+          <div>
+            <label for="ship-note" class="block text-xs font-semibold text-slate-700 mb-1">หมายเหตุถึงขนส่ง
+              (ไม่บังคับ)</label>
+            <input type="text" id="ship-note" placeholder="เช่น ฝากไว้ที่ป้อมยาม, โทรแจ้งก่อนเข้าส่ง"
+              class="w-full px-4 py-2.5 rounded-xl border border-purple-100 bg-purple-50/30 text-sm focus:outline-none focus:border-purple-400" />
+          </div>
+
+          <!-- วิธีชำระเงิน -->
+          <div class="pt-3 border-t border-purple-50 space-y-3">
+            <h3 class="text-sm font-bold text-[#2D2438]">💳 เลือกวิธีชำระเงิน</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label
+                class="payment-option flex items-start gap-3 p-3.5 rounded-2xl border-2 border-purple-400 bg-purple-50/60 cursor-pointer transition">
+                <input type="radio" name="payment-method" value="promptpay" checked class="mt-1 text-purple-600" />
+                <div>
+                  <p class="font-bold text-xs sm:text-sm text-[#2D2438]">PromptPay QR Code</p>
+                  <p class="text-[11px] text-purple-700 font-medium">แถมฟรี! สเปรย์ฉีดหมอนลาเวนเดอร์ 💕</p>
+                </div>
+              </label>
+
+              <label
+                class="payment-option flex items-start gap-3 p-3.5 rounded-2xl border-2 border-purple-100 bg-white hover:bg-purple-50/30 cursor-pointer transition">
+                <input type="radio" name="payment-method" value="cod" class="mt-1 text-purple-600" />
+                <div>
+                  <p class="font-bold text-xs sm:text-sm text-[#2D2438]">เก็บเงินปลายทาง (COD)</p>
+                  <p class="text-[11px] text-slate-500">ชำระเงินสดเมื่อรับพัสดุ</p>
+                </div>
+              </label>
+            </div>
+
+            <!-- กล่องแสดง PromptPay QR -->
+            <div id="promptpay-qr-box"
+              class="bg-gradient-to-r from-purple-50 to-pink-50 rounded-2xl p-4 border border-purple-200/70 flex flex-col sm:flex-row items-center gap-4">
+              <div class="bg-white p-2.5 rounded-2xl border border-purple-100 shadow-xs shrink-0">
+                <!-- SVG QR Stylized สำหรับ PromptPay -->
+                <svg class="w-24 h-24 text-[#2D2438]" viewBox="0 0 100 100" fill="currentColor"
+                  aria-label="PromptPay QR Code">
+                  <rect width="100" height="100" fill="white" />
+                  <path
+                    d="M8 8h28v28H8V8zm6 6v16h16V14H14zm4 4h8v8h-8v-8zM64 8h28v28H64V8zm6 6v16h16V14H70zm4 4h8v8h-8v-8zM8 64h28v28H8V64zm6 6v16h16V70H14zm4 4h8v8h-8v-8z" />
+                  <path
+                    d="M44 10h6v10h-6V10zm10 4h6v12h-6V14zM42 28h12v6H42v-6zm-32 14h10v6H10v-6zm16 0h16v6H26v-6zm22 0h12v12H48V42zm18 0h10v6H66v-6zm16 0h10v10H82V42zM14 54h12v6H14v-6zm18 0h10v12H32V54zm34 0h12v6H66v-6zm16 6h10v12H82V60zM44 64h14v8H44v-8zm20 6h12v8H64v-8zM44 78h10v14H44V78zm16 4h14v10H60V82zm20 0h12v10H80V82z" />
+                </svg>
+              </div>
+              <div class="text-xs space-y-1 text-center sm:text-left">
+                <p class="font-bold text-purple-800 text-sm">พร้อมเพย์: Cloudy Pillow Official (095-854-7241)</p>
+                <p class="text-slate-600">ยอดที่ต้องชำระ: <b id="qr-amount-text" class="text-purple-700 text-sm">฿0</b>
+                </p>
+                <p class="text-[11px] text-emerald-700 font-semibold">✨ รับฟรี! สเปรย์ฉีดหมอนกลิ่นลาเวนเดอร์ 1
+                  ขวดในกล่อง</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ฝั่งขวา: โค้ดส่วนลดและสรุปยอดชำระเงิน -->
+      <div
+        class="lg:col-span-5 luxury-card rounded-3xl p-6 space-y-6 lg:sticky lg:top-24">
+        <div>
+          <h2 class="text-base font-bold text-[#2D2438] flex items-center gap-2 mb-3">
+            <span>🎟️</span> กรอกโค้ดส่วนลด / โค้ดส่งฟรี
+          </h2>
+
+          <div class="flex gap-2">
+            <input type="text" id="promo-input" placeholder="พิมพ์โค้ด เช่น CLOUDY50, FREESHIP"
+              onkeydown="if(event.key === 'Enter') applyPromoCode()"
+              class="flex-grow px-4 py-2.5 rounded-xl border border-purple-200 focus:outline-none focus:border-purple-500 text-sm uppercase bg-purple-50/30" />
+            <button type="button" onclick="applyPromoCode()"
+              class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#A855F7] hover:opacity-95 text-white text-sm font-semibold transition cursor-pointer shrink-0">
+              ใช้โค้ด
+            </button>
+          </div>
+
+          <div id="promo-message" class="hidden mt-2.5 text-xs font-medium px-3 py-2 rounded-xl"></div>
+
+          <div class="mt-4">
+            <p class="text-xs text-slate-500 mb-2">คลิกเลือกโค้ดส่วนลดที่ใช้ได้ทันที:</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="chip-xmas70" onclick="quickApplyPromo('XMAS70')"
+                class="px-3 py-1.5 rounded-lg border border-dashed border-red-400 bg-red-50/80 hover:bg-red-100 text-[#B91C1C] text-xs font-bold transition cursor-pointer">
+                🎄 XMAS70 (ลด 70%)
+              </button>
+              <button type="button" onclick="quickApplyPromo('CLOUDY50')"
+                class="px-3 py-1.5 rounded-lg border border-dashed border-purple-300 bg-purple-50/70 hover:bg-purple-100 text-purple-700 text-xs font-semibold transition cursor-pointer">
+                🏷️ CLOUDY50 (ลด ฿50)
+              </button>
+              <button type="button" onclick="quickApplyPromo('PILLOW10')"
+                class="px-3 py-1.5 rounded-lg border border-dashed border-pink-300 bg-pink-50/70 hover:bg-pink-100 text-pink-700 text-xs font-semibold transition cursor-pointer">
+                ✨ PILLOW10 (ลด 10% ขั้นต่ำ ฿500)
+              </button>
+              <button type="button" onclick="quickApplyPromo('FREESHIP')"
+                class="px-3 py-1.5 rounded-lg border border-dashed border-emerald-300 bg-emerald-50/70 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition cursor-pointer">
+                🚚 FREESHIP (ส่งฟรี)
+              </button>
+              <button type="button" onclick="quickApplyPromo('MEMBER10')"
+                class="px-3 py-1.5 rounded-lg border border-dashed border-amber-300 bg-amber-50/70 hover:bg-amber-100 text-amber-700 text-xs font-semibold transition cursor-pointer">
+                👑 MEMBER10 (สมาชิก ลด 10%)
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <hr class="border-purple-100" />
+
+        <!-- สรุปยอดเงิน -->
+        <div class="space-y-3 text-sm">
+          <h3 class="text-base font-bold text-[#2D2438] mb-2">สรุปยอดสั่งซื้อ</h3>
+
+          <div class="flex justify-between text-slate-600">
+            <span>ยอดรวมค่าสินค้าก่อนลด (<span id="summary-qty">0</span> ชิ้น)</span>
+            <span id="summary-subtotal" class="font-semibold text-[#2D2438]">฿0</span>
+          </div>
+
+          <div id="discount-row"
+            class="hidden flex justify-between items-center text-emerald-600 bg-emerald-50/80 px-3 py-2 rounded-xl border border-emerald-200/70">
+            <div class="flex items-center gap-1.5">
+              <span>🎉 ส่วนลด (<b id="applied-code-label"></b>)</span>
+              <button type="button" onclick="removePromoCode()"
+                class="text-[11px] text-rose-500 underline ml-1 cursor-pointer">ยกเลิก</button>
+            </div>
+            <span id="summary-discount" class="font-bold">-฿0</span>
+          </div>
+
+          <div id="after-discount-row" class="hidden flex justify-between text-purple-700 font-semibold">
+            <span>ราคาสินค้าหลังหักส่วนลด</span>
+            <span id="summary-after-discount">฿0</span>
+          </div>
+
+          <div class="flex justify-between text-slate-600">
+            <span>ค่าจัดส่งมาตรฐาน</span>
+            <span id="summary-shipping" class="font-semibold text-[#2D2438]">฿0</span>
+          </div>
+
+          <div class="pt-3 border-t border-purple-100 flex justify-between items-end">
+            <span class="font-bold text-base text-[#2D2438]">ยอดชำระสุทธิ</span>
+            <div class="text-right">
+              <span id="summary-original-total" class="hidden text-xs text-slate-400 line-through mr-1.5"></span>
+              <span id="summary-total" class="text-2xl font-extrabold text-purple-700">฿0</span>
+              <p class="text-[11px] text-slate-400">รวมภาษีมูลค่าเพิ่มแล้ว</p>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" id="checkout-btn" onclick="checkoutOrder()"
+          class="luxury-btn-primary w-full py-3.5 rounded-2xl text-white font-bold text-sm sm:text-base transition cursor-pointer">
+          ยืนยันสั่งซื้อและชำระเงิน ✨
+        </button>
+
+        <div id="checkout-status"
+          class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-900 leading-relaxed space-y-1">
+        </div>
+      </div>
+    </div>
+
+    <!-- ส่วนติดตามสถานะคำสั่งซื้อ -->
+    <section class="mt-12 luxury-card rounded-3xl p-6 sm:p-8">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <span
+            class="text-xs font-semibold uppercase tracking-wider text-pink-600 bg-pink-50 px-3 py-1 rounded-full border border-pink-200/70">
+            Order &amp; Shipping Status 📦
+          </span>
+          <h2 class="text-xl sm:text-2xl font-bold text-[#2D2438] mt-2">
+            ติดตามสถานะการจัดส่งคำสั่งซื้อ
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            ตรวจสอบสถานะพัสดุและประวัติคำสั่งซื้อของคุณได้แบบเรียลไทม์
+          </p>
+        </div>
+
+        <button type="button" id="toggle-admin-btn" onclick="toggleAdminMode()"
+          class="self-start sm:self-center px-4 py-2 rounded-xl border border-purple-200 bg-purple-50/70 hover:bg-purple-100 text-purple-700 text-xs font-semibold transition cursor-pointer">
+          ⚙️ โหมดแอดมิน: ปิดอยู่
+        </button>
+      </div>
+
+      <!-- แถบสีอธิบายทั้ง 6 สถานะ -->
+      <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold mb-5">
+        <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300">🟡 รอดำเนินการ</span>
+        <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 border border-sky-300">🔵 รอขนส่งเข้ารับ</span>
+        <span class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-800 border border-purple-300">🟣
+          กำลังดำเนินการจัดส่ง</span>
+        <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">🟢
+          จัดส่งสำเร็จ</span>
+        <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 border border-rose-300">🔴
+          จัดส่งไม่สำเร็จ</span>
+        <span class="px-2.5 py-1 rounded-full bg-orange-100 text-orange-800 border border-orange-300">🟠
+          ของโดนตีกลับ</span>
+      </div>
+
+      <div class="overflow-x-auto rounded-2xl border border-purple-100">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-gradient-to-r from-[#2D1B46] via-[#5B21B6] to-[#9D174D] text-amber-50">
+              <th class="py-3 px-4 font-semibold whitespace-nowrap">เลขที่คำสั่งซื้อ</th>
+              <th class="py-3 px-4 font-semibold whitespace-nowrap">วัน-เวลาที่สั่งซื้อ</th>
+              <th class="py-3 px-4 font-semibold whitespace-nowrap">ชื่อลูกค้า</th>
+              <th class="py-3 px-4 font-semibold">รายการสินค้าที่สั่ง</th>
+              <th class="py-3 px-4 font-semibold text-right whitespace-nowrap">ยอดชำระสุทธิ</th>
+              <th class="py-3 px-4 font-semibold whitespace-nowrap">สถานะออเดอร์</th>
+              <th id="admin-col-head" class="hidden py-3 px-4 font-semibold whitespace-nowrap">เปลี่ยนสถานะ (แอดมิน)
+              </th>
+            </tr>
+          </thead>
+          <tbody id="order-status-tbody" class="divide-y divide-purple-100 bg-white"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="products-data.js"></script>
+  <script src="pillow-renderer.js"></script>
+  <script src="script.js"></script>
+  <script>
+    CloudyApp.renderShell({ activePage: 'cart', showBanner: false });
+
+    const USED_PROMOS_KEY = 'cloudy_used_promos';
+
+    const PROMO_CODES = {
+      XMAS70: {
+        code: 'XMAS70',
+        type: 'percent',
+        value: 70,
+        minSpend: 0,
+        oneTimeUse: true,
+        description: 'โปรโมชันคริสต์มาส ลดพิเศษ 70% (จำกัด 1 ครั้งต่อผู้ใช้)'
+      },
+      CLOUDY50: {
+        code: 'CLOUDY50',
+        type: 'fixed',
+        value: 50,
+        minSpend: 0,
+        description: 'ลดทันที ฿50 ทุกออเดอร์'
+      },
+      PILLOW10: {
+        code: 'PILLOW10',
+        type: 'percent',
+        value: 10,
+        minSpend: 500,
+        maxDiscount: 200,
+        description: 'ลด 10% (สูงสุด ฿200) เมื่อซื้อครบ ฿500'
+      },
+      FREESHIP: {
+        code: 'FREESHIP',
+        type: 'shipping',
+        value: CloudyApp.BASE_SHIPPING_FEE,
+        minSpend: 0,
+        description: 'ส่งฟรี! ฟรีค่าจัดส่งมาตรฐาน ฿50'
+      },
+      MEMBER10: {
+        code: 'MEMBER10',
+        type: 'percent',
+        value: 10,
+        minSpend: 0,
+        maxDiscount: 250,
+        memberOnly: true,
+        description: 'สิทธิพิเศษสมาชิก ลด 10% (สูงสุด ฿250)'
+      }
+    };
+
+    const SHIPPING_STATUS_CONFIG = {
+      pending: { key: 'pending', label: 'รอดำเนินการ', dot: '🟡', badgeClass: 'bg-amber-100 text-amber-800 border-amber-300' },
+      pickup: { key: 'pickup', label: 'รอขนส่งเข้ารับ', dot: '🔵', badgeClass: 'bg-sky-100 text-sky-800 border-sky-300' },
+      shipping: { key: 'shipping', label: 'กำลังดำเนินการจัดส่ง', dot: '🟣', badgeClass: 'bg-purple-100 text-purple-800 border-purple-300' },
+      delivered: { key: 'delivered', label: 'จัดส่งสำเร็จ', dot: '🟢', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+      failed: { key: 'failed', label: 'จัดส่งไม่สำเร็จ', dot: '🔴', badgeClass: 'bg-rose-100 text-rose-800 border-rose-300' },
+      returned: { key: 'returned', label: 'ของโดนตีกลับ', dot: '🟠', badgeClass: 'bg-orange-100 text-orange-800 border-orange-300' }
+    };
+
+    let cart = [];
+    let activePromo = null;
+    let ordersList = [];
+    let isAdminMode = false;
+
+    function resolveCartItem(raw) {
+      const prod = window.findCloudyProduct(raw.id);
+      if (prod) {
+        return {
+          id: prod.id,
+          name: prod.name,
+          price: prod.price,
+          image: window.getPillowThumbnailUrl(prod),
+          qty: Number(raw.qty) || 1
+        };
+      }
+      return {
+        id: raw.id,
+        name: raw.name || `สินค้า Cloudy Pillow (${raw.id})`,
+        price: Number(raw.price) || 299,
+        image: raw.image || 'Pic/หมอนหนุนขาว.jpg',
+        qty: Number(raw.qty) || 1
+      };
+    }
+
+    function initCartFromStorageAndUrl() {
+      cart = CloudyApp.getCart().map(resolveCartItem);
+
+      const params = new URLSearchParams(window.location.search);
+      const itemsParam = params.get('items');
+      if (itemsParam) {
+        const ids = itemsParam.split(',').filter(Boolean);
+        ids.forEach((id) => {
+          const prod = window.findCloudyProduct(id);
+          const resolvedId = prod ? prod.id : id;
+          const existing = cart.find((c) => c.id === resolvedId);
+          if (existing) {
+            existing.qty += 1;
+          } else {
+            cart.push(resolveCartItem({ id: resolvedId, qty: 1 }));
+          }
+        });
+        CloudyApp.saveCart(cart);
+        // ลบ ?items= ออกจาก URL เพื่อไม่ให้เพิ่มซ้ำเมื่อรีเฟรช
+        window.history.replaceState({}, document.title, 'cart.html');
+      }
+    }
+
+    window.loadSampleCartItems = function () {
+      cart = [
+        resolveCartItem({ id: 'pillow-1', qty: 1 }),
+        resolveCartItem({ id: 'neck-3', qty: 1 })
+      ];
+      CloudyApp.saveCart(cart);
+      renderCartAndTotals();
+    };
+
+    function prefillShippingFromMember() {
+      const user = CloudyApp.getUser();
+      const hint = document.getElementById('member-autofill-hint');
+      const link = document.getElementById('checkout-login-link');
+      if (!user) return;
+
+      const nameEl = document.getElementById('ship-name');
+      const phoneEl = document.getElementById('ship-phone');
+      const addrEl = document.getElementById('ship-address');
+      const noteEl = document.getElementById('ship-note');
+
+      if (nameEl && !nameEl.value) nameEl.value = user.name || '';
+      if (phoneEl && !phoneEl.value) phoneEl.value = user.phone || '';
+      if (addrEl && !addrEl.value) addrEl.value = user.address || '';
+      if (noteEl && !noteEl.value) noteEl.value = user.note || '';
+
+      if (hint) {
+        hint.textContent = `ดึงข้อมูลจัดส่งอัตโนมัติจากบัญชีสมาชิก "${user.name || user.email}" เรียบร้อยแล้ว`;
+      }
+      if (link) {
+        link.textContent = '✏️ แก้ไขที่อยู่สมาชิก';
+      }
+    }
+
+    function getUsedPromosMap() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(USED_PROMOS_KEY) || '{}');
+        return raw && typeof raw === 'object' ? raw : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function getPromoUsageKey(code) {
+      const user = CloudyApp.getUser();
+      return user && user.email ? `${code}::${user.email.toLowerCase()}` : `${code}::guest`;
+    }
+
+    function isPromoAlreadyUsed(code) {
+      const map = getUsedPromosMap();
+      return Boolean(map[getPromoUsageKey(code)] || map[code]);
+    }
+
+    function markPromoUsed(code, orderId) {
+      try {
+        const map = getUsedPromosMap();
+        const record = { orderId, usedAt: new Date().toISOString() };
+        map[getPromoUsageKey(code)] = record;
+        map[code] = record;
+        localStorage.setItem(USED_PROMOS_KEY, JSON.stringify(map));
+      } catch (e) { }
+      syncXmasChipState();
+    }
+
+    function syncXmasChipState() {
+      const chip = document.getElementById('chip-xmas70');
+      if (!chip) return;
+      if (isPromoAlreadyUsed('XMAS70')) {
+        chip.textContent = '🎄 XMAS70 (ใช้สิทธิ์แล้ว)';
+        chip.className = 'px-3 py-1.5 rounded-lg border border-slate-200 bg-slate-100 text-slate-400 text-xs font-semibold cursor-not-allowed';
+      } else {
+        chip.textContent = '🎄 XMAS70 (ลด 70%)';
+        chip.className = 'px-3 py-1.5 rounded-lg border border-dashed border-red-400 bg-red-50/80 hover:bg-red-100 text-[#B91C1C] text-xs font-bold transition cursor-pointer';
+      }
+    }
+
+    function applyPromoCode() {
+      const inputEl = document.getElementById('promo-input');
+      const rawCode = (inputEl.value || '').trim().toUpperCase();
+
+      if (!rawCode) {
+        showPromoFeedback('กรุณากรอกรหัสโค้ดส่วนลดก่อนกดใช้โค้ด', false);
+        return;
+      }
+
+      if (cart.length === 0) {
+        showPromoFeedback('กรุณาเพิ่มสินค้าลงตะกร้าก่อนใช้โค้ดส่วนลด', false);
+        return;
+      }
+
+      const promo = PROMO_CODES[rawCode];
+      if (!promo) {
+        activePromo = null;
+        showPromoFeedback(`ไม่พบโค้ดส่วนลด "${rawCode}" หรือโค้ดหมดอายุแล้ว`, false);
+        renderCartAndTotals();
+        return;
+      }
+
+      if (activePromo && activePromo.code === promo.code) {
+        showPromoFeedback(`โค้ด ${promo.code} กำลังถูกใช้งานในออเดอร์นี้อยู่แล้ว (ไม่สามารถใช้ซ้ำซ้อนได้)`, false);
+        return;
+      }
+
+      if (promo.oneTimeUse && isPromoAlreadyUsed(promo.code)) {
+        showPromoFeedback(`โค้ด ${promo.code} ถูกใช้สิทธิ์ไปแล้ว (จำกัด 1 ครั้งต่อผู้ใช้)`, false);
+        return;
+      }
+
+      if (promo.memberOnly && !CloudyApp.getUser()) {
+        showPromoFeedback('โค้ด MEMBER10 สำหรับสมาชิกที่เข้าสู่ระบบแล้วเท่านั้น (เข้าสู่ระบบฟรีได้ที่หน้าสมาชิก)', false);
+        return;
+      }
+
+      const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      if (subtotal < promo.minSpend) {
+        const diff = promo.minSpend - subtotal;
+        showPromoFeedback(`โค้ด ${promo.code} ใช้ได้เมื่อสั่งซื้อครบ ฿${promo.minSpend.toLocaleString()} (ขาดอีก ฿${diff.toLocaleString()})`, false);
+        return;
+      }
+
+      activePromo = promo;
+      showPromoFeedback(`ใช้โค้ด ${promo.code} สำเร็จ! (${promo.description})`, true);
+      renderCartAndTotals();
+    }
+
+    function quickApplyPromo(code) {
+      document.getElementById('promo-input').value = code;
+      applyPromoCode();
+    }
+
+    function removePromoCode() {
+      activePromo = null;
+      document.getElementById('promo-input').value = '';
+      document.getElementById('promo-message').classList.add('hidden');
+      renderCartAndTotals();
+    }
+
+    function showPromoFeedback(message, isSuccess) {
+      const msgEl = document.getElementById('promo-message');
+      msgEl.textContent = (isSuccess ? '✅ ' : '⚠️ ') + message;
+      msgEl.className = isSuccess
+        ? 'mt-2.5 text-xs font-medium px-3 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200'
+        : 'mt-2.5 text-xs font-medium px-3 py-2 rounded-xl bg-rose-50 text-rose-600 border border-rose-200';
+      msgEl.classList.remove('hidden');
+    }
+
+    function updateFreeShippingProgress(subtotal) {
+      const threshold = CloudyApp.FREE_SHIPPING_THRESHOLD;
+      const pct = Math.min(100, Math.round((subtotal / threshold) * 100));
+      const bar = document.getElementById('free-ship-bar');
+      const pctEl = document.getElementById('free-ship-pct');
+      const textEl = document.getElementById('free-ship-text');
+
+      if (bar) bar.style.width = `${pct}%`;
+      if (pctEl) pctEl.textContent = `${pct}%`;
+
+      if (textEl) {
+        if (subtotal >= threshold) {
+          textEl.textContent = '🎉 ยินดีด้วย! ออเดอร์ของคุณได้รับสิทธิ์ส่งฟรีอัตโนมัติแล้ว';
+          textEl.className = 'text-emerald-700 font-bold';
+        } else if (subtotal > 0) {
+          const remain = threshold - subtotal;
+          textEl.textContent = `🚚 เพิ่มสินค้าอีก ฿${remain.toLocaleString()} เพื่อรับสิทธิ์ส่งฟรี! (ครบ ฿${threshold})`;
+          textEl.className = 'text-[#2D2438]';
+        } else {
+          textEl.textContent = `🚚 ช้อปครบ ฿${threshold} รับสิทธิ์ส่งฟรีทั่วประเทศ!`;
+          textEl.className = 'text-[#2D2438]';
+        }
+      }
+    }
+
+    function renderCartAndTotals() {
+      const listEl = document.getElementById('cart-items-list');
+
+      if (cart.length === 0) {
+        listEl.innerHTML = `
+          <div class="bg-white/95 rounded-3xl p-10 text-center border border-purple-100 shadow-2xs space-y-3">
+            <p class="text-4xl">☁️</p>
+            <p class="font-bold text-lg text-[#2D2438]">ยังไม่มีสินค้าในตะกร้า</p>
+            <p class="text-xs sm:text-sm text-slate-500">เลือกชมหมอนนุ่มๆ ทั้ง 36 ดีไซน์ หรือทดลองใส่สินค้าตัวอย่างเพื่อทดสอบระบบชำระเงิน</p>
+            <div class="flex flex-wrap justify-center gap-2.5 pt-2">
+              <a href="products.html" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] text-white text-xs sm:text-sm font-semibold shadow-sm">
+                ไปเลือกซื้อสินค้า
+              </a>
+              <button type="button" onclick="loadSampleCartItems()" class="px-4 py-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                ✨ ใส่สินค้าตัวอย่างทดสอบ
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = cart
+          .map((item, idx) => `
+            <div class="bg-white/95 rounded-2xl p-4 border border-purple-100 shadow-2xs flex items-center justify-between gap-4">
+              <div class="flex items-center gap-4 min-w-0">
+                <img
+                  src="${item.image}"
+                  alt="${item.name}"
+                  class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-contain bg-white p-1.5 border border-purple-100 shrink-0"
+                />
+                <div class="min-w-0">
+                  <h3 class="font-bold text-sm sm:text-base text-[#2D2438] truncate">${item.name}</h3>
+                  <p class="text-xs sm:text-sm font-semibold text-purple-700 mt-0.5">฿${item.price.toLocaleString()} / ชิ้น</p>
+                  <button type="button" onclick="removeItem(${idx})" class="text-[11px] text-rose-500 hover:underline mt-1 cursor-pointer">ลบรายการ</button>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3 shrink-0">
+                <div class="flex items-center gap-2 bg-purple-50 px-2.5 py-1.5 rounded-xl border border-purple-100">
+                  <button type="button" onclick="changeQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-white text-purple-700 font-bold shadow-2xs cursor-pointer">-</button>
+                  <span class="text-sm font-bold w-6 text-center">${item.qty}</span>
+                  <button type="button" onclick="changeQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-white text-purple-700 font-bold shadow-2xs cursor-pointer">+</button>
+                </div>
+                <span class="hidden sm:inline-block font-extrabold text-sm text-[#2D2438] w-16 text-right">
+                  ฿${(item.price * item.qty).toLocaleString()}
+                </span>
+              </div>
+            </div>
+          `)
+          .join('');
+      }
+
+      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+      const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      updateFreeShippingProgress(subtotal);
+
+      let shippingFee = 0;
+      if (subtotal > 0 && subtotal < CloudyApp.FREE_SHIPPING_THRESHOLD) {
+        shippingFee = CloudyApp.BASE_SHIPPING_FEE;
+      }
+
+      if (activePromo && subtotal < activePromo.minSpend) {
+        showPromoFeedback(`ยอดสั่งซื้อต่ำกว่าขั้นต่ำ ฿${activePromo.minSpend.toLocaleString()} ระบบยกเลิกโค้ด ${activePromo.code} อัตโนมัติ`, false);
+        activePromo = null;
+      }
+
+      let discountAmount = 0;
+      if (activePromo && subtotal > 0) {
+        if (activePromo.type === 'fixed') {
+          discountAmount = Math.min(activePromo.value, subtotal);
+        } else if (activePromo.type === 'percent') {
+          const rawPercent = Math.round((subtotal * activePromo.value) / 100);
+          discountAmount = activePromo.maxDiscount ? Math.min(rawPercent, activePromo.maxDiscount) : rawPercent;
+        } else if (activePromo.type === 'shipping') {
+          discountAmount = shippingFee;
+        }
+      }
+
+      const grandTotal = Math.max(0, subtotal + shippingFee - discountAmount);
+      const originalTotal = subtotal + shippingFee;
+      const itemsAfterDiscount = Math.max(0, subtotal - (activePromo && activePromo.type === 'shipping' ? 0 : discountAmount));
+
+      document.getElementById('summary-qty').textContent = totalQty;
+      document.getElementById('summary-subtotal').textContent = `฿${subtotal.toLocaleString()}`;
+      document.getElementById('summary-shipping').textContent =
+        subtotal === 0 ? '฿0' : shippingFee === 0 ? 'ฟรี 🎉' : `฿${shippingFee.toLocaleString()}`;
+
+      const discountRow = document.getElementById('discount-row');
+      const afterDiscountRow = document.getElementById('after-discount-row');
+      const originalTotalEl = document.getElementById('summary-original-total');
+
+      if (activePromo && discountAmount > 0) {
+        discountRow.classList.remove('hidden');
+        document.getElementById('applied-code-label').textContent = activePromo.code;
+        document.getElementById('summary-discount').textContent = `-฿${discountAmount.toLocaleString()}`;
+
+        if (activePromo.type !== 'shipping') {
+          afterDiscountRow.classList.remove('hidden');
+          document.getElementById('summary-after-discount').textContent = `฿${itemsAfterDiscount.toLocaleString()}`;
+        } else {
+          afterDiscountRow.classList.add('hidden');
+        }
+
+        originalTotalEl.textContent = `฿${originalTotal.toLocaleString()}`;
+        originalTotalEl.classList.remove('hidden');
+      } else {
+        discountRow.classList.add('hidden');
+        afterDiscountRow.classList.add('hidden');
+        originalTotalEl.classList.add('hidden');
+      }
+
+      const totalText = `฿${grandTotal.toLocaleString()}`;
+      document.getElementById('summary-total').textContent = totalText;
+      document.getElementById('qr-amount-text').textContent = totalText;
+      CloudyApp.updateAllCartBadges();
+    }
+
+    function changeQty(index, delta) {
+      const item = cart[index];
+      if (!item) return;
+      if (delta > 0) {
+        const available = CloudyApp.getAvailableStock(item.id);
+        if (item.qty + delta > available) {
+          CloudyApp.showToast(`"${item.name}" มีในสต็อกสูงสุด ${available} ชิ้น`, true);
+          return;
+        }
+      }
+      item.qty += delta;
+      if (item.qty <= 0) {
+        cart.splice(index, 1);
+      }
+      if (cart.length === 0) activePromo = null;
+      CloudyApp.saveCart(cart);
+      renderCartAndTotals();
+    }
+
+    function removeItem(index) {
+      cart.splice(index, 1);
+      if (cart.length === 0) activePromo = null;
+      CloudyApp.saveCart(cart);
+      renderCartAndTotals();
+    }
+
+    async function checkoutOrder() {
+      const statusBox = document.getElementById('checkout-status');
+      if (cart.length === 0) {
+        statusBox.className = 'p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-800';
+        statusBox.textContent = '⚠️ กรุณาเลือกสินค้าลงตะกร้าก่อนดำเนินการชำระเงิน';
+        statusBox.classList.remove('hidden');
+        return;
+      }
+
+      const customerName = (document.getElementById('ship-name').value || '').trim();
+      const customerPhone = (document.getElementById('ship-phone').value || '').trim();
+      const customerAddress = (document.getElementById('ship-address').value || '').trim();
+      const customerNote = (document.getElementById('ship-note').value || '').trim();
+
+      if (!customerName || !customerPhone || !customerAddress) {
+        statusBox.className = 'p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs sm:text-sm text-rose-700';
+        statusBox.textContent = '⚠️ กรุณากรอกชื่อผู้รับ เบอร์โทรศัพท์ และที่อยู่จัดส่งให้ครบถ้วนก่อนยืนยันสั่งซื้อ';
+        statusBox.classList.remove('hidden');
+        document.getElementById('ship-name').focus();
+        return;
+      }
+
+      const paymentMethod = document.querySelector('input[name="payment-method"]:checked')?.value || 'promptpay';
+      const totalText = document.getElementById('summary-total').textContent;
+      const numericTotal = parseInt(totalText.replace(/[^\d]/g, ''), 10) || 0;
+      const codeInfo = activePromo ? ` (ใช้โค้ด ${activePromo.code})` : '';
+      const giftText = paymentMethod === 'promptpay' ? ' + แถมฟรีสเปรย์ฉีดหมอนลาเวนเดอร์ 💕' : '';
+
+      const randomNum = Math.floor(1000 + Math.random() * 9000);
+      const orderId = `#CP-2026-${randomNum}`;
+      const now = new Date();
+      const dateStr =
+        now.toLocaleDateString('th-TH', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
+        ' ' +
+        now.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      const newOrder = {
+        orderId,
+        dateTime: dateStr,
+        customerName,
+        phone: customerPhone,
+        address: customerAddress,
+        note: customerNote,
+        paymentMethod,
+        itemsSummary: cart.map((it) => `${it.name} (${it.qty})`).join(', '),
+        netTotal: numericTotal,
+        status: 'pending'
+      };
+
+      ordersList.unshift(newOrder);
+      saveOrdersToStorage();
+      renderOrdersTable();
+
+      if (activePromo && activePromo.oneTimeUse) {
+        markPromoUsed(activePromo.code, orderId);
+      }
+
+      // ส่งข้อมูลคำสั่งซื้อไปที่ Google Apps Script แบบ non-blocking (รองรับเมื่อ backend เปิดรับ POST)
+      if (window.CLOUDY_API_URL && !window.CLOUDY_API_URL.includes('วาง_URL')) {
+        fetch(window.CLOUDY_API_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'createOrder', order: newOrder, items: cart })
+        }).catch(() => { });
+      }
+
+      // ล้างตะกร้าหลังสั่งซื้อสำเร็จ
+      cart = [];
+      activePromo = null;
+      document.getElementById('promo-input').value = '';
+      document.getElementById('promo-message').classList.add('hidden');
+      CloudyApp.saveCart([]);
+      renderCartAndTotals();
+
+      statusBox.className = 'p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm text-emerald-900 leading-relaxed space-y-1';
+      statusBox.innerHTML = `
+        <p class="font-bold text-emerald-800">🎉 บันทึกคำสั่งซื้อ ${orderId} สำเร็จ!</p>
+        <p>ผู้รับ: <b>${customerName}</b> (${customerPhone})</p>
+        <p>ยอดชำระสุทธิ: <b>${totalText}</b>${codeInfo}${giftText}</p>
+        <p>สถานะปัจจุบัน: <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300 font-semibold text-xs">🟡 รอดำเนินการ</span></p>
+      `;
+      statusBox.classList.remove('hidden');
+      CloudyApp.showToast(`สั่งซื้อ ${orderId} สำเร็จ!`, false);
+    }
+
+    function loadOrdersFromStorage() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CloudyApp.ORDERS_KEY) || '[]');
+        if (Array.isArray(saved) && saved.length > 0) {
+          ordersList = saved;
+          return;
+        }
+      } catch (e) { }
+
+      ordersList = [
+        {
+          orderId: '#CP-2026-8207',
+          dateTime: '20/11/2026 10:00:30',
+          customerName: 'Pxat',
+          itemsSummary: 'หมอนอิง Cream Piped Square (1), หมอนหนุน Pure White Hotel (1)',
+          netTotal: 618,
+          status: 'pending'
+        }
+      ];
+      saveOrdersToStorage();
+    }
+
+    function saveOrdersToStorage() {
+      try {
+        localStorage.setItem(CloudyApp.ORDERS_KEY, JSON.stringify(ordersList));
+      } catch (e) { }
+    }
+
+    window.toggleAdminMode = function () {
+      isAdminMode = !isAdminMode;
+      const btn = document.getElementById('toggle-admin-btn');
+      const head = document.getElementById('admin-col-head');
+      if (btn) {
+        btn.textContent = isAdminMode ? '🔓 โหมดแอดมิน: เปิดใช้งาน' : '⚙️ โหมดแอดมิน: ปิดอยู่';
+        btn.className = isAdminMode
+          ? 'self-start sm:self-center px-4 py-2 rounded-xl border border-pink-300 bg-pink-50 text-pink-700 text-xs font-bold transition cursor-pointer'
+          : 'self-start sm:self-center px-4 py-2 rounded-xl border border-purple-200 bg-purple-50/70 hover:bg-purple-100 text-purple-700 text-xs font-semibold transition cursor-pointer';
+      }
+      if (head) head.classList.toggle('hidden', !isAdminMode);
+      renderOrdersTable();
+    };
+
+    function updateOrderShippingStatus(index, newStatusKey) {
+      if (!ordersList[index] || !SHIPPING_STATUS_CONFIG[newStatusKey]) return;
+      ordersList[index].status = newStatusKey;
+      saveOrdersToStorage();
+      renderOrdersTable();
+    }
+
+    function renderOrdersTable() {
+      const tbody = document.getElementById('order-status-tbody');
+      if (!tbody) return;
+
+      tbody.innerHTML = ordersList
+        .map((order, idx) => {
+          const st = SHIPPING_STATUS_CONFIG[order.status] || SHIPPING_STATUS_CONFIG.pending;
+          const optionsHtml = Object.values(SHIPPING_STATUS_CONFIG)
+            .map((opt) => `<option value="${opt.key}" ${opt.key === order.status ? 'selected' : ''}>${opt.dot} ${opt.label}</option>`)
+            .join('');
+
+          return `
+            <tr class="hover:bg-purple-50/40 transition">
+              <td class="py-3.5 px-4 font-bold text-[#2D2438] whitespace-nowrap">${order.orderId}</td>
+              <td class="py-3.5 px-4 text-slate-500 whitespace-nowrap">${order.dateTime}</td>
+              <td class="py-3.5 px-4 font-medium text-[#2D2438] whitespace-nowrap">${order.customerName}</td>
+              <td class="py-3.5 px-4 text-slate-600 max-w-xs">${order.itemsSummary}</td>
+              <td class="py-3.5 px-4 font-bold text-purple-700 text-right whitespace-nowrap">฿${Number(order.netTotal || 0).toLocaleString()}</td>
+              <td class="py-3.5 px-4 whitespace-nowrap">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${st.badgeClass}">
+                  <span>${st.dot}</span>
+                  <span>${st.label}</span>
+                </span>
+              </td>
+              <td class="${isAdminMode ? '' : 'hidden'} py-3.5 px-4 whitespace-nowrap">
+                <select onchange="updateOrderShippingStatus(${idx}, this.value)" aria-label="เปลี่ยนสถานะการจัดส่ง" class="px-3 py-1.5 rounded-xl border border-purple-200 bg-white text-xs font-medium text-[#2D2438] focus:outline-none focus:border-purple-500 cursor-pointer">
+                  ${optionsHtml}
+                </select>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    document.querySelectorAll('input[name="payment-method"]').forEach((radio) => {
+      radio.addEventListener('change', (e) => {
+        const isPromptPay = e.target.value === 'promptpay';
+        document.getElementById('promptpay-qr-box').classList.toggle('hidden', !isPromptPay);
+        document.querySelectorAll('.payment-option').forEach((label) => {
+          const checked = label.querySelector('input').checked;
+          label.className = checked
+            ? 'payment-option flex items-start gap-3 p-3.5 rounded-2xl border-2 border-purple-400 bg-purple-50/60 cursor-pointer transition'
+            : 'payment-option flex items-start gap-3 p-3.5 rounded-2xl border-2 border-purple-100 bg-white hover:bg-purple-50/30 cursor-pointer transition';
+        });
+      });
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initCartFromStorageAndUrl();
+      renderCartAndTotals();
+      syncXmasChipState();
+      prefillShippingFromMember();
+      loadOrdersFromStorage();
+      renderOrdersTable();
+    });
+  </script>
+</body>
+
+</html>

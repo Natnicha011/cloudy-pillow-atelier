@@ -1,0 +1,499 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --cp-ink: #1b1424;
+  --cp-muted: #5b5266;
+  --cp-plum: #241636;
+  --cp-plum-soft: #432863;
+  --cp-rose: #7a2946;
+  --cp-gold: #b88b3a;
+  --cp-gold-light: #e7cfa0;
+  --cp-ivory: #fcfaf6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  position: relative;
+  font-family: 'Prompt', 'Inter', system-ui, -apple-system, sans-serif;
+  background: linear-gradient(140deg, #faf6ef 0%, #f3ecf8 36%, #f9eff4 68%, #f1f0fa 100%);
+  color: var(--cp-ink);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* พื้นหลังเล่นสีแบบ Luxury Atelier Silk Mesh */
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  inset: -14%;
+  pointer-events: none;
+  z-index: -1;
+}
+
+body::before {
+  background:
+    radial-gradient(44% 38% at 10% 14%, rgba(124, 92, 168, 0.22) 0%, rgba(124, 92, 168, 0) 70%),
+    radial-gradient(40% 36% at 88% 16%, rgba(196, 146, 88, 0.20) 0%, rgba(196, 146, 88, 0) 72%),
+    radial-gradient(42% 40% at 80% 84%, rgba(168, 92, 128, 0.18) 0%, rgba(168, 92, 128, 0) 72%),
+    radial-gradient(38% 36% at 16% 84%, rgba(100, 116, 178, 0.17) 0%, rgba(100, 116, 178, 0) 72%);
+  animation: luxuryAuraDrift 22s ease-in-out infinite alternate;
+}
+
+body::after {
+  background:
+    radial-gradient(32% 30% at 50% 45%, rgba(236, 214, 178, 0.18) 0%, rgba(236, 214, 178, 0) 75%),
+    repeating-linear-gradient(
+      125deg,
+      rgba(255, 255, 255, 0.12) 0px,
+      rgba(255, 255, 255, 0.12) 1px,
+      transparent 1px,
+      transparent 56px
+    );
+  opacity: 0.7;
+}
+
+@keyframes luxuryAuraDrift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-1.5%, 2%, 0) scale(1.03);
+  }
+  100% {
+    transform: translate3d(2%, -1.2%, 0) scale(1.015);
+  }
+}
+
+.font-serif-luxury {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.text-gradient-pastel {
+  background: linear-gradient(100deg, #241636 0%, #6b2d5c 52%, #b08234 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.banner-card {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(250, 245, 252, 0.88) 52%, rgba(252, 246, 238, 0.92) 100%);
+  backdrop-filter: blur(20px);
+  box-shadow:
+    0 30px 70px -18px rgba(36, 22, 54, 0.22),
+    0 0 0 1px rgba(184, 139, 58, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+}
+
+.studio-photo-box {
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 14px rgba(36, 22, 54, 0.03),
+    0 2px 10px rgba(36, 22, 54, 0.04);
+}
+
+.glass-card,
+.luxury-card {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(184, 139, 58, 0.24);
+  box-shadow:
+    0 14px 36px -14px rgba(36, 22, 54, 0.11),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+.luxury-card:hover {
+  box-shadow:
+    0 22px 48px -14px rgba(36, 22, 54, 0.17),
+    0 0 0 1px rgba(184, 139, 58, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+}
+
+.luxury-btn-primary {
+  background: linear-gradient(125deg, #1b1128 0%, #3d225c 52%, #6e284b 100%);
+  border: 1px solid rgba(231, 207, 160, 0.5);
+  box-shadow: 0 12px 26px -10px rgba(36, 22, 54, 0.48);
+}
+
+.luxury-btn-primary:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 16px 32px -10px rgba(36, 22, 54, 0.56);
+}
+
+.luxury-pill-badge {
+  background: linear-gradient(90deg, rgba(252, 248, 239, 0.95), rgba(248, 244, 252, 0.95));
+  border: 1px solid rgba(184, 139, 58, 0.38);
+  color: #3d225c;
+}
+
+@keyframes floatCloud {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float {
+  animation: floatCloud 4s ease-in-out infinite;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp 0.32s ease-out both;
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f6f2f9;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #8b6fa8, #b88b3a);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #6b4e8d;
+}
+
+/* =========================================================
+   เกล็ดหิมะธีมคริสต์มาสร่วงแบบธรรมชาติ ไม่รบกวนหน้าจอ
+   ========================================================= */
+#christmas-snow-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 30;
+}
+
+.falling-snowflake-item {
+  position: fixed;
+  top: -36px;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 2px 5px rgba(36, 22, 54, 0.28));
+  animation: snowflakeNaturalFall linear infinite;
+}
+
+@keyframes snowflakeNaturalFall {
+  0% {
+    transform: translate3d(0, -40px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: var(--max-op, 0.82);
+  }
+  35% {
+    transform: translate3d(var(--sway-a, 18px), 34vh, 0) rotate(120deg);
+  }
+  70% {
+    transform: translate3d(var(--sway-b, -16px), 70vh, 0) rotate(240deg);
+    opacity: var(--max-op, 0.82);
+  }
+  92% {
+    opacity: var(--max-op, 0.75);
+  }
+  100% {
+    transform: translate3d(var(--sway-c, 12px), 106vh, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+/* =========================================================
+   เอฟเฟกต์หิมะร่วงลงมาจากเคอเซอร์ตอนคลิก (คมชัดทุกพื้นหลัง)
+   ========================================================= */
+#cursor-snow-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 9999;
+}
+
+.cursor-frost-ring {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  margin-top: -12px;
+  border-radius: 9999px;
+  border: 2px solid rgba(91, 64, 132, 0.7);
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.85),
+    0 0 18px rgba(184, 139, 58, 0.45);
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: cursorFrostRing 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.cursor-snow-flake {
+  position: fixed;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 2px 5px rgba(27, 17, 40, 0.46));
+  animation: cursorSnowFall var(--fall-dur, 1.4s) cubic-bezier(0.22, 0.61, 0.36, 1) forwards;
+}
+
+@keyframes cursorFrostRing {
+  0% {
+    transform: scale(0.35);
+    opacity: 0.95;
+  }
+  100% {
+    transform: scale(2.45);
+    opacity: 0;
+  }
+}
+
+@keyframes cursorSnowFall {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.35) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    transform: translate3d(var(--burst-x, 12px), var(--burst-y, -16px), 0) scale(1.12) rotate(45deg);
+    opacity: 1;
+  }
+  52% {
+    transform: translate3d(var(--mid-x, 22px), var(--mid-y, 58px), 0) scale(1) rotate(175deg);
+    opacity: 0.95;
+  }
+  82% {
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(var(--end-x, 16px), var(--end-y, 145px), 0) scale(0.68) rotate(320deg);
+    opacity: 0;
+  }
+}
+
+/* =========================================================
+   Christmas Opening Pop-up Animation (Santa Pull & POOF)
+   ========================================================= */
+@keyframes xmasBackdropFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes santaPullDown {
+  0% {
+    transform: translate3d(0, -110vh, 0) scale(0.92);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  72% {
+    transform: translate3d(0, 18px, 0) scale(1.02);
+    opacity: 1;
+  }
+  86% {
+    transform: translate3d(0, -8px, 0) scale(0.99);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes santaHandTug {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes poofCloudPop {
+  0% {
+    transform: scale(0.35);
+    opacity: 0;
+  }
+  30% {
+    transform: scale(1.14);
+    opacity: 1;
+  }
+  75% {
+    transform: scale(1.05);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes xmasSparkFly {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.3) rotate(0deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+    transform: translate3d(calc(var(--tx) * 0.25), calc(var(--ty) * 0.25), 0) scale(1.15) rotate(var(--rot));
+  }
+  100% {
+    transform: translate3d(var(--tx), var(--ty), 0) scale(0.65) rotate(calc(var(--rot) * 2));
+    opacity: 0;
+  }
+}
+
+@keyframes xmasRibbonShimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+.xmas-backdrop-enter {
+  animation: xmasBackdropFadeIn 0.35s ease-out forwards;
+}
+
+.xmas-pull-stage {
+  animation: santaPullDown 0.95s cubic-bezier(0.22, 1.28, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.xmas-santa-bob {
+  animation: santaHandTug 2.4s ease-in-out 1s infinite;
+}
+
+.xmas-poof-badge {
+  animation: poofCloudPop 0.9s ease-out forwards;
+}
+
+.xmas-burst-particle {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  pointer-events: none;
+  user-select: none;
+  animation: xmasSparkFly 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.xmas-gold-shimmer {
+  background: linear-gradient(90deg, #f59e0b 0%, #fde047 35%, #dc2626 65%, #f59e0b 100%);
+  background-size: 200% auto;
+  animation: xmasRibbonShimmer 3.5s linear infinite;
+}
+
+/* =========================================================
+   Lusion-Inspired Interactive 3D Parallax Hero Stage
+   ========================================================= */
+.hero-stage {
+  position: relative;
+  perspective: 1400px;
+  transform-style: preserve-3d;
+}
+
+.hero-cursor-aura {
+  position: absolute;
+  width: 560px;
+  height: 560px;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    rgba(212, 175, 55, 0.22) 0%,
+    rgba(124, 58, 237, 0.14) 38%,
+    rgba(190, 24, 93, 0.08) 62%,
+    transparent 76%
+  );
+  filter: blur(22px);
+  transform: translate3d(-50%, -50%, 0);
+  will-change: transform, opacity;
+}
+
+.hero-3d-card {
+  position: relative;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.hero-card-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 250, 230, 0.42) 0%,
+    rgba(231, 207, 160, 0.14) 28%,
+    transparent 62%
+  );
+  mix-blend-mode: soft-light;
+  transition: opacity 0.3s ease;
+}
+
+.hero-depth-pop {
+  transform: translateZ(34px);
+  transform-style: preserve-3d;
+}
+
+.hero-depth-badge {
+  transform: translateZ(52px);
+}
+
+.parallax-node {
+  will-change: transform;
+}
+
+.magnetic-cta {
+  will-change: transform;
+  transition: box-shadow 0.28s ease, filter 0.28s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-cursor-aura,
+  .hero-3d-card,
+  .parallax-node,
+  .magnetic-cta,
+  .falling-snowflake-item,
+  .cursor-snow-flake,
+  .cursor-frost-ring,
+  body::before {
+    animation: none !important;
+    transform: none !important;
+  }
+}
