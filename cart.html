@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 
-<body class="flex flex-col min-h-screen overflow-x-hidden">
+<body class="flex flex-col min-h-screen overflow-x-clip">
 
   <div id="site-header"></div>
 
@@ -148,18 +148,18 @@
 
       <!-- ฝั่งขวา: โค้ดส่วนลดและสรุปยอดชำระเงิน -->
       <div
-        class="lg:col-span-5 luxury-card rounded-3xl p-6 space-y-6 lg:sticky lg:top-24">
+        class="lg:col-span-5 luxury-card rounded-3xl p-4 sm:p-6 space-y-5 sm:space-y-6 lg:sticky lg:top-24">
         <div>
           <h2 class="text-base font-bold text-[#2D2438] flex items-center gap-2 mb-3">
             <span>🎟️</span> กรอกโค้ดส่วนลด / โค้ดส่งฟรี
           </h2>
 
-          <div class="flex gap-2">
+          <div class="flex flex-col sm:flex-row gap-2">
             <input type="text" id="promo-input" placeholder="พิมพ์โค้ด เช่น CLOUDY50, FREESHIP"
               onkeydown="if(event.key === 'Enter') applyPromoCode()"
-              class="flex-grow px-4 py-2.5 rounded-xl border border-purple-200 focus:outline-none focus:border-purple-500 text-sm uppercase bg-purple-50/30" />
+              class="flex-grow min-w-0 px-3.5 sm:px-4 py-2.5 rounded-xl border border-purple-200 focus:outline-none focus:border-purple-500 text-sm uppercase bg-purple-50/30" />
             <button type="button" onclick="applyPromoCode()"
-              class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#A855F7] hover:opacity-95 text-white text-sm font-semibold transition cursor-pointer shrink-0">
+              class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#A855F7] hover:opacity-95 text-white text-sm font-semibold transition cursor-pointer shrink-0">
               ใช้โค้ด
             </button>
           </div>
@@ -602,27 +602,27 @@
       } else {
         listEl.innerHTML = cart
           .map((item, idx) => `
-            <div class="bg-white/95 rounded-2xl p-4 border border-purple-100 shadow-2xs flex items-center justify-between gap-4">
-              <div class="flex items-center gap-4 min-w-0">
+            <div class="bg-white/95 rounded-2xl p-3.5 sm:p-4 border border-purple-100 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+              <div class="flex items-center gap-3 sm:gap-4 min-w-0">
                 <img
                   src="${item.image}"
                   alt="${item.name}"
                   class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-contain bg-white p-1.5 border border-purple-100 shrink-0"
                 />
                 <div class="min-w-0">
-                  <h3 class="font-bold text-sm sm:text-base text-[#2D2438] truncate">${item.name}</h3>
+                  <h3 class="font-bold text-sm sm:text-base text-[#2D2438] leading-snug sm:truncate">${item.name}</h3>
                   <p class="text-xs sm:text-sm font-semibold text-purple-700 mt-0.5">฿${item.price.toLocaleString()} / ชิ้น</p>
                   <button type="button" onclick="removeItem(${idx})" class="text-[11px] text-rose-500 hover:underline mt-1 cursor-pointer">ลบรายการ</button>
                 </div>
               </div>
 
-              <div class="flex items-center gap-3 shrink-0">
+              <div class="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0 border-t sm:border-t-0 border-purple-50">
                 <div class="flex items-center gap-2 bg-purple-50 px-2.5 py-1.5 rounded-xl border border-purple-100">
                   <button type="button" onclick="changeQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-white text-purple-700 font-bold shadow-2xs cursor-pointer">-</button>
                   <span class="text-sm font-bold w-6 text-center">${item.qty}</span>
                   <button type="button" onclick="changeQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-white text-purple-700 font-bold shadow-2xs cursor-pointer">+</button>
                 </div>
-                <span class="hidden sm:inline-block font-extrabold text-sm text-[#2D2438] w-16 text-right">
+                <span class="font-extrabold text-sm text-[#2D2438] sm:w-16 text-right">
                   ฿${(item.price * item.qty).toLocaleString()}
                 </span>
               </div>

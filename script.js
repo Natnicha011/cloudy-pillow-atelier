@@ -135,7 +135,7 @@ window.CLOUDY_LIVE_STOCK = null;
     box = document.createElement('div');
     box.id = 'toast-box';
     box.className =
-      'fixed bottom-5 right-5 z-50 hidden bg-[#1B1128]/95 backdrop-blur-md text-amber-50 border border-amber-300/40 shadow-2xl rounded-2xl px-4 py-3.5 flex items-center gap-3 max-w-sm animate-fade-up';
+      'fixed bottom-16 left-3 right-3 sm:left-auto sm:bottom-5 sm:right-5 z-50 hidden bg-[#1B1128]/95 backdrop-blur-md text-amber-50 border border-amber-300/40 shadow-2xl rounded-2xl px-4 py-3.5 flex items-center gap-3 sm:max-w-sm animate-fade-up';
     box.innerHTML = `
       <div id="toast-icon" class="w-9 h-9 rounded-xl bg-amber-300/15 text-amber-200 flex items-center justify-center shrink-0">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
@@ -657,19 +657,19 @@ window.CLOUDY_LIVE_STOCK = null;
     const bar = document.createElement('div');
     bar.id = 'cloudy-fx-controls';
     bar.className =
-      'fixed bottom-5 left-5 z-40 flex flex-wrap items-center gap-1.5 bg-[#1B1128]/90 text-amber-50 backdrop-blur-md border border-amber-300/35 shadow-xl rounded-full px-3 py-1.5 text-[11px] font-medium';
+      'fixed bottom-3 left-3 sm:bottom-5 sm:left-5 z-40 max-w-[calc(100vw-1.5rem)] flex flex-wrap items-center gap-1 sm:gap-1.5 bg-[#1B1128]/90 text-amber-50 backdrop-blur-md border border-amber-300/35 shadow-xl rounded-full px-2.5 sm:px-3 py-1 sm:py-1.5 text-[10px] sm:text-[11px] font-medium';
 
     const bgmBtn = document.createElement('button');
     bgmBtn.type = 'button';
-    bgmBtn.className = 'px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-amber-100 transition cursor-pointer';
+    bgmBtn.className = 'px-2 sm:px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-amber-100 transition cursor-pointer whitespace-nowrap';
 
     const soundBtn = document.createElement('button');
     soundBtn.type = 'button';
-    soundBtn.className = 'px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-purple-100 transition cursor-pointer';
+    soundBtn.className = 'px-2 sm:px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-purple-100 transition cursor-pointer whitespace-nowrap';
 
     const snowBtn = document.createElement('button');
     snowBtn.type = 'button';
-    snowBtn.className = 'px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-slate-100 transition cursor-pointer';
+    snowBtn.className = 'px-2 sm:px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-slate-100 transition cursor-pointer whitespace-nowrap';
 
     function syncLabels() {
       bgmBtn.textContent = isBgmEnabled() ? '♪ เพลง: เปิด' : '♪ เพลง: ปิด';
@@ -849,40 +849,40 @@ window.CLOUDY_LIVE_STOCK = null;
         : 'bg-white/80 hover:bg-purple-50 text-slate-700 hover:text-[#1B1128] border-amber-200/70 font-medium';
 
     host.innerHTML = `
-      <div class="w-full bg-gradient-to-r from-[#180F24] via-[#341E4E] to-[#571E3B] text-amber-50/95 text-[11px] sm:text-xs py-2.5 px-4 text-center tracking-wide border-b border-amber-300/35">
-        <span class="font-serif-luxury italic text-sm text-amber-200 mr-1.5">Maison Cloudy Privilege</span>
-        • จัดส่งฟรีเมื่อช้อปครบ ฿599 (หรือโค้ด <b class="text-amber-200">FREESHIP</b>) • รับสเปรย์ลาเวนเดอร์เมื่อชำระผ่าน PromptPay
+      <div class="w-full bg-gradient-to-r from-[#180F24] via-[#341E4E] to-[#571E3B] text-amber-50/95 text-[10px] sm:text-xs py-2 sm:py-2.5 px-3 sm:px-4 text-center tracking-wide leading-relaxed border-b border-amber-300/35">
+        <span class="font-serif-luxury italic text-xs sm:text-sm text-amber-200 mr-1.5">Maison Cloudy Privilege</span>
+        • จัดส่งฟรีเมื่อช้อปครบ ฿599 (หรือโค้ด <b class="text-amber-200">FREESHIP</b>) <span class="hidden sm:inline">• รับสเปรย์ลาเวนเดอร์เมื่อชำระผ่าน PromptPay</span>
       </div>
       ${bannerHtml}
-      <header class="sticky top-0 z-40 bg-white/80 backdrop-blur-xl border-b border-amber-200/55 shadow-[0_8px_30px_rgba(27,17,40,0.06)]">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div class="flex items-center justify-between h-20">
-            <a href="index.html" class="flex items-center gap-3.5 group shrink-0">
+      <header class="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-amber-200/55 shadow-[0_8px_30px_rgba(27,17,40,0.06)]">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div class="flex items-center justify-between h-16 sm:h-20 gap-2">
+            <a href="index.html" class="flex items-center gap-2.5 sm:gap-3.5 group min-w-0">
               <img
                 src="Pic/LOGO.jpg"
                 alt="โลโก้ร้าน Cloudy Pillow"
                 onerror="this.src='https://placehold.co/80x80/F3E8FF/7E22CE?text=CP';"
-                class="w-13 h-13 sm:w-14 sm:h-14 rounded-full object-cover border border-amber-300/80 ring-2 ring-amber-100/80 shadow-sm group-hover:scale-105 transition-transform bg-white"
+                class="w-11 h-11 sm:w-14 sm:h-14 rounded-full object-cover border border-amber-300/80 ring-2 ring-amber-100/80 shadow-sm group-hover:scale-105 transition-transform bg-white shrink-0"
               />
-              <div>
-                <div class="font-serif-luxury text-2xl sm:text-[1.7rem] font-bold tracking-tight leading-none">
+              <div class="min-w-0">
+                <div class="font-serif-luxury text-xl sm:text-2xl lg:text-[1.7rem] font-bold tracking-tight leading-none truncate">
                   <span class="text-[#1B1424]">Cloudy</span> <span class="italic text-[#7A2946]">Pillow</span>
                 </div>
-                <p class="text-[9px] sm:text-[10px] text-[#8E6A2A] font-semibold tracking-[0.24em] uppercase mt-1">
+                <p class="text-[8px] sm:text-[10px] text-[#8E6A2A] font-semibold tracking-[0.16em] sm:tracking-[0.24em] uppercase mt-0.5 sm:mt-1 truncate">
                   MAISON DU SOMMEIL
                 </p>
               </div>
             </a>
 
-            <nav class="hidden lg:flex items-center gap-1.5">
+            <nav class="hidden lg:flex items-center gap-1.5 shrink-0">
               ${desktopLinks}
             </nav>
 
-            <div class="flex items-center gap-2.5">
+            <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
               <a
                 href="login.html"
                 data-auth-link="true"
-                class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full border text-xs sm:text-sm transition shadow-2xs ${loginActiveCls}"
+                class="hidden sm:inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full border text-xs sm:text-sm transition shadow-sm ${loginActiveCls}"
               >
                 <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
                 <span data-auth-label>สมาชิก</span>
@@ -891,18 +891,18 @@ window.CLOUDY_LIVE_STOCK = null;
               <a
                 id="nav-cart-link"
                 href="cart.html"
-                class="luxury-btn-primary inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full text-white text-xs sm:text-sm font-medium transition"
+                class="luxury-btn-primary inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 py-2 rounded-full text-white text-xs sm:text-sm font-medium transition"
               >
                 <svg class="w-4 h-4 shrink-0 text-amber-200" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
-                <span class="hidden xs:inline">ตะกร้า</span>
-                <span id="cart-badge" data-cart-badge class="bg-amber-100 text-[#1B1128] text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+                <span class="hidden sm:inline">ตะกร้า</span>
+                <span id="cart-badge" data-cart-badge class="bg-amber-100 text-[#1B1128] text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded-full">0</span>
               </a>
 
               <button
                 type="button"
                 id="mobile-menu-btn"
                 aria-label="เปิดเมนู"
-                class="lg:hidden p-2.5 rounded-full bg-white text-[#1B1424] hover:bg-purple-50 border border-amber-200/80 transition cursor-pointer"
+                class="lg:hidden p-2 sm:p-2.5 rounded-full bg-white text-[#1B1424] hover:bg-purple-50 border border-amber-200/80 transition cursor-pointer"
               >
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
@@ -953,8 +953,8 @@ window.CLOUDY_LIVE_STOCK = null;
 
     host.innerHTML = `
       <footer class="bg-gradient-to-b from-[#1A1026] to-[#120A1B] text-purple-100 border-t border-amber-300/35 mt-auto">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-5">
-          <div class="flex flex-col md:flex-row items-center justify-between gap-4 pb-5 border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-20 sm:pb-16 space-y-5">
+          <div class="flex flex-col md:flex-row items-center justify-between gap-4 pb-5 border-b border-white/10 text-center md:text-left">
             <div class="flex items-center gap-3.5">
               <img src="Pic/LOGO.jpg" alt="Cloudy Pillow" onerror="this.style.display='none'" class="w-11 h-11 rounded-full object-cover border border-amber-300/70" />
               <div>

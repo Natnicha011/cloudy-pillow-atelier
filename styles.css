@@ -17,6 +17,17 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+
+.backdrop-blur-xs {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+.shadow-2xs {
+  box-shadow: 0 1px 2px rgba(27, 17, 40, 0.05);
 }
 
 body {
@@ -482,6 +493,23 @@ body::after {
 .magnetic-cta {
   will-change: transform;
   transition: box-shadow 0.28s ease, filter 0.28s ease;
+}
+
+@media (max-width: 1023px) {
+  .hero-stage {
+    perspective: none;
+    transform-style: flat;
+  }
+  .hero-3d-card,
+  .hero-depth-pop,
+  .hero-depth-badge {
+    transform: none !important;
+    transform-style: flat;
+  }
+  .hero-cursor-aura {
+    width: 300px;
+    height: 300px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
