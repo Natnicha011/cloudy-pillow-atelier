@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fahkwang:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
   --cp-ink: #1b1424;
@@ -15,11 +15,10 @@
   box-sizing: border-box;
 }
 
-html:root {
+html {
   scroll-behavior: smooth;
   overflow-x: clip;
   -webkit-text-size-adjust: 100%;
-  font-family: 'Manrope', 'IBM Plex Sans Thai', system-ui, -apple-system, sans-serif;
 }
 
 .backdrop-blur-xs {
@@ -34,16 +33,12 @@ html:root {
 body {
   margin: 0;
   position: relative;
-  font-family: 'Manrope', 'IBM Plex Sans Thai', system-ui, -apple-system, sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Anuphan', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
   font-variant-numeric: lining-nums tabular-nums;
-  line-height: 1.64;
-  letter-spacing: 0.004em;
-  text-rendering: optimizeLegibility;
   background: linear-gradient(135deg, #fbf7f2 0%, #f4ecf9 36%, #faeff4 68%, #eff3fb 100%);
   color: var(--cp-ink);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
 /* พื้นหลังเล่นสีเปลี่ยนเฉดแบบสมูท (Smooth Living Aurora Silk Mesh) */
@@ -111,33 +106,15 @@ body::after {
   }
 }
 
-body :is(h1, h2, h3),
-.font-display-luxury {
-  font-family: 'Playfair Display', 'Fahkwang', 'IBM Plex Sans Thai', serif;
-  letter-spacing: -0.01em;
-  line-height: 1.32;
-}
-
-body :is(h1, h2, h3).font-extrabold,
-body :is(h1, h2, h3).font-bold {
-  font-weight: 600;
-}
-
 .font-serif-luxury {
-  font-family: 'Playfair Display', 'Fahkwang', 'IBM Plex Sans Thai', serif;
+  font-family: 'Playfair Display', 'Plus Jakarta Sans', 'Anuphan', serif;
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-body .font-num-luxury {
-  font-family: 'Manrope', 'IBM Plex Sans Thai', sans-serif;
+.font-num-luxury {
+  font-family: 'Plus Jakarta Sans', 'Anuphan', 'Noto Sans Thai', sans-serif;
   font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: -0.015em;
-  font-weight: 600;
-}
-
-body .font-num-luxury.font-extrabold,
-body .font-num-luxury.font-bold {
-  font-weight: 600;
+  letter-spacing: -0.025em;
 }
 
 .text-gradient-pastel {
