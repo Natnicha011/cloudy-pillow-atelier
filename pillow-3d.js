@@ -199,7 +199,7 @@
         const b = data[idx4 + 2];
         const maxC = Math.max(r, g, b);
         const minC = Math.min(r, g, b);
-        return r > 234 && g > 234 && b > 234 && (maxC - minC) < 20;
+        return r > 245 && g > 245 && b > 245 && (maxC - minC) < 12;
       };
 
       const pushIdx = (pIdx) => {

@@ -23,7 +23,7 @@
           alt=""
           aria-hidden="true"
           onerror="this.style.display='none';"
-          class="parallax-node w-full h-full object-cover opacity-[0.28] scale-105"
+          class="parallax-node w-full h-full object-cover opacity-[0.44] scale-105"
           data-depth="-14"
         />
         <div class="absolute inset-0 bg-gradient-to-b from-[#FAF6EF]/35 via-[#FAF6EF]/15 to-[#FAF6EF]/65"></div>
@@ -94,9 +94,14 @@
 
           <!-- Layer 1 & Layer 2 Right: 3D Tilt Showcase Card + Floating Multi-Depth Pillows -->
           <div class="lg:col-span-6 relative flex justify-center lg:justify-end py-2 sm:py-4">
-            <!-- Layer 1: Floating Real Pillows (Depth Parallax + Velocity Tilt) -->
+            <!-- Layer 1: Floating Real Pillows (Depth Parallax + Velocity Tilt + Interactive 3D QuickView) -->
             <div
-              class="parallax-node hidden lg:flex items-center gap-2.5 absolute -top-5 left-2 z-20 bg-white/90 backdrop-blur-md p-2 pr-3.5 rounded-2xl border border-amber-200/80 shadow-xl pointer-events-none"
+              role="button"
+              tabindex="0"
+              onclick="openQuickView('cushion-5')"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openQuickView('cushion-5');}"
+              title="คลิกชมโมเดล 3 มิติ 360°: Vintage Rose"
+              class="parallax-node hidden lg:flex items-center gap-2.5 absolute -top-5 left-2 z-20 bg-white/92 backdrop-blur-md p-2 pr-3.5 rounded-2xl border border-amber-200/80 shadow-xl pointer-events-auto cursor-pointer hover:scale-105 hover:ring-2 hover:ring-amber-300/80 transition duration-300"
               data-depth="-26"
               data-tilt-factor="0.45"
               data-phase="0.2"
@@ -104,12 +109,17 @@
               <img src="Pic/cushion-5.jpg" alt="Vintage Rose Bouquet" class="w-12 h-12 rounded-xl object-cover border border-amber-100" />
               <div>
                 <p class="text-[11px] font-bold text-[#1B1424]">Vintage Rose</p>
-                <p class="text-[10px] text-[#8B6420] font-semibold">฿319</p>
+                <p class="text-[10px] text-[#8B6420] font-semibold">฿319 · 3D</p>
               </div>
             </div>
 
             <div
-              class="parallax-node hidden lg:flex items-center gap-2.5 absolute bottom-6 -left-4 z-20 bg-white/90 backdrop-blur-md p-2 pr-3.5 rounded-2xl border border-amber-200/80 shadow-xl pointer-events-none"
+              role="button"
+              tabindex="0"
+              onclick="openQuickView('blanket-3')"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openQuickView('blanket-3');}"
+              title="คลิกชมโมเดล 3 มิติ 360°: Midnight Starry Galaxy"
+              class="parallax-node hidden lg:flex items-center gap-2.5 absolute bottom-6 -left-4 z-20 bg-white/92 backdrop-blur-md p-2 pr-3.5 rounded-2xl border border-amber-200/80 shadow-xl pointer-events-auto cursor-pointer hover:scale-105 hover:ring-2 hover:ring-amber-300/80 transition duration-300"
               data-depth="24"
               data-tilt-factor="-0.4"
               data-phase="1.7"
@@ -117,12 +127,17 @@
               <img src="Pic/blanket-3.jpg" alt="Midnight Starry Galaxy" class="w-12 h-12 rounded-xl object-cover border border-amber-100" />
               <div>
                 <p class="text-[11px] font-bold text-[#1B1424]">Midnight Galaxy</p>
-                <p class="text-[10px] text-[#7A2946] font-semibold">2-in-1 ฿499</p>
+                <p class="text-[10px] text-[#7A2946] font-semibold">2-in-1 ฿499 · 3D</p>
               </div>
             </div>
 
             <div
-              class="parallax-node hidden lg:flex items-center gap-2.5 absolute -bottom-4 right-4 z-20 bg-[#1B1128]/92 text-amber-50 backdrop-blur-md p-2 pr-3.5 rounded-2xl border border-amber-300/60 shadow-xl pointer-events-none"
+              role="button"
+              tabindex="0"
+              onclick="openQuickView('bolster-3')"
+              onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openQuickView('bolster-3');}"
+              title="คลิกชมโมเดล 3 มิติ 360°: Dusty Rose Velvet"
+              class="parallax-node hidden lg:flex items-center gap-2.5 absolute -bottom-4 right-4 z-20 bg-[#1B1128]/94 text-amber-50 backdrop-blur-md p-2 pr-3.5 rounded-2xl border border-amber-300/60 shadow-xl pointer-events-auto cursor-pointer hover:scale-105 hover:ring-2 hover:ring-amber-300/80 transition duration-300"
               data-depth="-20"
               data-tilt-factor="0.35"
               data-phase="2.9"
@@ -130,7 +145,7 @@
               <img src="Pic/bolster-3.jpg" alt="Dusty Rose Velvet" class="w-12 h-12 rounded-xl object-cover border border-amber-200/50" />
               <div>
                 <p class="text-[11px] font-bold text-amber-100">Dusty Rose Velvet</p>
-                <p class="text-[10px] text-amber-200/85">฿399</p>
+                <p class="text-[10px] text-amber-200/85">฿399 · 3D</p>
               </div>
             </div>
 
@@ -183,8 +198,8 @@
       </div>
     </section>
 
-    <!-- 1.5 Recess-Style Scroll-Linked Center Pillow Showcase (Rich Multi-Layer Scrollytelling) -->
-    <section id="recess-scroll-stage" class="relative h-[230vh] sm:h-[260vh] lg:h-[280vh] border-b border-amber-200/50">
+    <!-- 1.5 Recess-Style Scroll-Linked Center Pillow Showcase (Rich Multi-Layer Scrollytelling 4 Chapters) -->
+    <section id="recess-scroll-stage" class="relative h-[260vh] sm:h-[300vh] lg:h-[330vh] border-b border-amber-200/50">
       <div class="sticky top-16 sm:top-20 min-h-[calc(100vh-4rem)] sm:h-[calc(100vh-5rem)] w-full overflow-hidden flex flex-col justify-between">
         <!-- พื้นหลังเปลี่ยนเฉดสีตามจังหวะการเลื่อน -->
         <div id="recess-mood-bg" class="absolute inset-0 transition-colors duration-700 pointer-events-none" style="background: radial-gradient(circle at 50% 48%, rgba(124, 58, 237, 0.24) 0%, rgba(212, 175, 55, 0.16) 44%, rgba(250, 246, 239, 0.22) 82%);"></div>
@@ -210,48 +225,64 @@
 
         <!-- วัตถุและหมอนบริวารลอยโคจรรอบหมอนหลัก (Orbiting Elements เหมือน takearecess.com) -->
         <div class="pointer-events-none absolute inset-0 overflow-hidden">
-          <!-- วงแหวน Atelier สีทองหมุนตาม Scroll ตรงกลางหลังหมอน -->
-          <div id="recess-orbit-ring" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[210px] h-[210px] sm:w-[350px] sm:h-[350px] lg:w-[440px] lg:h-[440px] rounded-full border border-dashed border-amber-500/40 flex items-center justify-center will-change-transform">
-            <div class="w-[82%] h-[82%] rounded-full border border-purple-400/25"></div>
+          <!-- วงแหวน Atelier สีทองหมุนตาม Scroll พร้อมตัวอักษรโค้งสไตล์ Editorial -->
+          <div id="recess-orbit-ring" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[230px] h-[230px] sm:w-[370px] sm:h-[370px] lg:w-[460px] lg:h-[460px] rounded-full border border-dashed border-amber-500/45 flex items-center justify-center will-change-transform">
+            <svg viewBox="0 0 320 320" class="w-full h-full pointer-events-none select-none overflow-visible" aria-hidden="true">
+              <defs>
+                <path id="recess-text-circle" d="M 160,160 m -136,0 a 136,136 0 1,1 272,0 a 136,136 0 1,1 -272,0" />
+              </defs>
+              <circle cx="160" cy="160" r="136" fill="none" stroke="rgba(184,139,58,0.2)" stroke-width="1" stroke-dasharray="3 6" />
+              <text fill="#6E5322" fill-opacity="0.72" font-size="9.4" font-weight="700" letter-spacing="3.5">
+                <textPath href="#recess-text-circle" startOffset="0%">• CLOUDY PILLOW ATELIER • FIVE-STAR ERGONOMIC SLEEP •</textPath>
+              </text>
+            </svg>
+            <div class="absolute w-[76%] h-[76%] rounded-full border border-purple-400/25"></div>
           </div>
 
-          <!-- หมอนบริวารโปร่งใสลอยระยะไกล (Satellite Depth Cutouts) -->
+          <!-- หมอนบริวารโปร่งใสลอยระยะไกล (Satellite Depth Cutouts แสดงบนทุกหน้าจออย่างสมดุล) -->
           <img
             id="recess-sat-1"
             src="Pic/hero-rose-cutout.png"
             alt=""
-            class="hidden xl:block absolute top-[14%] left-[12%] w-28 object-contain opacity-65 blur-[0.4px] will-change-transform"
-            style="filter: drop-shadow(0 16px 24px rgba(36, 22, 54, 0.18));"
+            class="absolute top-[9%] left-[4%] sm:top-[12%] sm:left-[8%] xl:left-[11%] w-14 sm:w-20 lg:w-24 xl:w-28 object-contain opacity-60 sm:opacity-75 blur-[0.3px] will-change-transform"
+            style="filter: drop-shadow(0 16px 24px rgba(36, 22, 54, 0.2));"
           />
           <img
             id="recess-sat-2"
             src="Pic/hero-galaxy-cutout.png"
             alt=""
-            class="hidden xl:block absolute bottom-[16%] right-[11%] w-32 object-contain opacity-65 blur-[0.4px] will-change-transform"
-            style="filter: drop-shadow(0 16px 24px rgba(36, 22, 54, 0.18));"
+            class="absolute bottom-[11%] right-[4%] sm:bottom-[14%] sm:right-[7%] xl:right-[10%] w-14 sm:w-20 lg:w-24 xl:w-32 object-contain opacity-60 sm:opacity-75 blur-[0.3px] will-change-transform"
+            style="filter: drop-shadow(0 16px 24px rgba(36, 22, 54, 0.2));"
+          />
+          <img
+            id="recess-sat-3"
+            src="Pic/hero-star-cutout.png"
+            alt=""
+            class="hidden sm:block absolute top-[18%] right-[6%] xl:right-[13%] w-14 lg:w-20 xl:w-24 object-contain opacity-70 will-change-transform"
+            style="filter: drop-shadow(0 14px 22px rgba(184, 139, 58, 0.24));"
           />
 
           <!-- ป้าย Callout คุณสมบัติลอยรอบหมอนหลัก (จัดระยะไม่ชนการ์ดข้อความบนทุกจอ) -->
-          <div id="recess-callout-1" class="hidden md:flex items-center gap-2 absolute top-[14%] right-[8%] lg:right-[32%] px-3.5 py-2 rounded-full bg-white/88 backdrop-blur-md border border-amber-300/60 shadow-lg text-xs font-semibold text-[#1B1424] will-change-transform">
+          <div id="recess-callout-1" class="hidden md:flex items-center gap-2 absolute top-[14%] right-[8%] lg:right-[32%] px-3.5 py-2 rounded-full bg-white/90 backdrop-blur-md border border-amber-300/60 shadow-lg text-xs font-semibold text-[#1B1424] will-change-transform">
             <span class="w-2 h-2 rounded-full bg-amber-500"></span>
             <span id="recess-callout-1-text">สัมผัสนุ่มละเอียด</span>
           </div>
 
-          <div id="recess-callout-2" class="hidden md:flex items-center gap-2 absolute bottom-[18%] left-[8%] lg:left-[32%] px-3.5 py-2 rounded-full bg-[#1B1128]/90 backdrop-blur-md border border-amber-300/60 shadow-lg text-xs font-semibold text-amber-100 will-change-transform">
+          <div id="recess-callout-2" class="hidden md:flex items-center gap-2 absolute bottom-[18%] left-[8%] lg:left-[32%] px-3.5 py-2 rounded-full bg-[#1B1128]/92 backdrop-blur-md border border-amber-300/60 shadow-lg text-xs font-semibold text-amber-100 will-change-transform">
             <span class="text-amber-300">✦</span>
             <span id="recess-callout-2-text">คืนตัวไวไม่ยุบแบน</span>
           </div>
 
-          <div id="recess-callout-3" class="hidden xl:flex items-center gap-2 absolute top-[30%] left-[27%] px-3 py-1.5 rounded-full bg-white/80 backdrop-blur-md border border-purple-200/70 shadow-md text-[11px] font-medium text-[#3D225C] will-change-transform">
+          <div id="recess-callout-3" class="hidden lg:flex items-center gap-2 absolute top-[30%] left-[26%] px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-md border border-purple-200/70 shadow-md text-[11px] font-medium text-[#3D225C] will-change-transform">
             <span>Anti-Dust Mite 100%</span>
           </div>
 
-          <div id="recess-callout-4" class="hidden xl:flex items-center gap-2 absolute bottom-[28%] right-[27%] px-3 py-1.5 rounded-full bg-white/80 backdrop-blur-md border border-amber-200/80 shadow-md text-[11px] font-medium text-[#7A571A] will-change-transform">
+          <div id="recess-callout-4" class="hidden lg:flex items-center gap-2 absolute bottom-[28%] right-[26%] px-3 py-1.5 rounded-full bg-white/85 backdrop-blur-md border border-amber-200/80 shadow-md text-[11px] font-medium text-[#7A571A] will-change-transform">
             <span>5-Star Hotel Grade</span>
           </div>
 
           <!-- กิ่งลาเวนเดอร์ / ดาวทอง / วงกลมไข่มุกลอยโคจร -->
-          <svg id="recess-orb-a" class="absolute top-[16%] left-[14%] sm:left-[38%] w-6 h-6 sm:w-8 sm:h-8 text-amber-500/70 will-change-transform" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1l2.4 7.4H22l-6.1 4.5 2.3 7.3L12 15.8 5.8 20.2l2.3-7.3L2 8.4h7.6z"/></svg>
+          <svg id="recess-orb-a" class="absolute top-[16%] left-[14%] sm:left-[38%] w-6 h-6 sm:w-8 sm:h-8 text-amber-500/75 will-change-transform" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1l2.4 7.4H22l-6.1 4.5 2.3 7.3L12 15.8 5.8 20.2l2.3-7.3L2 8.4h7.6z"/></svg>
           <span id="recess-orb-b" class="absolute bottom-[20%] right-[14%] sm:right-[39%] w-4 h-4 sm:w-5 sm:h-5 rounded-full bg-gradient-to-br from-amber-200 to-amber-500/70 shadow-md will-change-transform"></span>
           <span id="recess-orb-c" class="hidden sm:block absolute top-[54%] left-[19%] w-4 h-4 rounded-full bg-gradient-to-br from-purple-300 to-purple-600/60 shadow-md will-change-transform"></span>
         </div>
@@ -262,7 +293,7 @@
           <div class="lg:col-span-4 order-2 lg:order-1 w-full max-w-md lg:max-w-none text-center lg:text-left">
             <div class="luxury-card rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 lg:p-6 space-y-1.5 sm:space-y-2.5">
               <div class="flex items-center justify-center lg:justify-start gap-2.5">
-                <span id="recess-step-num" class="px-2.5 py-0.5 rounded-full bg-[#1B1128] text-amber-200 text-[10px] sm:text-[11px] font-bold tracking-widest">01 / 03</span>
+                <span id="recess-step-num" class="px-2.5 py-0.5 rounded-full bg-[#1B1128] text-amber-200 text-[10px] sm:text-[11px] font-bold tracking-widest">01 / 04</span>
                 <span id="recess-step-tag" class="text-[10px] sm:text-[11px] uppercase tracking-[0.16em] text-[#8B6420] font-semibold">VELVET TOUCH</span>
               </div>
               <h2 id="recess-step-title" class="text-base sm:text-xl lg:text-2xl font-extrabold text-[#1B1424] leading-snug">
@@ -278,8 +309,8 @@
             </div>
           </div>
 
-          <!-- ตรงกลาง: ภาพหมอนโปร่งใสลอยกลางจอ เคลื่อนไหว-ขยาย-หมุนตามการเลื่อน -->
-          <div class="lg:col-span-4 order-1 lg:order-2 flex flex-col items-center justify-center relative">
+          <!-- ตรงกลาง: ภาพหมอนโปร่งใสลอยกลางจอ เคลื่อนไหว-ขยาย-หมุน 3 มิติตามการเลื่อน -->
+          <div class="lg:col-span-4 order-1 lg:order-2 flex flex-col items-center justify-center relative" style="perspective: 1200px;">
             <div id="recess-pillow-wrap" onclick="openRecessActive3D()" title="คลิกเพื่อหมุนชมหมอน 360°" class="relative flex items-center justify-center will-change-transform cursor-pointer group">
               <img
                 id="recess-pillow-img"
@@ -324,10 +355,11 @@
 
               <!-- ปุ่มสลับรุ่นตรง + Progress Bar -->
               <div class="pt-1 space-y-2">
-                <div class="grid grid-cols-3 gap-1.5 text-[11px]">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[11px]">
                   <button type="button" onclick="jumpToRecessSlide(0)" data-recess-pill="0" class="py-1.5 rounded-xl bg-[#1B1128] text-amber-100 font-semibold cursor-pointer transition">01 Velvet</button>
                   <button type="button" onclick="jumpToRecessSlide(1)" data-recess-pill="1" class="py-1.5 rounded-xl bg-white/80 text-slate-600 border border-amber-200/70 font-medium cursor-pointer transition">02 Rose</button>
                   <button type="button" onclick="jumpToRecessSlide(2)" data-recess-pill="2" class="py-1.5 rounded-xl bg-white/80 text-slate-600 border border-amber-200/70 font-medium cursor-pointer transition">03 Galaxy</button>
+                  <button type="button" onclick="jumpToRecessSlide(3)" data-recess-pill="3" class="py-1.5 rounded-xl bg-white/80 text-slate-600 border border-amber-200/70 font-medium cursor-pointer transition">04 Sky Neck</button>
                 </div>
                 <div class="w-full h-1.5 rounded-full bg-amber-100 overflow-hidden">
                   <div id="recess-progress-bar" class="h-full bg-gradient-to-r from-[#241636] via-[#7A2946] to-[#B88B3A] transition-all duration-150" style="width: 15%"></div>
@@ -344,6 +376,7 @@
             <span class="mx-6">PLUM VELVET ROUND</span><span>•</span>
             <span class="mx-6">VINTAGE ROSE BOUQUET</span><span>•</span>
             <span class="mx-6">MIDNIGHT STARRY GALAXY</span><span>•</span>
+            <span class="mx-6">SKY STARRY NECK</span><span>•</span>
             <span class="mx-6">SCROLL TO DISCOVER</span><span>•</span>
             <span class="mx-6">PLUM VELVET ROUND</span><span>•</span>
           </div>
@@ -711,7 +744,7 @@
             </div>
 
             <a
-              href="cart.html"
+              href="cart.html?promo=XMAS70"
               class="inline-flex items-center justify-center gap-2 w-full py-3 rounded-2xl bg-[#15803D] hover:bg-[#166534] text-white font-bold text-sm shadow-md transition"
             >
               <span>🛒 ไปใช้โค้ดที่ตะกร้าสินค้าเลย →</span>
@@ -876,29 +909,38 @@
         setTimeout(() => poofBadge.classList.add('hidden'), 1100);
       }
 
-      const symbols = ['❄️', '⭐', '✨', '🎄', '🌟', '❄️', '✨'];
-      const total = 28;
+      const symbols = ['❄️', '⭐', '✨', '🎄', '🌟', '🎁', '💫'];
+      const ribbonColors = ['#F59E0B', '#DC2626', '#16A34A', '#FDE047', '#FFFFFF'];
+      const total = 38;
       for (let i = 0; i < total; i++) {
         const el = document.createElement('span');
         el.className = 'xmas-burst-particle';
-        const angle = (Math.PI * 2 * i) / total + (Math.random() * 0.25 - 0.125);
-        const distance = 130 + Math.random() * 210;
+        const angle = (Math.PI * 2 * i) / total + (Math.random() * 0.28 - 0.14);
+        const distance = 115 + Math.random() * 245;
         const tx = Math.round(Math.cos(angle) * distance) + 'px';
-        const ty = Math.round(Math.sin(angle) * distance - 20) + 'px';
-        const rot = Math.round(Math.random() * 220 - 110) + 'deg';
+        const ty = Math.round(Math.sin(angle) * distance + 18) + 'px';
+        const rot = Math.round(Math.random() * 280 - 140) + 'deg';
 
-        el.textContent = symbols[i % symbols.length];
-        el.style.fontSize = (16 + (i % 4) * 6) + 'px';
+        if (i % 4 === 3) {
+          el.style.width = (8 + (i % 3) * 4) + 'px';
+          el.style.height = (8 + (i % 3) * 4) + 'px';
+          el.style.borderRadius = i % 2 === 0 ? '9999px' : '2px';
+          el.style.background = ribbonColors[i % ribbonColors.length];
+          el.style.boxShadow = '0 0 10px rgba(253, 224, 71, 0.75)';
+        } else {
+          el.textContent = symbols[i % symbols.length];
+          el.style.fontSize = (16 + (i % 4) * 6) + 'px';
+        }
         el.style.setProperty('--tx', tx);
         el.style.setProperty('--ty', ty);
         el.style.setProperty('--rot', rot);
-        el.style.animationDelay = (i % 5) * 0.04 + 's';
+        el.style.animationDelay = (i % 6) * 0.032 + 's';
         layer.appendChild(el);
       }
 
       setTimeout(() => {
         if (layer) layer.innerHTML = '';
-      }, 1500);
+      }, 1700);
     }
 
     window.openXmasPopup = function () {
@@ -1124,6 +1166,7 @@
       const marqueeBottom = document.getElementById('recess-marquee-bottom');
       const sat1 = document.getElementById('recess-sat-1');
       const sat2 = document.getElementById('recess-sat-2');
+      const sat3 = document.getElementById('recess-sat-3');
       const callout1 = document.getElementById('recess-callout-1');
       const callout2 = document.getElementById('recess-callout-2');
       const callout3 = document.getElementById('recess-callout-3');
@@ -1147,7 +1190,7 @@
       const slides = [
         {
           id: 'cushion-3',
-          num: '01 / 03',
+          num: '01 / 04',
           tag: 'VELVET TOUCH',
           title: 'หมอนอิง Plum Velvet Round',
           desc: 'ผ้ากำมะหยี่เนื้อละเอียดสีม่วงพลัมหรูหรา ตัดเย็บขอบกุ๊นประณีต ไส้แน่นเด้งกอดสบาย',
@@ -1156,6 +1199,7 @@
           img: 'Pic/hero-plum-cutout.png',
           satA: 'Pic/hero-rose-cutout.png',
           satB: 'Pic/hero-galaxy-cutout.png',
+          satC: 'Pic/hero-star-cutout.png',
           c1: 'ผ้ากำมะหยี่นุ่มละเอียด',
           c2: 'คืนตัวไวไม่ยุบแบน',
           watermark: 'Velvet Atelier',
@@ -1163,7 +1207,7 @@
         },
         {
           id: 'cushion-5',
-          num: '02 / 03',
+          num: '02 / 04',
           tag: 'BOTANICAL LINEN',
           title: 'หมอนอิง Vintage Rose Bouquet',
           desc: 'ปลอกผ้าคอตตอนลินินพิมพ์ลายช่อดอกกุหลาบวินเทจ ตัดขอบกุ๊นสีเขียวเซจให้ลุคอบอุ่นละมุนตา',
@@ -1171,7 +1215,8 @@
           price: '฿319',
           img: 'Pic/hero-rose-cutout.png',
           satA: 'Pic/hero-galaxy-cutout.png',
-          satB: 'Pic/hero-plum-cutout.png',
+          satB: 'Pic/hero-neck-cutout.png',
+          satC: 'Pic/hero-star-cutout.png',
           c1: 'คอตตอนลินินระบายอากาศ',
           c2: 'ขอบกุ๊นสีเขียวเซจประณีต',
           watermark: 'Botanical Rose',
@@ -1179,19 +1224,37 @@
         },
         {
           id: 'blanket-3',
-          num: '03 / 03',
+          num: '03 / 04',
           tag: '2-IN-1 SANCTUARY',
           title: 'หมอนผ้าห่ม Midnight Starry Galaxy',
           desc: 'ผ้ากำมะหยี่สีม่วงเข้มหรูหราปักลายดาวและพระจันทร์เสี้ยวสีเงินทอง พับเป็นหมอนหรือกางห่มได้ในใบเดียว',
           oldPrice: '฿750',
           price: '฿499',
           img: 'Pic/hero-galaxy-cutout.png',
-          satA: 'Pic/hero-plum-cutout.png',
-          satB: 'Pic/hero-rose-cutout.png',
+          satA: 'Pic/hero-neck-cutout.png',
+          satB: 'Pic/hero-plum-cutout.png',
+          satC: 'Pic/hero-star-cutout.png',
           c1: 'ผ้าห่มขนแกะอุ่นนุ่ม 2-in-1',
           c2: 'ซิปดาวสีทองพกพาสะดวก',
           watermark: 'Midnight Starry',
           bg: 'radial-gradient(circle at 50% 48%, rgba(36, 22, 54, 0.30) 0%, rgba(109, 40, 217, 0.18) 46%, rgba(250, 246, 239, 0.22) 82%)'
+        },
+        {
+          id: 'neck-3',
+          num: '04 / 04',
+          tag: 'TRAVEL & NECK SUPPORT',
+          title: 'หมอนรองคอ Sky Starry Neck',
+          desc: 'ผ้าฝ้ายสีฟ้าอ่อนพิมพ์ลายดวงดาวสีขาวและเหลืองนวล น่ารักสดใส พกพาขึ้นเครื่องบินสะดวก',
+          oldPrice: '฿350',
+          price: '฿229',
+          img: 'Pic/hero-neck-cutout.png',
+          satA: 'Pic/hero-plum-cutout.png',
+          satB: 'Pic/hero-rose-cutout.png',
+          satC: 'Pic/hero-star-cutout.png',
+          c1: 'โอบรับต้นคอ 360° หลับสบาย',
+          c2: 'ผ้าฝ้ายระบายอากาศลายดวงดาว',
+          watermark: 'Sky Starry Neck',
+          bg: 'radial-gradient(circle at 50% 48%, rgba(56, 189, 248, 0.22) 0%, rgba(184, 139, 58, 0.16) 44%, rgba(250, 246, 239, 0.22) 82%)'
         }
       ];
 
@@ -1209,7 +1272,7 @@
       window.jumpToRecessSlide = function (idx) {
         const scrollable = stage.offsetHeight - window.innerHeight;
         if (scrollable <= 0) return;
-        const targets = [0.15, 0.50, 0.86];
+        const targets = [0.12, 0.38, 0.64, 0.9];
         const stageTop = stage.getBoundingClientRect().top + window.scrollY;
         const destY = stageTop + scrollable * (targets[idx] || 0);
         window.scrollTo({ top: destY, behavior: 'smooth' });
@@ -1231,6 +1294,7 @@
         }
         if (sat1) sat1.src = s.satA;
         if (sat2) sat2.src = s.satB;
+        if (sat3 && s.satC) sat3.src = s.satC;
         if (moodBg) moodBg.style.background = s.bg;
         if (watermark) watermark.textContent = s.watermark;
         if (stepNum) stepNum.textContent = s.num;
@@ -1279,23 +1343,25 @@
         const t = now * 0.001;
         currProgress += (targetProgress - currProgress) * 0.1;
 
-        const slideIdx = currProgress < 0.34 ? 0 : currProgress < 0.68 ? 1 : 2;
+        const slideIdx = currProgress < 0.26 ? 0 : currProgress < 0.52 ? 1 : currProgress < 0.78 ? 2 : 3;
         applySlide(slideIdx);
 
         if (progressBar) {
           progressBar.style.width = `${Math.max(8, Math.round(currProgress * 100))}%`;
         }
 
-        // เคลื่อนไหวตรงกลางแบบกระป๋อง Recess: ขยายขึ้นตรงกลาง, ลอยเบาๆ, เอียงหมุนตามการเลื่อน
+        // เคลื่อนไหวตรงกลางแบบกระป๋อง Recess: ขยายขึ้นตรงกลาง, เอียง 3D rotateX/Y และหมุนตาม Scroll + Cursor
         const wave = Math.sin(currProgress * Math.PI * 2);
         const scale = 0.88 + Math.sin(currProgress * Math.PI) * 0.24;
         const floatY = Math.sin(t * 1.4) * 7 - currProgress * 16 + 8;
         const rotateDeg = -8 + currProgress * 16 + wave * 3 + mouseTiltX * 4;
+        const tilt3DX = (Math.sin(currProgress * Math.PI * 2) * 8 - mouseTiltY * 9).toFixed(2);
+        const tilt3DY = (Math.cos(currProgress * Math.PI * 2) * 10 + mouseTiltX * 12).toFixed(2);
         const shiftX = mouseTiltX * 14;
         const shiftY = floatY + mouseTiltY * 10;
 
         if (pillowWrap) {
-          pillowWrap.style.transform = `translate3d(${shiftX.toFixed(2)}px, ${shiftY.toFixed(2)}px, 0) scale(${scale.toFixed(3)}) rotate(${rotateDeg.toFixed(2)}deg)`;
+          pillowWrap.style.transform = `perspective(1200px) translate3d(${shiftX.toFixed(2)}px, ${shiftY.toFixed(2)}px, 0) scale(${scale.toFixed(3)}) rotateX(${tilt3DX}deg) rotateY(${tilt3DY}deg) rotateZ(${rotateDeg.toFixed(2)}deg)`;
         }
         if (pillowShadow) {
           const shScale = 0.82 + (1.12 - scale) * 0.9;
@@ -1322,6 +1388,9 @@
         }
         if (sat2) {
           sat2.style.transform = `translate3d(${(-Math.sin(currProgress * Math.PI) * 28 + mouseTiltX * 18).toFixed(1)}px, ${(Math.sin(t * 1.2) * 10 - currProgress * 36).toFixed(1)}px, 0) rotate(${(10 - currProgress * 20).toFixed(1)}deg)`;
+        }
+        if (sat3) {
+          sat3.style.transform = `translate3d(${(Math.cos(currProgress * Math.PI) * 22 + mouseTiltX * 14).toFixed(1)}px, ${(Math.sin(t * 1.35 + 1) * 12 + currProgress * 28).toFixed(1)}px, 0) rotate(${(-6 + currProgress * 30).toFixed(1)}deg)`;
         }
         if (callout1) {
           callout1.style.transform = `translate3d(${(mouseTiltX * 10).toFixed(1)}px, ${(Math.sin(t * 1.3) * 6 - currProgress * 14).toFixed(1)}px, 0)`;

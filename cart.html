@@ -35,8 +35,7 @@
       <!-- ฝั่งซ้าย: แถบส่งฟรี + รายการสินค้าในตะกร้า + ข้อมูลจัดส่ง -->
       <div class="lg:col-span-7 space-y-5">
         <!-- แถบแสดงความคืบหน้าสิทธิ์ส่งฟรี -->
-        <div id="free-shipping-banner"
-          class="luxury-card rounded-3xl p-5 space-y-2.5">
+        <div id="free-shipping-banner" class="luxury-card rounded-3xl p-5 space-y-2.5">
           <div class="flex items-center justify-between text-xs sm:text-sm font-semibold">
             <span id="free-ship-text" class="text-[#1B1424]">🚚 ช้อปครบ ฿599 ส่งฟรีทั่วประเทศ!</span>
             <span id="free-ship-pct" class="font-num-luxury text-[#7A2946]">0%</span>
@@ -137,7 +136,8 @@
               </div>
               <div class="text-xs space-y-1 text-center sm:text-left">
                 <p class="font-bold text-[#1B1424] text-sm">พร้อมเพย์: Cloudy Pillow Official (095-854-7241)</p>
-                <p class="text-slate-600">ยอดที่ต้องชำระ: <b id="qr-amount-text" class="font-num-luxury text-[#7A2946] text-sm">฿0</b>
+                <p class="text-slate-600">ยอดที่ต้องชำระ: <b id="qr-amount-text"
+                    class="font-num-luxury text-[#7A2946] text-sm">฿0</b>
                 </p>
                 <p class="text-[11px] text-emerald-700 font-semibold">✨ รับฟรี! สเปรย์ฉีดหมอนกลิ่นลาเวนเดอร์ 1
                   ขวดในกล่อง</p>
@@ -148,8 +148,7 @@
       </div>
 
       <!-- ฝั่งขวา: โค้ดส่วนลดและสรุปยอดชำระเงิน -->
-      <div
-        class="lg:col-span-5 luxury-card rounded-3xl p-4 sm:p-6 space-y-5 sm:space-y-6 lg:sticky lg:top-24">
+      <div class="lg:col-span-5 luxury-card rounded-3xl p-4 sm:p-6 space-y-5 sm:space-y-6 lg:sticky lg:top-24">
         <div>
           <h2 class="text-base font-bold text-[#1B1424] flex items-center gap-2 mb-3">
             <span>🎟️</span> กรอกโค้ดส่วนลด / โค้ดส่งฟรี
@@ -893,12 +892,28 @@
     });
 
     window.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlPromoCode = (urlParams.get('promo') || '').trim().toUpperCase();
       initCartFromStorageAndUrl();
       renderCartAndTotals();
       syncXmasChipState();
       prefillShippingFromMember();
       loadOrdersFromStorage();
       renderOrdersTable();
+      if (urlPromoCode) {
+        const promoInputEl = document.getElementById('promo-input');
+        if (promoInputEl) promoInputEl.value = urlPromoCode;
+        if (cart.length > 0) {
+          quickApplyPromo(urlPromoCode);
+        } else if (PROMO_CODES[urlPromoCode]) {
+          showPromoFeedback(`เตรียมโค้ด ${urlPromoCode} ไว้ให้เรียบร้อยแล้ว — เพิ่มสินค้าเข้าตะกร้าแล้วกด "ใช้โค้ด" เพื่อรับส่วนลดทันที`, true);
+        }
+        try {
+          urlParams.delete('promo');
+          const cleanUrl = urlParams.toString() ? `cart.html?${urlParams.toString()}` : 'cart.html';
+          window.history.replaceState({}, document.title, cleanUrl);
+        } catch (e) {}
+      }
     });
   </script>
 </body>

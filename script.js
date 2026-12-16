@@ -350,8 +350,8 @@ window.CLOUDY_LIVE_STOCK = null;
         const t = i / sampleRate;
         const attack = Math.min(1, t / 0.05);
         const env = attack * Math.exp((-3.2 * t) / durSec);
-        // โทน Rhodes อุ่นนุ่ม (fundamental + harmonic เบาๆ)
-        const val = (Math.sin(omega * t) * 0.82 + Math.sin(omega * 2 * t) * 0.14 + Math.sin(omega * 0.5 * t) * 0.06) * env;
+        // โทน Rhodes + Celesta อุ่นนุ่มละมุน (fundamental + warm harmonics)
+        const val = (Math.sin(omega * t) * 0.8 + Math.sin(omega * 2 * t) * 0.14 + Math.sin(omega * 3 * t) * 0.035 + Math.sin(omega * 0.5 * t) * 0.055) * env;
         left[idx] += val * lGain;
         right[idx] += val * rGain;
       }
@@ -410,6 +410,17 @@ window.CLOUDY_LIVE_STOCK = null;
         addWarmNote(barStart + beatSec * 2.0, beatSec * 1.9, mel[1], 0.075, -0.25);
         addWarmNote(barStart + beatSec * 3.0, beatSec * 2.2, mel[2], 0.07, 0.15);
       }
+    }
+
+    // ปรับจางรอยต่อต้น-ท้ายลูป ~45ms ให้วนต่อเนื่องไร้เสียงคลิกสะดุด
+    const fadeSamples = Math.min(totalSamples >> 4, Math.floor(sampleRate * 0.045));
+    for (let i = 0; i < fadeSamples; i++) {
+      const k = i / fadeSamples;
+      left[i] *= k;
+      right[i] *= k;
+      const tail = totalSamples - 1 - i;
+      left[tail] *= k;
+      right[tail] *= k;
     }
 
     // เข้ารหัสเป็น Stereo 16-bit PCM WAV
@@ -489,6 +500,13 @@ window.CLOUDY_LIVE_STOCK = null;
         if (bgmAudioEl && !bgmAudioEl.paused) saveBgmPosition();
       }, 400);
 
+      const syncBgmUiLabel = () => {
+        const b = document.getElementById('cloudy-bgm-btn');
+        if (b) b.textContent = isBgmEnabled() && bgmAudioEl && !bgmAudioEl.paused ? '♪ เพลง: เปิด' : isBgmEnabled() ? '♪ เพลง: เปิด' : '♪ เพลง: ปิด';
+      };
+      bgmAudioEl.addEventListener('play', syncBgmUiLabel);
+      bgmAudioEl.addEventListener('pause', syncBgmUiLabel);
+
       window.addEventListener('pagehide', saveBgmPosition);
       window.addEventListener('beforeunload', saveBgmPosition);
     }
@@ -522,11 +540,12 @@ window.CLOUDY_LIVE_STOCK = null;
   }
 
   // =========================================================================
-  // 3) เกล็ดหิมะธีมคริสต์มาสร่วงแบบธรรมชาติ ไม่รบกวนหน้าจอ
+  // 3) เกล็ดหิมะธีมคริสต์มาส ตัดขอบม่วงเข้ม คมชัดหรูหราทุกพื้นหลัง
   // =========================================================================
   const SNOWFLAKE_SVGS = [
-    `<svg viewBox="0 0 32 32" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="rgba(91,64,132,0.55)" stroke-width="2.6" stroke-linecap="round"><line x1="16" y1="3" x2="16" y2="29"/><line x1="4.7" y1="9.5" x2="27.3" y2="22.5"/><line x1="27.3" y1="9.5" x2="4.7" y2="22.5"/></g><g stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round"><line x1="16" y1="3" x2="16" y2="29"/><line x1="4.7" y1="9.5" x2="27.3" y2="22.5"/><line x1="27.3" y1="9.5" x2="4.7" y2="22.5"/><path d="M13 6l3 3 3-3M13 26l3-3 3 3M7 12.5l3.8-1-1-3.8M25 19.5l-3.8 1 1 3.8M22.2 7.7l-1 3.8 3.8 1M9.8 24.3l1-3.8-3.8-1"/></g></svg>`,
-    `<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="4" fill="rgba(124,92,168,0.45)"/><circle cx="12" cy="12" r="3" fill="#FFFFFF"/><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17" stroke="rgba(107,78,141,0.72)" stroke-width="1.8" stroke-linecap="round"/><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round"/></svg>`
+    `<svg viewBox="0 0 32 32" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="rgba(36,22,54,0.72)" stroke-width="3" stroke-linecap="round"><line x1="16" y1="2.5" x2="16" y2="29.5"/><line x1="4.5" y1="9.25" x2="27.5" y2="22.75"/><line x1="27.5" y1="9.25" x2="4.5" y2="22.75"/></g><g stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="round"><line x1="16" y1="2.5" x2="16" y2="29.5"/><line x1="4.5" y1="9.25" x2="27.5" y2="22.75"/><line x1="27.5" y1="9.25" x2="4.5" y2="22.75"/><path d="M12.8 6l3.2 3.2L19.2 6M12.8 26l3.2-3.2L19.2 26M6.8 12.5l3.9-1-1-3.9M25.2 19.5l-3.9 1 1 3.9M22.3 7.6l-1 3.9 3.9 1M9.7 24.4l1-3.9-3.9-1"/></g><circle cx="16" cy="16" r="2.1" fill="#FDE68A" stroke="rgba(184,139,58,0.85)" stroke-width="0.7"/></svg>`,
+    `<svg viewBox="0 0 24 24" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="4.2" fill="rgba(36,22,54,0.62)"/><circle cx="12" cy="12" r="3" fill="#FFFFFF"/><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17" stroke="rgba(36,22,54,0.75)" stroke-width="2.2" stroke-linecap="round"/><path d="M12 2v20M3.3 7l17.4 10M20.7 7L3.3 17" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round"/></svg>`,
+    `<svg viewBox="0 0 28 28" width="100%" height="100%" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 2.5L16.6 11.4L25.5 14L16.6 16.6L14 25.5L11.4 16.6L2.5 14L11.4 11.4L14 2.5Z" fill="#FFFFFF" stroke="rgba(36,22,54,0.7)" stroke-width="1.8" stroke-linejoin="round"/><circle cx="14" cy="14" r="2.4" fill="#FDE68A"/></svg>`
   ];
 
   function setupChristmasSnow() {
@@ -547,19 +566,19 @@ window.CLOUDY_LIVE_STOCK = null;
     layer.style.display = 'block';
     if (layer.children.length > 0) return;
 
-    const totalFlakes = 16;
+    const totalFlakes = 22;
     for (let i = 0; i < totalFlakes; i++) {
       const el = document.createElement('div');
       el.className = 'falling-snowflake-item';
-      const size = 13 + (i % 4) * 3; // 13px - 22px คมชัดขึ้นแต่ไม่บังสายตา
-      const leftPct = ((i * 100) / totalFlakes + (i % 3) * 2.7) % 97;
-      const duration = 11 + (i % 5) * 2.4;
-      const delay = -(i * 1.35);
+      const size = 14 + (i % 5) * 3; // 14px - 26px คมชัดหรูหรา ไม่บังสายตา
+      const leftPct = ((i * 100) / totalFlakes + (i % 3) * 2.4) % 97;
+      const duration = 10.5 + (i % 5) * 2.3;
+      const delay = -(i * 1.15);
       const dir = i % 2 === 0 ? 1 : -1;
       const swayA = dir * (14 + (i % 4) * 6) + 'px';
       const swayB = -dir * (12 + (i % 3) * 7) + 'px';
       const swayC = dir * (10 + (i % 4) * 5) + 'px';
-      const maxOp = (0.72 + (i % 3) * 0.1).toFixed(2);
+      const maxOp = (0.82 + (i % 4) * 0.04).toFixed(2);
 
       el.style.width = `${size}px`;
       el.style.height = `${size}px`;
@@ -598,43 +617,23 @@ window.CLOUDY_LIVE_STOCK = null;
     return layer;
   }
 
-  function spawnCursorSnowBurst(clientX, clientY) {
-    if (!isSnowEnabled()) return;
-    if (typeof clientX !== 'number' || typeof clientY !== 'number') return;
-    if (clientX === 0 && clientY === 0) return;
-
-    const layer = getCursorSnowLayer();
-    if (!layer) return;
-
-    // ป้องกันจำนวน DOM สะสมเกินจำเป็นเมื่อคลิกรัวๆ
-    while (layer.children.length > 96) {
+  function emitCursorSnowWave(layer, clientX, clientY, count, spreadScale, yBias) {
+    while (layer.children.length > 120) {
       layer.removeChild(layer.firstChild);
     }
-
-    // วงแหวนแสงน้ำแข็งที่จุดคลิก
-    const ring = document.createElement('div');
-    ring.className = 'cursor-frost-ring';
-    ring.style.left = `${clientX}px`;
-    ring.style.top = `${clientY}px`;
-    layer.appendChild(ring);
-    ring.addEventListener('animationend', () => ring.remove(), { once: true });
-    setTimeout(() => ring.remove(), 750);
-
-    // เกล็ดหิมะกระจายตัวแล้วร่วงลงมาจากเคอเซอร์อย่างชัดเจน 12 เกล็ด
-    const count = 12;
     for (let i = 0; i < count; i++) {
       const flake = document.createElement('div');
       flake.className = 'cursor-snow-flake';
 
-      const size = Math.round(14 + Math.random() * 12); // 14px - 26px คมชัดมองเห็นทันที
-      const spreadX = (Math.random() - 0.5) * 68;
-      const burstY = -(8 + Math.random() * 24);
+      const size = Math.round(14 + Math.random() * 13); // 14px - 27px คมชัดเห็นหิมะร่วงทันที
+      const spreadX = (Math.random() - 0.5) * 74 * spreadScale;
+      const burstY = -(6 + Math.random() * 20) + yBias * 0.35;
       const swayMid = spreadX + (Math.random() - 0.5) * 34;
-      const swayEnd = spreadX * 1.15 + (Math.random() - 0.5) * 42;
-      const midY = 44 + Math.random() * 44;
-      const endY = 115 + Math.random() * 88;
-      const dur = (1.15 + Math.random() * 0.55).toFixed(2);
-      const delay = (i * 0.018).toFixed(3);
+      const swayEnd = spreadX * 1.15 + (Math.random() - 0.5) * 44;
+      const midY = 50 + yBias + Math.random() * 48;
+      const endY = 128 + yBias + Math.random() * 92;
+      const dur = (1.18 + Math.random() * 0.56).toFixed(2);
+      const delay = (i * 0.016).toFixed(3);
 
       flake.style.width = `${size}px`;
       flake.style.height = `${size}px`;
@@ -648,12 +647,36 @@ window.CLOUDY_LIVE_STOCK = null;
       flake.style.setProperty('--mid-y', `${midY.toFixed(1)}px`);
       flake.style.setProperty('--end-x', `${swayEnd.toFixed(1)}px`);
       flake.style.setProperty('--end-y', `${endY.toFixed(1)}px`);
-      flake.innerHTML = CURSOR_SNOW_SVGS[i % CURSOR_SNOW_SVGS.length];
+      flake.innerHTML = CURSOR_SNOW_SVGS[(i + (yBias > 0 ? 1 : 0)) % CURSOR_SNOW_SVGS.length];
 
       layer.appendChild(flake);
       flake.addEventListener('animationend', () => flake.remove(), { once: true });
-      setTimeout(() => flake.remove(), 2100);
+      setTimeout(() => flake.remove(), 2200);
     }
+  }
+
+  function spawnCursorSnowBurst(clientX, clientY) {
+    if (!isSnowEnabled()) return;
+    if (typeof clientX !== 'number' || typeof clientY !== 'number') return;
+    if (clientX === 0 && clientY === 0) return;
+
+    const layer = getCursorSnowLayer();
+    if (!layer) return;
+
+    // วงแหวนแสงน้ำแข็งที่จุดคลิก
+    const ring = document.createElement('div');
+    ring.className = 'cursor-frost-ring';
+    ring.style.left = `${clientX}px`;
+    ring.style.top = `${clientY}px`;
+    layer.appendChild(ring);
+    ring.addEventListener('animationend', () => ring.remove(), { once: true });
+    setTimeout(() => ring.remove(), 750);
+
+    // หิมะร่วงจากเคอเซอร์ 2 ระลอก: ระลอกแรกแตกตัวชัดเจน + ระลอกสองโปรยปรายต่อเนื่อง
+    emitCursorSnowWave(layer, clientX, clientY, 14, 1, 0);
+    setTimeout(() => {
+      if (isSnowEnabled()) emitCursorSnowWave(layer, clientX, clientY, 6, 0.72, 12);
+    }, 150);
   }
 
   function renderFloatingControls() {
@@ -664,6 +687,7 @@ window.CLOUDY_LIVE_STOCK = null;
       'fixed bottom-3 left-3 sm:bottom-5 sm:left-5 z-40 max-w-[calc(100vw-1.5rem)] flex flex-wrap items-center gap-1 sm:gap-1.5 bg-[#1B1128]/90 text-amber-50 backdrop-blur-md border border-amber-300/35 shadow-xl rounded-full px-2.5 sm:px-3 py-1 sm:py-1.5 text-[10px] sm:text-[11px] font-medium';
 
     const bgmBtn = document.createElement('button');
+    bgmBtn.id = 'cloudy-bgm-btn';
     bgmBtn.type = 'button';
     bgmBtn.className = 'px-2 sm:px-2.5 py-1 rounded-full bg-white/10 hover:bg-white/20 text-amber-100 transition cursor-pointer whitespace-nowrap';
 
@@ -716,10 +740,13 @@ window.CLOUDY_LIVE_STOCK = null;
     (e) => {
       if (e.button && e.button !== 0) return;
 
-      // ปลดล็อกเสียงเพลงอัตโนมัติในคลิกแรกถ้าเบราว์เซอร์บล็อก autoplay
+      // ปลดล็อกเสียงเพลงอัตโนมัติในคลิกแรกถ้าเบราว์เซอร์บล็อก autoplay พร้อมอัปเดตป้ายสถานะ
       if (bgmPendingPlay && isBgmEnabled() && bgmAudioEl) {
         bgmPendingPlay = false;
-        bgmAudioEl.play().catch(() => {});
+        bgmAudioEl.play().then(() => {
+          const btn = document.getElementById('cloudy-bgm-btn');
+          if (btn) btn.textContent = '♪ เพลง: เปิด';
+        }).catch(() => {});
       }
 
       const target = e.target;
