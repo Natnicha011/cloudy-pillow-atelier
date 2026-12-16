@@ -555,3 +555,19 @@ body::after {
     transform: none !important;
   }
 }
+
+@media print {
+  #site-header,
+  #site-footer,
+  #cloudy-fx-controls,
+  #christmas-snow-layer,
+  #cursor-snow-layer,
+  #toast-box,
+  body::before,
+  body::after {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}

@@ -1241,6 +1241,10 @@ window.CLOUDY_LIVE_STOCK = null;
 
         <div id="mobile-menu" class="hidden lg:hidden bg-white/95 backdrop-blur-xl border-t border-amber-200/50 px-4 pt-3 pb-5 space-y-1.5 shadow-xl">
           ${mobileLinks}
+          <div id="mobile-member-bar" class="pt-2 mt-2 border-t border-amber-100 flex items-center justify-between gap-2 text-xs text-slate-600 px-2">
+            <a href="login.html" data-auth-link="true" class="font-semibold text-[#3D225C] truncate">บัญชี: <span data-auth-label>สมาชิก</span></a>
+            <a href="admin.html" class="px-3 py-1 rounded-full bg-[#FAF6EF] border border-amber-200/80 text-[#7A2946] font-semibold shrink-0">แอดมิน</a>
+          </div>
         </div>
       </header>
     `;
@@ -1248,7 +1252,18 @@ window.CLOUDY_LIVE_STOCK = null;
     const mobileBtn = document.getElementById('mobile-menu-btn');
     const mobileMenu = document.getElementById('mobile-menu');
     if (mobileBtn && mobileMenu) {
-      mobileBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+      mobileBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        mobileMenu.classList.toggle('hidden');
+      });
+      document.addEventListener('click', (e) => {
+        if (!mobileMenu.classList.contains('hidden') && !mobileMenu.contains(e.target) && !mobileBtn.contains(e.target)) {
+          mobileMenu.classList.add('hidden');
+        }
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') mobileMenu.classList.add('hidden');
+      });
     }
 
     updateAllCartBadges();
@@ -1337,6 +1352,10 @@ window.CLOUDY_LIVE_STOCK = null;
     if (e.key === BACKEND_DB_KEY) {
       Backend.refreshLiveStockCache();
     }
+  });
+
+  window.addEventListener('cloudy:stock-updated', () => {
+    applyStockBadgesToButtons();
   });
 
   document.addEventListener('DOMContentLoaded', () => {

@@ -1,5 +1,7 @@
-// Cloudy Pillow Atelier — Interactive 360° 3D Pillow Viewer & Quick View Modal
-// รองรับครบทั้ง 36 รุ่น 13 รูปทรง (Three.js WebGL + สัมผัสลาก/ปัดหมุน 360° + ซูม + Fallback 2D)
+// Cloudy Pillow Atelier — Flagship 360° 3D Pillow Engine (WebGL / Three.js)
+// - Distance-Field Silhouette Relief Sculpting: ปั้นทรง 3D ตรงตามโครงร่างรูปถ่ายจริงระดับพิกเซล (สำหรับหมอนอิง + หมอนตุ๊กตาทั้งหมด)
+// - Sculpted 3D Ergonomic Meshes: ทรงหมอนหนุนโรงแรม ทรงตัวยูรองคอ ทรงกระบอกหมอนข้าง และหมอนผ้าห่มมีซิปดาวทอง + ผ้าห่มพับ
+// - PBR MeshPhysicalMaterial (Velvet/Minky Fabric Sheen + Bump Map + Procedural Studio Softbox Environment)
 
 (function () {
   const THREE_CDN = 'https://cdn.jsdelivr.net/npm/three@0.146.0/build/three.min.js';
@@ -8,17 +10,20 @@
   let renderer = null;
   let scene = null;
   let camera = null;
+  let envMapTex = null;
   let pillowPivot = null;
   let floorShadow = null;
+  let lightsRef = {};
   let animFrameId = null;
+  let viewportObserver = null;
 
   let currentProduct = null;
   let currentQty = 1;
-  let viewMode = '3d'; // '3d' | '2d'
+  let viewMode = '3d';
   let autoSpin = true;
+  let lightMood = 'studio'; // 'studio' | 'warm' | 'evening'
   let userInteracted = false;
 
-  // พิกัดมุมกล้องและแรงเฉื่อยสำหรับการหมุน 360°
   let targetRotX = 0.14;
   let targetRotY = -0.32;
   let currRotX = 0.14;
@@ -31,7 +36,7 @@
   let isDragging = false;
   let prevPtrX = 0;
   let prevPtrY = 0;
-  let activePointers = new Map();
+  const activePointers = new Map();
   let lastPinchDist = null;
 
   function loadThreeLibrary() {
@@ -66,7 +71,34 @@
     return `rgb(${clamp(r + amount)}, ${clamp(g + amount)}, ${clamp(b + amount)})`;
   }
 
-  // สร้างลวดลายเส้นใยผ้าบน Canvas สำหรับด้านหลัง/ด้านข้างและ Bump Map
+  function drawBackSeamOverlay(ctx, x, y, w, h, prod) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(27,17,40,0.16)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    ctx.moveTo(x + w * 0.14, y + h * 0.5);
+    ctx.lineTo(x + w * 0.86, y + h * 0.5);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const tagW = Math.round(w * 0.22);
+    const tagH = Math.round(h * 0.08);
+    const tagX = Math.round(x + w * 0.5 - tagW / 2);
+    const tagY = Math.round(y + h * 0.78);
+    ctx.fillStyle = '#FAF6EF';
+    ctx.fillRect(tagX, tagY, tagW, tagH);
+    ctx.strokeStyle = prod.pipingColor || '#B88B3A';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(tagX, tagY, tagW, tagH);
+    ctx.fillStyle = '#1B1424';
+    ctx.font = 'bold 18px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('CLOUDY ATELIER', tagX + tagW / 2, tagY + tagH / 2);
+    ctx.restore();
+  }
+
   function drawFabricPattern(ctx, x, y, w, h, prod) {
     const base = prod.baseColor || '#EDE4D7';
     const isVelvet = prod.pattern === 'velvet' || prod.pattern === 'fluffy';
@@ -77,21 +109,20 @@
     ctx.fillStyle = grad;
     ctx.fillRect(x, y, w, h);
 
-    // เส้นใยทอหรือขนนุ่มฟูละเอียด
     ctx.save();
     ctx.beginPath();
     ctx.rect(x, y, w, h);
     ctx.clip();
 
     if (isVelvet) {
-      for (let i = 0; i < 420; i++) {
+      for (let i = 0; i < 480; i++) {
         const px = x + ((i * 73) % w);
         const py = y + ((i * 137) % h);
-        ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(27,17,40,0.05)';
+        ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.09)' : 'rgba(27,17,40,0.05)';
         ctx.fillRect(px, py, 3, 2);
       }
     } else {
-      ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+      ctx.strokeStyle = 'rgba(255,255,255,0.14)';
       ctx.lineWidth = 1;
       for (let gx = x; gx < x + w; gx += 6) {
         ctx.beginPath();
@@ -108,32 +139,7 @@
       }
     }
 
-    // ตะเข็บเย็บตรงกลางด้านหลังหมอน + ป้ายผ้าเล็กๆ ด้านล่างเพิ่มความสมจริงตอนหมุนครบ 360°
-    ctx.strokeStyle = shiftHex(base, -26);
-    ctx.lineWidth = 2;
-    ctx.setLineDash([7, 5]);
-    ctx.beginPath();
-    ctx.moveTo(x + w * 0.14, y + h * 0.5);
-    ctx.lineTo(x + w * 0.86, y + h * 0.5);
-    ctx.stroke();
-    ctx.setLineDash([]);
-
-    // ป้ายทอ Cloudy Pillow ด้านหลัง
-    const tagW = Math.round(w * 0.22);
-    const tagH = Math.round(h * 0.085);
-    const tagX = Math.round(x + w * 0.5 - tagW / 2);
-    const tagY = Math.round(y + h * 0.78);
-    ctx.fillStyle = '#FAF6EF';
-    ctx.fillRect(tagX, tagY, tagW, tagH);
-    ctx.strokeStyle = '#B88B3A';
-    ctx.lineWidth = 1.5;
-    ctx.strokeRect(tagX, tagY, tagW, tagH);
-    ctx.fillStyle = '#1B1424';
-    ctx.font = `bold ${Math.max(10, Math.round(w * 0.024))}px sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('CLOUDY ATELIER', tagX + tagW / 2, tagY + tagH / 2);
-
+    drawBackSeamOverlay(ctx, x, y, w, h, prod);
     ctx.restore();
   }
 
@@ -151,7 +157,7 @@
       for (let x = 0; x < size; x += step) {
         const hash = Math.sin(x * 12.9898 + y * 78.233) * 43758.5453;
         const frac = hash - Math.floor(hash);
-        const shade = isPlush ? 95 + Math.round(frac * 75) : 114 + Math.round(frac * 32);
+        const shade = isPlush ? 92 + Math.round(frac * 80) : 112 + Math.round(frac * 34);
         ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
         ctx.fillRect(x, y, step, step);
       }
@@ -164,7 +170,7 @@
     return tex;
   }
 
-  // ลบฉากหลังสตูดิโอสีขาวจากขอบภาพด้วย Flood Fill เพื่อหาขอบเขตหมอนจริง
+  // ลบฉากหลังสีขาวรอบรูปหมอนจริงด้วย Border Flood Fill เพื่อนำไปขึ้นรูปและคำนวณ Silhouette 3 มิติ
   function extractCleanPillowCutout(img) {
     const w = img.naturalWidth || img.width || 512;
     const h = img.naturalHeight || img.height || 512;
@@ -193,8 +199,7 @@
         const b = data[idx4 + 2];
         const maxC = Math.max(r, g, b);
         const minC = Math.min(r, g, b);
-        const sat = maxC - minC;
-        return r > 234 && g > 234 && b > 234 && sat < 20;
+        return r > 234 && g > 234 && b > 234 && (maxC - minC) < 20;
       };
 
       const pushIdx = (pIdx) => {
@@ -236,7 +241,6 @@
         } else {
           const px = i % cw;
           const py = (i - px) / cw;
-          // ตัดเงาพื้นเทาอ่อนจางๆ บริเวณใต้ฐานออกเพื่อหา bounding box จริงของหมอน
           const avg = (data[idx4] + data[idx4 + 1] + data[idx4 + 2]) / 3;
           const sat = Math.max(data[idx4], data[idx4 + 1], data[idx4 + 2]) - Math.min(data[idx4], data[idx4 + 1], data[idx4 + 2]);
           if (avg < 228 || sat > 12 || py < ch * 0.85) {
@@ -245,6 +249,8 @@
             if (py < minY) minY = py;
             if (py > maxY) maxY = py;
             count++;
+          } else {
+            data[idx4 + 3] = 0;
           }
         }
       }
@@ -252,7 +258,7 @@
       ctx.putImageData(imgData, 0, 0);
 
       if (count < cw * ch * 0.04) {
-        return { canvas: work, minX: 0, minY: 0, cropW: cw, cropH: ch, cw, ch, cleanOk: true };
+        return { canvas: work, minX: 0, minY: 0, cropW: cw, cropH: ch, cw, ch, cleanOk: false };
       }
 
       const pad = 2;
@@ -276,8 +282,7 @@
     }
   }
 
-  // สร้างไฟล์ Texture Atlas 2048x1024 (ด้านซ้าย = รูปสินค้าหน้าตรงคลุมเต็มเนื้อผ้า, ด้านขวา = ผ้าด้านหลังตามรหัสสี)
-  function buildDualAtlasTexture(THREE, prod, imgEl) {
+  function buildDualAtlasTexture(THREE, prod, cutoutInfo, imgEl) {
     const atlas = document.createElement('canvas');
     atlas.width = 1536;
     atlas.height = 768;
@@ -286,11 +291,10 @@
     const halfW = 768;
     const fullH = 768;
 
-    // 1) พื้นผิวผ้าด้านซ้าย (Front Base) & ด้านขวา (Back)
     drawFabricPattern(ctx, 0, 0, halfW, fullH, prod);
     drawFabricPattern(ctx, halfW, 0, halfW, fullH, prod);
 
-    if (imgEl) {
+    if (imgEl && cutoutInfo) {
       const isSwatchedWrap =
         prod.shape === 'neck' ||
         prod.shape === 'pillow' ||
@@ -298,23 +302,20 @@
         prod.shape === 'bolster';
 
       if (isSwatchedWrap) {
-        // สำหรับหมอนหนุน/รองคอ/หมอนข้าง/หมอนผ้าห่มที่ถ่ายมุมเอียง: ดึงลายผ้าจริงจากกลางรูปมาปูให้เนียนรอบตัว
-        const info = extractCleanPillowCutout(imgEl);
-        const sx = Math.round(info.minX + info.cropW * 0.24);
-        const sy = Math.round(info.minY + info.cropH * 0.16);
-        const sw = Math.max(20, Math.round(info.cropW * 0.52));
-        const sh = Math.max(20, Math.round(info.cropH * 0.42));
+        const sx = Math.round(cutoutInfo.minX + cutoutInfo.cropW * 0.22);
+        const sy = Math.round(cutoutInfo.minY + cutoutInfo.cropH * 0.16);
+        const sw = Math.max(20, Math.round(cutoutInfo.cropW * 0.56));
+        const sh = Math.max(20, Math.round(cutoutInfo.cropH * 0.42));
 
-        // สร้างแผ่นลาย 2x2 แบบสะท้อน (seamless mirror tile) จากลายผ้ารูปจริง
         const tile = document.createElement('canvas');
         tile.width = 512;
         tile.height = 512;
         const tctx = tile.getContext('2d');
-        tctx.drawImage(info.canvas, sx, sy, sw, sh, 0, 0, 256, 256);
+        tctx.drawImage(cutoutInfo.canvas, sx, sy, sw, sh, 0, 0, 256, 256);
         tctx.save();
         tctx.translate(512, 0);
         tctx.scale(-1, 1);
-        tctx.drawImage(info.canvas, sx, sy, sw, sh, 0, 0, 256, 256);
+        tctx.drawImage(cutoutInfo.canvas, sx, sy, sw, sh, 0, 0, 256, 256);
         tctx.restore();
         tctx.save();
         tctx.translate(0, 512);
@@ -322,25 +323,33 @@
         tctx.drawImage(tile, 0, 0, 512, 256, 0, 0, 512, 256);
         tctx.restore();
 
-        // ปูลายผ้าจริงทั้งด้านหน้าและด้านหลัง (ด้านหน้าสว่างสด, ด้านหลังกลมกลืนเงาเล็กน้อย)
         ctx.save();
-        ctx.globalAlpha = 0.94;
+        ctx.globalAlpha = 0.96;
         ctx.drawImage(tile, 0, 0, halfW, fullH);
-        ctx.globalAlpha = 0.84;
+        ctx.globalAlpha = 0.86;
         ctx.drawImage(tile, halfW, 0, halfW, fullH);
         ctx.restore();
 
-        // วาดป้ายทอและตะเข็บด้านหลังทับอีกชั้นให้คม
         drawBackSeamOverlay(ctx, halfW, 0, halfW, fullH, prod);
       } else {
-        // สำหรับหมอนอิงทรงสี่เหลี่ยม/กลม/หัวใจ และหมอนตุ๊กตาทั้งหมด: แปะรูปถ่ายหน้าตรงที่ตัดขอบฉากหลังแล้วลงด้านหน้าเป๊ะๆ
-        const info = extractCleanPillowCutout(imgEl);
+        // ด้านหน้า: วาดหมอนที่ตัดพื้นหลังแล้วลงเต็มกรอบ UV (พิกเซลขอบนอกใช้สีผ้าพื้นเพื่อปิดรอยต่อขอบโค้ง)
         ctx.save();
         ctx.beginPath();
         ctx.rect(0, 0, halfW, fullH);
         ctx.clip();
-        // วาดยืดหยุ่นแบบพอดีขอบด้านหน้าบนพื้นผ้าสีตรงรุ่น
-        ctx.drawImage(info.canvas, info.minX, info.minY, info.cropW, info.cropH, 12, 12, halfW - 24, fullH - 24);
+        ctx.fillStyle = prod.baseColor || '#EDE4D7';
+        ctx.fillRect(0, 0, halfW, fullH);
+        ctx.drawImage(
+          cutoutInfo.canvas,
+          cutoutInfo.minX,
+          cutoutInfo.minY,
+          cutoutInfo.cropW,
+          cutoutInfo.cropH,
+          12,
+          12,
+          halfW - 24,
+          fullH - 24
+        );
         ctx.restore();
       }
     }
@@ -351,35 +360,182 @@
     return texture;
   }
 
-  function drawBackSeamOverlay(ctx, x, y, w, h, prod) {
-    ctx.save();
-    ctx.strokeStyle = 'rgba(27,17,40,0.16)';
-    ctx.lineWidth = 2;
-    ctx.setLineDash([8, 6]);
-    ctx.beginPath();
-    ctx.moveTo(x + w * 0.14, y + h * 0.5);
-    ctx.lineTo(x + w * 0.86, y + h * 0.5);
-    ctx.stroke();
-    ctx.setLineDash([]);
+  // ปั้น Geometry 3 มิติตรงตาม Silhouette จริงของภาพถ่าย (Distance Transform Relief + Seam Rim Bridging)
+  function buildSilhouetteReliefGeo(THREE, cutoutInfo, depthHalf) {
+    const G = 104;
+    const maskCanvas = document.createElement('canvas');
+    maskCanvas.width = G;
+    maskCanvas.height = G;
+    const mctx = maskCanvas.getContext('2d');
+    mctx.clearRect(0, 0, G, G);
+    mctx.drawImage(
+      cutoutInfo.canvas,
+      cutoutInfo.minX,
+      cutoutInfo.minY,
+      cutoutInfo.cropW,
+      cutoutInfo.cropH,
+      2,
+      2,
+      G - 4,
+      G - 4
+    );
 
-    const tagW = Math.round(w * 0.22);
-    const tagH = Math.round(h * 0.08);
-    const tagX = Math.round(x + w * 0.5 - tagW / 2);
-    const tagY = Math.round(y + h * 0.78);
-    ctx.fillStyle = '#FAF6EF';
-    ctx.fillRect(tagX, tagY, tagW, tagH);
-    ctx.strokeStyle = prod.pipingColor || '#B88B3A';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(tagX, tagY, tagW, tagH);
-    ctx.fillStyle = '#1B1424';
-    ctx.font = 'bold 18px sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('CLOUDY ATELIER', tagX + tagW / 2, tagY + tagH / 2);
-    ctx.restore();
+    const data = mctx.getImageData(0, 0, G, G).data;
+    const mask = new Uint8Array(G * G);
+    let insideCount = 0;
+    for (let i = 0; i < G * G; i++) {
+      if (data[i * 4 + 3] > 80) {
+        mask[i] = 1;
+        insideCount++;
+      }
+    }
+    if (insideCount < G * G * 0.08) return null;
+
+    // 2-Pass Chamfer Distance Transform จากขอบเข้าไปด้านในตัวหมอน
+    const dist = new Float32Array(G * G);
+    for (let i = 0; i < G * G; i++) dist[i] = mask[i] ? 9999 : 0;
+
+    for (let y = 1; y < G - 1; y++) {
+      for (let x = 1; x < G - 1; x++) {
+        const idx = y * G + x;
+        if (!mask[idx]) continue;
+        let d = dist[idx];
+        d = Math.min(d, dist[idx - 1] + 1);
+        d = Math.min(d, dist[idx - G] + 1);
+        d = Math.min(d, dist[idx - G - 1] + 1.414);
+        d = Math.min(d, dist[idx - G + 1] + 1.414);
+        dist[idx] = d;
+      }
+    }
+    for (let y = G - 2; y >= 1; y--) {
+      for (let x = G - 2; x >= 1; x--) {
+        const idx = y * G + x;
+        if (!mask[idx]) continue;
+        let d = dist[idx];
+        d = Math.min(d, dist[idx + 1] + 1);
+        d = Math.min(d, dist[idx + G] + 1);
+        d = Math.min(d, dist[idx + G + 1] + 1.414);
+        d = Math.min(d, dist[idx + G - 1] + 1.414);
+        dist[idx] = d;
+      }
+    }
+
+    // เกลี่ยผิวความหนาให้นุ่มนวลเหมือนยัดใยไมโครเจลฟูแน่น (2 รอบ)
+    let smooth = new Float32Array(dist);
+    for (let pass = 0; pass < 2; pass++) {
+      const next = new Float32Array(smooth);
+      for (let y = 1; y < G - 1; y++) {
+        for (let x = 1; x < G - 1; x++) {
+          const idx = y * G + x;
+          if (!mask[idx]) continue;
+          const sum =
+            smooth[idx - G - 1] + smooth[idx - G] + smooth[idx - G + 1] +
+            smooth[idx - 1] + smooth[idx] * 2 + smooth[idx + 1] +
+            smooth[idx + G - 1] + smooth[idx + G] + smooth[idx + G + 1];
+          next[idx] = sum / 10;
+        }
+      }
+      smooth = next;
+    }
+
+    let maxD = 1;
+    for (let i = 0; i < G * G; i++) {
+      if (smooth[i] > maxD && smooth[i] < 9000) maxD = smooth[i];
+    }
+
+    const aspect = cutoutInfo.cropW / cutoutInfo.cropH;
+    const scaleBase = 2.15;
+    const meshW = aspect >= 1 ? scaleBase : scaleBase * aspect;
+    const meshH = aspect >= 1 ? scaleBase / aspect : scaleBase;
+    const halfD = depthHalf || 0.42;
+
+    const zVal = new Float32Array(G * G);
+    for (let i = 0; i < G * G; i++) {
+      if (!mask[i]) continue;
+      const dn = Math.max(0, Math.min(1, smooth[i] / maxD));
+      zVal[i] = halfD * (0.14 + 0.86 * Math.pow(Math.sin(dn * Math.PI * 0.5), 0.72));
+    }
+
+    const gxToX = (gx) => ((gx - 2) / (G - 4) - 0.5) * meshW;
+    const gyToY = (gy) => (0.5 - (gy - 2) / (G - 4)) * meshH;
+    const gxToFrontU = (gx) => 0.015 + ((gx - 2) / (G - 4)) * 0.47;
+    const gxToBackU = (gx) => 0.515 + (1 - (gx - 2) / (G - 4)) * 0.47;
+    const gyToV = (gy) => 0.02 + (1 - (gy - 2) / (G - 4)) * 0.96;
+
+    const positions = [];
+    const uvs = [];
+    const edgeSet = new Set();
+    const edgePairs = [];
+
+    function pushFrontTri(a, b, c) {
+      const pts = [a, b, c];
+      for (let i = 0; i < 3; i++) {
+        const gx = pts[i] % G;
+        const gy = (pts[i] - gx) / G;
+        positions.push(gxToX(gx), gyToY(gy), zVal[pts[i]]);
+        uvs.push(gxToFrontU(gx), gyToV(gy));
+      }
+      const edges = [[a, b], [b, c], [c, a]];
+      edges.forEach(([e0, e1]) => {
+        edgeSet.add(`${e0}_${e1}`);
+        edgePairs.push([e0, e1]);
+      });
+    }
+
+    function pushBackTri(a, b, c) {
+      const pts = [a, c, b];
+      for (let i = 0; i < 3; i++) {
+        const gx = pts[i] % G;
+        const gy = (pts[i] - gx) / G;
+        positions.push(gxToX(gx), gyToY(gy), -zVal[pts[i]]);
+        uvs.push(gxToBackU(gx), gyToV(gy));
+      }
+    }
+
+    for (let y = 0; y < G - 1; y++) {
+      for (let x = 0; x < G - 1; x++) {
+        const p00 = y * G + x;
+        const p10 = p00 + 1;
+        const p01 = p00 + G;
+        const p11 = p01 + 1;
+
+        if (mask[p00] && mask[p01] && mask[p11]) {
+          pushFrontTri(p00, p01, p11);
+          pushBackTri(p00, p01, p11);
+        }
+        if (mask[p00] && mask[p11] && mask[p10]) {
+          pushFrontTri(p00, p11, p10);
+          pushBackTri(p00, p11, p10);
+        }
+      }
+    }
+
+    // เย็บผนังขอบข้างเชื่อมระหว่าง Front กับ Back ให้ปิดสนิท 360° ไม่มีช่องโหว่
+    for (let i = 0; i < edgePairs.length; i++) {
+      const [e0, e1] = edgePairs[i];
+      if (!edgeSet.has(`${e1}_${e0}`)) {
+        const x0 = gxToX(e0 % G);
+        const y0 = gyToY((e0 - (e0 % G)) / G);
+        const z0 = zVal[e0];
+        const x1 = gxToX(e1 % G);
+        const y1 = gyToY((e1 - (e1 % G)) / G);
+        const z1 = zVal[e1];
+
+        positions.push(x0, y0, z0, x0, y0, -z0, x1, y1, -z1);
+        uvs.push(0.56, 0.5, 0.56, 0.5, 0.56, 0.5);
+
+        positions.push(x0, y0, z0, x1, y1, -z1, x1, y1, z1);
+        uvs.push(0.56, 0.5, 0.56, 0.5, 0.56, 0.5);
+      }
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    geo.computeVertexNormals();
+    return geo;
   }
 
-  // แปลง Geometry ใดๆ ให้มี UV แบบ Dual Atlas (สามเหลี่ยมด้านหน้า -> Atlas ซ้าย, ด้านหลัง -> Atlas ขวา)
   function applyDualPlanarUVs(THREE, sourceGeo, forceBackOffset) {
     const geo = sourceGeo.index ? sourceGeo.toNonIndexed() : sourceGeo.clone();
     geo.computeBoundingBox();
@@ -419,7 +575,6 @@
     return geo;
   }
 
-  // ฟังก์ชันปั้นรูปทรง 3 มิติของหมอนแต่ละประเภทให้ตรงตามรูปทรงจริง
   function createPillowBoxMesh(THREE, width, height, depth, bulgePower, cornerPull) {
     const geo = new THREE.BoxGeometry(width, height, depth, 44, 44, 12);
     const pos = geo.attributes.position;
@@ -440,7 +595,6 @@
       const puffY = Math.cos(ny * Math.PI * 0.46);
       const belly = Math.max(0.06, Math.pow(puffX * puffY, bulgePower));
 
-      // โค้งมุมหมอนเล็กน้อยให้ดูฟูเหมือนหมอนอิง/หมอนหนุนจริง
       const edgeCorner = Math.pow(Math.abs(nx), 4) * Math.pow(Math.abs(ny), 4);
       x *= 1 + cornerPull * edgeCorner;
       y *= 1 + cornerPull * edgeCorner;
@@ -451,204 +605,40 @@
     return geo;
   }
 
-  function createExtrudedSoftShape(THREE, shape2D, depthScale, cornerScale) {
-    const geo = new THREE.ExtrudeGeometry(shape2D, {
-      depth: 0.16,
-      bevelEnabled: true,
-      bevelThickness: 0.28,
-      bevelSize: 0.16,
-      bevelSegments: 10,
-      curveSegments: 32
-    });
-    geo.center();
-    geo.computeBoundingBox();
-    const box = geo.boundingBox;
-    const maxDim = Math.max(box.max.x - box.min.x, box.max.y - box.min.y);
-    const normScale = (cornerScale || 2.1) / Math.max(0.01, maxDim);
-    geo.scale(normScale, normScale, 1);
-
-    // เพิ่มความนูนกลางตัวให้พองนุ่มเหมือนหมอนตุ๊กตา/หมอนหัวใจ
-    const pos = geo.attributes.position;
-    geo.computeBoundingBox();
-    const b2 = geo.boundingBox;
-    const rx = Math.max(0.1, (b2.max.x - b2.min.x) / 2);
-    const ry = Math.max(0.1, (b2.max.y - b2.min.y) / 2);
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i);
-      const y = pos.getY(i);
-      const z = pos.getZ(i);
-      const r2 = Math.min(1, (x * x) / (rx * rx) + (y * y) / (ry * ry));
-      const dome = Math.cos(Math.sqrt(r2) * Math.PI * 0.46);
-      pos.setZ(i, z * (depthScale || 1) + Math.sign(z || 1) * dome * 0.14);
-    }
-    return geo;
-  }
-
-  function buildPlushContourShape(THREE, shapeKey) {
-    const s = new THREE.Shape();
-
-    if (shapeKey === 'heart') {
-      s.moveTo(0, -0.78);
-      s.bezierCurveTo(0.85, -0.35, 1.05, 0.45, 0.55, 0.78);
-      s.bezierCurveTo(0.24, 0.96, 0.04, 0.68, 0, 0.46);
-      s.bezierCurveTo(-0.04, 0.68, -0.24, 0.96, -0.55, 0.78);
-      s.bezierCurveTo(-1.05, 0.45, -0.85, -0.35, 0, -0.78);
-      return s;
-    }
-
-    if (shapeKey === 'plush-star') {
-      const points = [];
-      const outer = 1.0;
-      const inner = 0.54;
-      for (let i = 0; i < 10; i++) {
-        const ang = (i * Math.PI) / 5 + Math.PI / 2;
-        const r = i % 2 === 0 ? outer : inner;
-        points.push(new THREE.Vector2(Math.cos(ang) * r, Math.sin(ang) * r));
-      }
-      const n = points.length;
-      s.moveTo((points[n - 1].x + points[0].x) / 2, (points[n - 1].y + points[0].y) / 2);
-      for (let i = 0; i < n; i++) {
-        const p1 = points[i];
-        const p2 = points[(i + 1) % n];
-        s.quadraticCurveTo(p1.x, p1.y, (p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
-      }
-      return s;
-    }
-
-    if (shapeKey === 'plush-moon') {
-      s.absarc(0.05, 0, 0.95, Math.PI * 0.34, Math.PI * 1.66, false);
-      s.quadraticCurveTo(0.05, -0.45, 0.05, 0);
-      s.quadraticCurveTo(0.05, 0.45, 0.05 + Math.cos(Math.PI * 0.34) * 0.95, Math.sin(Math.PI * 0.34) * 0.95);
-      return s;
-    }
-
-    if (shapeKey === 'plush-cloud') {
-      s.moveTo(-0.68, -0.55);
-      s.quadraticCurveTo(-1.08, -0.52, -1.04, -0.08);
-      s.quadraticCurveTo(-1.02, 0.36, -0.62, 0.42);
-      s.quadraticCurveTo(-0.5, 0.9, 0.02, 0.88);
-      s.quadraticCurveTo(0.54, 0.9, 0.64, 0.4);
-      s.quadraticCurveTo(1.06, 0.35, 1.04, -0.1);
-      s.quadraticCurveTo(1.04, -0.54, 0.64, -0.55);
-      s.quadraticCurveTo(0, -0.66, -0.68, -0.55);
-      return s;
-    }
-
-    if (shapeKey === 'plush-bunny') {
-      s.moveTo(-0.74, -0.1);
-      s.bezierCurveTo(-0.82, -0.78, -0.4, -0.92, 0, -0.92);
-      s.bezierCurveTo(0.4, -0.92, 0.82, -0.78, 0.74, -0.1);
-      s.bezierCurveTo(0.7, 0.25, 0.46, 0.42, 0.42, 0.55);
-      s.bezierCurveTo(0.54, 1.15, 0.22, 1.25, 0.14, 0.65);
-      s.quadraticCurveTo(0, 0.68, -0.14, 0.65);
-      s.bezierCurveTo(-0.22, 1.25, -0.54, 1.15, -0.42, 0.55);
-      s.bezierCurveTo(-0.46, 0.42, -0.7, 0.25, -0.74, -0.1);
-      return s;
-    }
-
-    if (shapeKey === 'plush-bear') {
-      s.moveTo(-0.82, -0.12);
-      s.bezierCurveTo(-0.88, -0.78, -0.45, -0.88, 0, -0.88);
-      s.bezierCurveTo(0.45, -0.88, 0.88, -0.78, 0.82, -0.12);
-      s.bezierCurveTo(0.92, 0.24, 0.74, 0.66, 0.42, 0.58);
-      s.quadraticCurveTo(0, 0.72, -0.42, 0.58);
-      s.bezierCurveTo(-0.74, 0.66, -0.92, 0.24, -0.82, -0.12);
-      return s;
-    }
-
-    if (shapeKey === 'plush-cat') {
-      s.moveTo(-0.82, -0.12);
-      s.bezierCurveTo(-0.88, -0.76, -0.42, -0.86, 0, -0.86);
-      s.bezierCurveTo(0.42, -0.86, 0.88, -0.76, 0.82, -0.12);
-      s.lineTo(0.76, 0.54);
-      s.quadraticCurveTo(0.72, 0.74, 0.48, 0.62);
-      s.lineTo(0.26, 0.48);
-      s.quadraticCurveTo(0, 0.54, -0.26, 0.48);
-      s.lineTo(-0.48, 0.62);
-      s.quadraticCurveTo(-0.72, 0.74, -0.76, 0.54);
-      s.closePath();
-      return s;
-    }
-
-    return null;
-  }
-
-  // สร้าง Group 3D ของหมอนตามหมวดหมู่และรูปทรงจริง
-  function buildPillow3DGroup(THREE, prod, atlasTex) {
+  function buildPillow3DGroup(THREE, prod, atlasTex, cutoutInfo) {
     const group = new THREE.Group();
     const isPlush = prod.pattern === 'fluffy' || prod.pattern === 'velvet';
     const bumpTex = createMicroBumpTexture(THREE, isPlush);
 
-    const mainMat = new THREE.MeshStandardMaterial({
+    const mainMat = new THREE.MeshPhysicalMaterial({
       map: atlasTex,
       bumpMap: bumpTex,
-      bumpScale: isPlush ? 0.022 : 0.012,
-      roughness: isPlush ? 0.88 : 0.78,
-      metalness: 0.02
+      bumpScale: isPlush ? 0.025 : 0.012,
+      roughness: isPlush ? 0.86 : 0.74,
+      metalness: 0.02,
+      sheen: isPlush ? 0.95 : 0.45,
+      sheenRoughness: isPlush ? 0.58 : 0.72,
+      sheenColor: new THREE.Color('#FFF6EC'),
+      envMapIntensity: 0.55
     });
 
     const pipingMat = new THREE.MeshStandardMaterial({
       color: new THREE.Color(prod.pipingColor || '#D9CBB6'),
-      roughness: 0.62,
+      roughness: 0.58,
       metalness: 0.06
     });
 
     const goldMetalMat = new THREE.MeshStandardMaterial({
       color: 0xd4af37,
-      roughness: 0.25,
-      metalness: 0.82
+      roughness: 0.22,
+      metalness: 0.85
     });
 
     const shape = prod.shape || 'square';
 
-    if (shape === 'square') {
-      const boxGeo = applyDualPlanarUVs(THREE, createPillowBoxMesh(THREE, 2.05, 2.05, 0.72, 1.05, 0.06), 0);
-      group.add(new THREE.Mesh(boxGeo, mainMat));
-
-      // ขอบกุ๊น 3 มิติรอบหมอนอิง
-      const pts = [
-        new THREE.Vector3(-1.04, 1.04, 0),
-        new THREE.Vector3(0, 0.99, 0),
-        new THREE.Vector3(1.04, 1.04, 0),
-        new THREE.Vector3(0.99, 0, 0),
-        new THREE.Vector3(1.04, -1.04, 0),
-        new THREE.Vector3(0, -0.99, 0),
-        new THREE.Vector3(-1.04, -1.04, 0),
-        new THREE.Vector3(-0.99, 0, 0)
-      ];
-      const curve = new THREE.CatmullRomCurve3(pts, true);
-      const pipeGeo = new THREE.TubeGeometry(curve, 96, 0.032, 10, true);
-      group.add(new THREE.Mesh(pipeGeo, pipingMat));
-    } else if (shape === 'round') {
-      const sphGeo = new THREE.SphereGeometry(1.04, 56, 40);
-      const pos = sphGeo.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        const x = pos.getX(i);
-        const y = pos.getY(i);
-        const z = pos.getZ(i);
-        const r = Math.sqrt(x * x + y * y);
-        const tuft = 1 - 0.22 * Math.exp(-r * r * 14);
-        const discZ = z * 0.42 * tuft;
-        pos.setXYZ(i, x, y, discZ);
-      }
-      const mapped = applyDualPlanarUVs(THREE, sphGeo, 0);
-      group.add(new THREE.Mesh(mapped, mainMat));
-
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(1.02, 0.032, 14, 72), pipingMat);
-      group.add(rim);
-
-      // กระดุมบุ๋มกลางหมอนทรงกลมทั้งด้านหน้าและหลัง
-      const btnGeo = new THREE.SphereGeometry(0.085, 20, 14);
-      btnGeo.scale(1, 1, 0.45);
-      const btnF = new THREE.Mesh(btnGeo, pipingMat);
-      btnF.position.z = 0.34;
-      const btnB = new THREE.Mesh(btnGeo, pipingMat);
-      btnB.position.z = -0.34;
-      group.add(btnF, btnB);
-    } else if (shape === 'pillow') {
-      const pilGeo = applyDualPlanarUVs(THREE, createPillowBoxMesh(THREE, 2.38, 1.48, 0.68, 0.95, 0.07), 0);
-      const mesh = new THREE.Mesh(pilGeo, mainMat);
-      group.add(mesh);
+    if (shape === 'pillow') {
+      const pilGeo = applyDualPlanarUVs(THREE, createPillowBoxMesh(THREE, 2.38, 1.48, 0.70, 0.95, 0.07), 0);
+      group.add(new THREE.Mesh(pilGeo, mainMat));
 
       const pts = [
         new THREE.Vector3(-1.22, 0.76, 0),
@@ -660,15 +650,12 @@
         new THREE.Vector3(-1.22, -0.76, 0),
         new THREE.Vector3(-1.16, 0, 0)
       ];
-      const curve = new THREE.CatmullRomCurve3(pts, true);
-      group.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 96, 0.028, 10, true), pipingMat));
+      group.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 96, 0.028, 10, true), pipingMat));
       targetRotX = 0.42;
       currRotX = 0.42;
     } else if (shape === 'bolster') {
-      // ทรงกระบอกแนวนอนเหมือนรูปจริง (ยาว 2.32 รัศมี 0.48)
       const cylGeo = new THREE.CylinderGeometry(0.47, 0.47, 2.28, 52, 24, false);
       cylGeo.rotateZ(Math.PI / 2);
-      // ทำให้ปลายหมอนข้างโค้งมนพองตัว
       const pos = cylGeo.attributes.position;
       for (let i = 0; i < pos.count; i++) {
         const x = pos.getX(i);
@@ -681,10 +668,8 @@
           pos.setXYZ(i, x, y * taper, z * taper);
         }
       }
-      const mapped = applyDualPlanarUVs(THREE, cylGeo, 0);
-      group.add(new THREE.Mesh(mapped, mainMat));
+      group.add(new THREE.Mesh(applyDualPlanarUVs(THREE, cylGeo, 0), mainMat));
 
-      // ขอบกุ๊นวงกลมซ้าย-ขวา
       const ringL = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.028, 12, 48), pipingMat);
       ringL.rotation.y = Math.PI / 2;
       ringL.position.x = -0.98;
@@ -692,7 +677,6 @@
       ringR.position.x = 0.98;
       group.add(ringL, ringR);
     } else if (shape === 'neck') {
-      // ทรงตัวยูโค้งรับต้นคอ 3 มิติพร้อมปลายโค้งกลม
       const uPts = [
         new THREE.Vector3(-0.62, -0.78, 0),
         new THREE.Vector3(-0.92, -0.18, 0),
@@ -709,14 +693,10 @@
       const capR = new THREE.SphereGeometry(0.36, 24, 18);
       capR.translate(0.62, -0.78, 0);
 
-      const uMapped = applyDualPlanarUVs(THREE, uTube, 0);
-      const capLMapped = applyDualPlanarUVs(THREE, capL, 0);
-      const capRMapped = applyDualPlanarUVs(THREE, capR, 0);
-      group.add(new THREE.Mesh(uMapped, mainMat));
-      group.add(new THREE.Mesh(capLMapped, mainMat));
-      group.add(new THREE.Mesh(capRMapped, mainMat));
+      group.add(new THREE.Mesh(applyDualPlanarUVs(THREE, uTube, 0), mainMat));
+      group.add(new THREE.Mesh(applyDualPlanarUVs(THREE, capL, 0), mainMat));
+      group.add(new THREE.Mesh(applyDualPlanarUVs(THREE, capR, 0), mainMat));
 
-      // กระดุมสายคล้องด้านหน้าของหมอนรองคอ
       const strap = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.1, 0.08), pipingMat);
       strap.position.set(0, -0.76, 0.14);
       const snap = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.09, 16), goldMetalMat);
@@ -727,13 +707,11 @@
       targetRotX = 0.55;
       currRotX = 0.55;
     } else if (shape === 'blanket') {
-      // 1) ตัวหมอนทรงสี่เหลี่ยมมีซิปด้านหน้า
       const cushGeo = applyDualPlanarUVs(THREE, createPillowBoxMesh(THREE, 1.92, 1.82, 0.64, 1.0, 0.05), 0);
       const cushMesh = new THREE.Mesh(cushGeo, mainMat);
       cushMesh.position.y = 0.18;
       group.add(cushMesh);
 
-      // 2) แนวซิปสีทอง + หัวซิปดาวทอง
       const zipTrack = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.045, 0.08), goldMetalMat);
       zipTrack.position.set(0, -0.58, 0.24);
       const zipPull = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.03, 5), goldMetalMat);
@@ -741,7 +719,6 @@
       zipPull.position.set(-0.34, -0.68, 0.30);
       group.add(zipTrack, zipPull);
 
-      // 3) ผ้าห่มนุ่มพับซ้อนด้านใต้หมอน (ใช้ลายผ้าเดียวกับหมอน)
       const blanketFoldGeo = applyDualPlanarUVs(THREE, createPillowBoxMesh(THREE, 1.56, 0.48, 0.82, 0.65, 0.04), 0);
       const blanketFold = new THREE.Mesh(blanketFoldGeo, mainMat);
       blanketFold.position.set(0.08, -0.72, 0.22);
@@ -750,11 +727,17 @@
       targetRotX = 0.38;
       currRotX = 0.38;
     } else {
-      // plush-cloud, plush-bunny, plush-bear, plush-cat, plush-star, plush-moon, heart
-      const contour = buildPlushContourShape(THREE, shape);
-      const extGeo = createExtrudedSoftShape(THREE, contour, 0.92, shape === 'heart' ? 1.95 : 2.1);
-      const mapped = applyDualPlanarUVs(THREE, extGeo, 0);
-      group.add(new THREE.Mesh(mapped, mainMat));
+      const depthVal = shape.startsWith('plush') ? 0.46 : 0.38;
+      const reliefGeo = cutoutInfo && cutoutInfo.cleanOk ? buildSilhouetteReliefGeo(THREE, cutoutInfo, depthVal) : null;
+      if (reliefGeo) {
+        group.add(new THREE.Mesh(reliefGeo, mainMat));
+      } else {
+        const fallbackGeo =
+          shape === 'round'
+            ? applyDualPlanarUVs(THREE, new THREE.SphereGeometry(1.04, 48, 36).scale(1, 1, 0.42), 0)
+            : applyDualPlanarUVs(THREE, createPillowBoxMesh(THREE, 2.02, 2.02, 0.72, 1.05, 0.06), 0);
+        group.add(new THREE.Mesh(fallbackGeo, mainMat));
+      }
     }
 
     return group;
@@ -779,6 +762,75 @@
     }
   }
 
+  function buildStudioEnvironment(THREE, ren) {
+    if (envMapTex) return envMapTex;
+    try {
+      const pmrem = new THREE.PMREMGenerator(ren);
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0xf6effa);
+
+      const box1 = new THREE.Mesh(
+        new THREE.PlaneGeometry(8, 6),
+        new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
+      );
+      box1.position.set(0, 5, 2);
+      box1.rotation.x = Math.PI / 2;
+
+      const box2 = new THREE.Mesh(
+        new THREE.PlaneGeometry(8, 6),
+        new THREE.MeshBasicMaterial({ color: 0xffe8c8, side: THREE.DoubleSide })
+      );
+      box2.position.set(5, 1, -2);
+      box2.rotation.y = -Math.PI / 2;
+
+      envScene.add(box1, box2);
+      envMapTex = pmrem.fromScene(envScene, 0.04).texture;
+      pmrem.dispose();
+    } catch (e) {
+      envMapTex = null;
+    }
+    return envMapTex;
+  }
+
+  function applyLightingMood(mood) {
+    lightMood = mood;
+    const viewport = document.getElementById('qv-3d-viewport-wrap');
+    if (viewport) {
+      if (mood === 'warm') {
+        viewport.style.background = 'radial-gradient(circle at 50% 42%, #FFFDF8 0%, #FBF0E1 58%, #EFE0CE 100%)';
+      } else if (mood === 'evening') {
+        viewport.style.background = 'radial-gradient(circle at 50% 42%, #3A2554 0%, #241636 58%, #160D22 100%)';
+      } else {
+        viewport.style.background = 'radial-gradient(circle at 50% 42%, #ffffff 0%, #f6eff9 58%, #ece2f4 100%)';
+      }
+    }
+
+    if (lightsRef.hemi && lightsRef.key && lightsRef.rim) {
+      if (mood === 'warm') {
+        lightsRef.hemi.color.setHex(0xfff5e4);
+        lightsRef.hemi.groundColor.setHex(0xdcbba0);
+        lightsRef.hemi.intensity = 0.85;
+        lightsRef.key.color.setHex(0xffdfba);
+        lightsRef.key.intensity = 1.05;
+        lightsRef.rim.color.setHex(0xf3d1dc);
+      } else if (mood === 'evening') {
+        lightsRef.hemi.color.setHex(0xd8c8ff);
+        lightsRef.hemi.groundColor.setHex(0x2e1e44);
+        lightsRef.hemi.intensity = 0.72;
+        lightsRef.key.color.setHex(0xfff3dd);
+        lightsRef.key.intensity = 0.95;
+        lightsRef.rim.color.setHex(0xc084fc);
+      } else {
+        lightsRef.hemi.color.setHex(0xfffcf8);
+        lightsRef.hemi.groundColor.setHex(0xd8c8e8);
+        lightsRef.hemi.intensity = 0.88;
+        lightsRef.key.color.setHex(0xffffff);
+        lightsRef.key.intensity = 1.02;
+        lightsRef.rim.color.setHex(0xe9d8fd);
+      }
+    }
+  }
+
   function initWebGLScene(THREE) {
     const host = document.getElementById('qv-3d-canvas-host');
     if (!host) return false;
@@ -791,30 +843,26 @@
       renderer.toneMappingExposure = 1.05;
 
       scene = new THREE.Scene();
+      const envTex = buildStudioEnvironment(THREE, renderer);
+      if (envTex) scene.environment = envTex;
 
       camera = new THREE.PerspectiveCamera(36, 1, 0.1, 50);
       camera.position.set(0, 0.15, currCamZ);
 
-      // 3-Point Luxury Studio Lighting
-      const hemi = new THREE.HemisphereLight(0xfffcf8, 0xd8c8e8, 0.85);
-      scene.add(hemi);
-
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.05);
+      const hemi = new THREE.HemisphereLight(0xfffcf8, 0xd8c8e8, 0.88);
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.02);
       keyLight.position.set(2.8, 3.6, 4.2);
-      scene.add(keyLight);
-
-      const rimLight = new THREE.DirectionalLight(0xe9d8fd, 0.55);
+      const rimLight = new THREE.DirectionalLight(0xe9d8fd, 0.6);
       rimLight.position.set(-3.4, 2.2, -2.8);
-      scene.add(rimLight);
-
       const warmBounce = new THREE.DirectionalLight(0xf6e2b3, 0.42);
       warmBounce.position.set(1.5, -2.5, 2.2);
-      scene.add(warmBounce);
+
+      scene.add(hemi, keyLight, rimLight, warmBounce);
+      lightsRef = { hemi, key: keyLight, rim: rimLight, bounce: warmBounce };
 
       pillowPivot = new THREE.Group();
       scene.add(pillowPivot);
 
-      // เงาฟุ้งนุ่มใต้หมอนในสตูดิโอ
       const shadowCanvas = document.createElement('canvas');
       shadowCanvas.width = 256;
       shadowCanvas.height = 256;
@@ -838,6 +886,7 @@
 
     host.innerHTML = '';
     host.appendChild(renderer.domElement);
+    applyLightingMood(lightMood);
     resizeRenderer();
     return true;
   }
@@ -887,6 +936,12 @@
         pillowPivot.rotation.y = currRotY;
         pillowPivot.rotation.x = currRotX;
         pillowPivot.position.y = Math.sin((now - clockStart) * 0.002) * 0.035;
+      }
+
+      const degBadge = document.getElementById('c3d-deg-badge');
+      if (degBadge) {
+        const deg = (((Math.round((currRotY * 180) / Math.PI) % 360) + 360) % 360);
+        degBadge.textContent = `${deg}°`;
       }
 
       if (camera) {
@@ -979,7 +1034,12 @@
       { passive: false }
     );
 
-    window.addEventListener('resize', resizeRenderer);
+    if (window.ResizeObserver && !viewportObserver) {
+      viewportObserver = new ResizeObserver(() => resizeRenderer());
+      viewportObserver.observe(viewportEl);
+    } else {
+      window.addEventListener('resize', resizeRenderer);
+    }
   }
 
   function loadProductImage(src) {
@@ -1010,53 +1070,60 @@
     modal.innerHTML = `
       <div class="luxury-card bg-white/95 rounded-[1.75rem] sm:rounded-[2rem] max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-amber-200/80 animate-fade-up my-auto">
         <div class="grid grid-cols-1 md:grid-cols-12">
-          <!-- ซ้าย: เวทีหมุน 3 มิติ 360° + สลับดูรูปสตูดิโอ 2D -->
-          <div class="md:col-span-7 relative flex flex-col justify-between min-h-[310px] sm:min-h-[410px] md:min-h-[470px] overflow-hidden md:rounded-l-[2rem] rounded-t-[1.75rem] md:rounded-tr-none border-b md:border-b-0 md:border-r border-amber-200/60"
-            style="background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f6eff9 58%, #ece2f4 100%);">
+          <!-- ซ้าย: เวทีหมุน 3 มิติ 360° + เลือกแสง + สลับดูรูป 2D -->
+          <div id="qv-3d-viewport-wrap" class="md:col-span-7 relative flex flex-col justify-between min-h-[320px] sm:min-h-[420px] md:min-h-[480px] overflow-hidden md:rounded-l-[2rem] rounded-t-[1.75rem] md:rounded-tr-none border-b md:border-b-0 md:border-r border-amber-200/60 transition-colors duration-500">
 
-            <!-- แถบปุ่มด้านบนซ้าย-ขวาของเวที 3D -->
+            <!-- แถบหัวเวที 3D -->
             <div class="relative z-20 flex flex-wrap items-center justify-between gap-2 p-3.5 sm:p-4 pointer-events-none">
               <div class="flex items-center gap-1.5 pointer-events-auto">
                 <span id="c3d-discount" class="px-3 py-1 rounded-full bg-[#1B1128] text-amber-200 border border-amber-300/50 text-[11px] font-bold shadow-sm"></span>
-                <span class="px-2.5 py-1 rounded-full bg-white/90 border border-amber-200/80 text-[#3D225C] text-[11px] font-bold shadow-2xs">360° View</span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 border border-amber-200/80 text-[#3D225C] text-[11px] font-bold shadow-2xs">
+                  <span>360°</span>
+                  <span id="c3d-deg-badge" class="font-num-luxury text-[#7A2946]">0°</span>
+                </span>
               </div>
 
-              <button
-                type="button"
-                id="c3d-mode-toggle"
-                class="pointer-events-auto px-3 py-1.5 rounded-full bg-white/92 hover:bg-white border border-amber-300/70 text-[#1B1424] text-[11px] font-semibold shadow-sm transition cursor-pointer"
-              >
-                สลับดูรูปภาพ 2D
-              </button>
+              <div class="flex items-center gap-1.5 pointer-events-auto">
+                <select id="c3d-light-mood" aria-label="เลือกโทนแสง" class="px-2.5 py-1.5 rounded-full bg-white/92 border border-amber-300/70 text-[#1B1424] text-[11px] font-semibold shadow-sm cursor-pointer">
+                  <option value="studio">แสงสตูดิโอ</option>
+                  <option value="warm">แสงห้องนอนอุ่น</option>
+                  <option value="evening">แสงโทนค่ำ</option>
+                </select>
+                <button
+                  type="button"
+                  id="c3d-mode-toggle"
+                  class="px-3 py-1.5 rounded-full bg-white/92 hover:bg-white border border-amber-300/70 text-[#1B1424] text-[11px] font-semibold shadow-sm transition cursor-pointer"
+                >
+                  รูป 2D
+                </button>
+              </div>
             </div>
 
-            <!-- พื้นที่แคนวาส 3D WebGL (ลากหมุนได้ 360° และกางนิ้ว/Scroll เพื่อซูม) -->
+            <!-- พื้นที่แคนวาส WebGL -->
             <div id="qv-3d-viewport" class="relative flex-1 w-full min-h-[220px] sm:min-h-[300px] cursor-grab active:cursor-grabbing touch-none select-none">
               <div id="qv-3d-canvas-host" class="w-full h-full"></div>
 
-              <!-- รูปภาพสตูดิโอ 2D สำหรับสลับดูหรือ fallback -->
-              <div id="qv-2d-fallback" class="hidden absolute inset-0 flex items-center justify-center p-6 bg-white/90">
+              <div id="qv-2d-fallback" class="hidden absolute inset-0 flex items-center justify-center p-6 bg-white/92">
                 <img id="c3d-img-2d" src="" alt="" class="w-full h-56 sm:h-72 object-contain rounded-xl" />
               </div>
 
-              <!-- แจ้งเตือนกำลังเตรียมโมเดล 3D -->
-              <div id="qv-3d-loading" class="hidden absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white/60 backdrop-blur-xs pointer-events-none">
+              <div id="qv-3d-loading" class="hidden absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white/65 backdrop-blur-xs pointer-events-none">
                 <span class="w-8 h-8 rounded-full border-3 border-amber-300 border-t-[#1B1128] animate-spin"></span>
-                <span class="text-xs font-semibold text-[#3D225C]">กำลังขึ้นรูปโมเดลหมอน 3 มิติ...</span>
+                <span class="text-xs font-semibold text-[#3D225C]">กำลังปั้นโมเดลหมอน 3 มิติ...</span>
               </div>
 
-              <!-- คำแนะนำการลาก -->
               <div id="qv-3d-hint" class="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#1B1128]/78 text-amber-50 text-[10px] sm:text-[11px] font-medium whitespace-nowrap backdrop-blur-xs transition-opacity">
                 ลากเมาส์ / ปัดนิ้วหมุน 360° • เลื่อนลูกกลิ้งเพื่อซูม
               </div>
             </div>
 
-            <!-- แถบควบคุมมุมมอง 360° และซูมด้านล่าง -->
-            <div id="qv-3d-controls" class="relative z-20 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-white/80 backdrop-blur-md border-t border-amber-200/50 text-[11px]">
+            <!-- แถบปุ่มมุมมองและซูมด้านล่าง -->
+            <div id="qv-3d-controls" class="relative z-20 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-white/85 backdrop-blur-md border-t border-amber-200/50 text-[11px]">
               <div class="flex flex-wrap items-center gap-1">
-                <button type="button" data-c3d-angle="front" class="px-2.5 py-1 rounded-lg bg-[#1B1128] text-amber-100 font-semibold cursor-pointer">ด้านหน้า</button>
-                <button type="button" data-c3d-angle="side" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#FAF6EF] border border-amber-200/80 text-[#1B1424] font-semibold cursor-pointer">45°</button>
-                <button type="button" data-c3d-angle="back" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#FAF6EF] border border-amber-200/80 text-[#1B1424] font-semibold cursor-pointer">ด้านหลัง 180°</button>
+                <button type="button" data-c3d-angle="front" class="px-2.5 py-1 rounded-lg bg-[#1B1128] text-amber-100 font-semibold cursor-pointer">หน้า 0°</button>
+                <button type="button" data-c3d-angle="angle45" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#FAF6EF] border border-amber-200/80 text-[#1B1424] font-semibold cursor-pointer">45°</button>
+                <button type="button" data-c3d-angle="side90" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#FAF6EF] border border-amber-200/80 text-[#1B1424] font-semibold cursor-pointer">ข้าง 90°</button>
+                <button type="button" data-c3d-angle="back" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#FAF6EF] border border-amber-200/80 text-[#1B1424] font-semibold cursor-pointer">หลัง 180°</button>
                 <button type="button" id="c3d-autospin-btn" class="px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-300/70 text-[#8B6420] font-semibold cursor-pointer">หมุน: เปิด</button>
               </div>
 
@@ -1068,7 +1135,7 @@
             </div>
           </div>
 
-          <!-- ขวา: รายละเอียดสินค้า ราคา สต็อก และปุ่มเพิ่มลงตะกร้า -->
+          <!-- ขวา: รายละเอียดสินค้า -->
           <div class="md:col-span-5 p-5 sm:p-6 flex flex-col justify-between space-y-4">
             <div>
               <div class="flex items-start justify-between gap-2">
@@ -1126,6 +1193,10 @@
       setViewMode(viewMode === '3d' ? '2d' : '3d');
     });
 
+    document.getElementById('c3d-light-mood').addEventListener('change', (e) => {
+      applyLightingMood(e.target.value);
+    });
+
     document.getElementById('c3d-autospin-btn').addEventListener('click', () => {
       autoSpin = !autoSpin;
       document.getElementById('c3d-autospin-btn').textContent = autoSpin ? 'หมุน: เปิด' : 'หมุน: ปิด';
@@ -1151,9 +1222,12 @@
         if (ang === 'front') {
           targetRotX = 0.08;
           targetRotY = 0;
-        } else if (ang === 'side') {
+        } else if (ang === 'angle45') {
           targetRotX = 0.22;
-          targetRotY = Math.PI * 0.28;
+          targetRotY = Math.PI * 0.25;
+        } else if (ang === 'side90') {
+          targetRotX = 0.14;
+          targetRotY = Math.PI * 0.5;
         } else if (ang === 'back') {
           targetRotX = 0.1;
           targetRotY = Math.PI;
@@ -1189,12 +1263,12 @@
       if (fallbackEl) fallbackEl.classList.remove('hidden');
       if (controlsEl) controlsEl.classList.add('opacity-40', 'pointer-events-none');
       if (hintEl) hintEl.classList.add('hidden');
-      if (toggleBtn) toggleBtn.textContent = 'กลับสู่โหมด 3D 360°';
+      if (toggleBtn) toggleBtn.textContent = 'กลับสู่ 3D 360°';
     } else {
       if (fallbackEl) fallbackEl.classList.add('hidden');
       if (controlsEl) controlsEl.classList.remove('opacity-40', 'pointer-events-none');
       if (hintEl) hintEl.classList.remove('hidden');
-      if (toggleBtn) toggleBtn.textContent = 'สลับดูรูปภาพ 2D';
+      if (toggleBtn) toggleBtn.textContent = 'รูป 2D';
       resizeRenderer();
       startRenderLoop();
     }
@@ -1249,15 +1323,15 @@
 
     try {
       const [THREE, loadedImg] = await Promise.all([loadThreeLibrary(), loadProductImage(thumb)]);
-      // ป้องกันกรณีผู้ใช้ปิด modal หรือคลิกรุ่นอื่นไปแล้วระหว่างโหลด
       if (!currentProduct || currentProduct.id !== prod.id || modal.classList.contains('hidden')) return;
 
       const ok = initWebGLScene(THREE);
       if (!ok) throw new Error('WebGL init failed');
 
       clearCurrentPillowModel();
-      const atlasTex = buildDualAtlasTexture(THREE, prod, loadedImg);
-      const modelGroup = buildPillow3DGroup(THREE, prod, atlasTex);
+      const cutoutInfo = loadedImg ? extractCleanPillowCutout(loadedImg) : null;
+      const atlasTex = buildDualAtlasTexture(THREE, prod, cutoutInfo, loadedImg);
+      const modelGroup = buildPillow3DGroup(THREE, prod, atlasTex, cutoutInfo);
       pillowPivot.add(modelGroup);
 
       if (loadingEl) loadingEl.classList.add('hidden');
