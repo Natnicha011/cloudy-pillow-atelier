@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
   --cp-ink: #1b1424;
@@ -33,7 +33,8 @@ html {
 body {
   margin: 0;
   position: relative;
-  font-family: 'Prompt', 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'Plus Jakarta Sans', 'Anuphan', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
   background: linear-gradient(140deg, #faf6ef 0%, #f3ecf8 36%, #f9eff4 68%, #f1f0fa 100%);
   color: var(--cp-ink);
   min-height: 100vh;
@@ -85,7 +86,14 @@ body::after {
 }
 
 .font-serif-luxury {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Playfair Display', 'Plus Jakarta Sans', 'Anuphan', serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.font-num-luxury {
+  font-family: 'Plus Jakarta Sans', 'Anuphan', 'Noto Sans Thai', sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.025em;
 }
 
 .text-gradient-pastel {

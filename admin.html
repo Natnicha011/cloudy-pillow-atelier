@@ -113,22 +113,22 @@
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="luxury-card rounded-2xl sm:rounded-3xl p-4 sm:p-5">
           <p class="text-[11px] sm:text-xs text-slate-500 font-medium">ยอดขายรวมทั้งหมด</p>
-          <p id="kpi-revenue" class="font-serif-luxury text-2xl sm:text-3xl font-bold text-[#1B1424] mt-1">฿0</p>
+          <p id="kpi-revenue" class="font-num-luxury text-2xl sm:text-3xl font-bold text-[#1B1424] mt-1">฿0</p>
           <p id="kpi-revenue-sub" class="text-[11px] text-emerald-700 font-medium mt-1">จากออเดอร์ทั้งหมด</p>
         </div>
         <div class="luxury-card rounded-2xl sm:rounded-3xl p-4 sm:p-5">
           <p class="text-[11px] sm:text-xs text-slate-500 font-medium">คำสั่งซื้อทั้งหมด</p>
-          <p id="kpi-orders" class="font-serif-luxury text-2xl sm:text-3xl font-bold text-[#7A2946] mt-1">0</p>
+          <p id="kpi-orders" class="font-num-luxury text-2xl sm:text-3xl font-bold text-[#7A2946] mt-1">0</p>
           <p id="kpi-pending" class="text-[11px] text-amber-700 font-medium mt-1">รอดำเนินการ 0 รายการ</p>
         </div>
         <div class="luxury-card rounded-2xl sm:rounded-3xl p-4 sm:p-5">
           <p class="text-[11px] sm:text-xs text-slate-500 font-medium">สต็อกสินค้าคงเหลือรวม</p>
-          <p id="kpi-stock-total" class="font-serif-luxury text-2xl sm:text-3xl font-bold text-[#241636] mt-1">0</p>
+          <p id="kpi-stock-total" class="font-num-luxury text-2xl sm:text-3xl font-bold text-[#241636] mt-1">0</p>
           <p id="kpi-stock-low" class="text-[11px] text-rose-600 font-medium mt-1">ใกล้หมด / หมด 0 รุ่น</p>
         </div>
         <div class="luxury-card rounded-2xl sm:rounded-3xl p-4 sm:p-5">
           <p class="text-[11px] sm:text-xs text-slate-500 font-medium">สมาชิก &amp; ข้อความ</p>
-          <p id="kpi-members" class="font-serif-luxury text-2xl sm:text-3xl font-bold text-[#8B6420] mt-1">0</p>
+          <p id="kpi-members" class="font-num-luxury text-2xl sm:text-3xl font-bold text-[#8B6420] mt-1">0</p>
           <p id="kpi-inquiries" class="text-[11px] text-slate-500 font-medium mt-1">ข้อความติดต่อ 0 รายการ</p>
         </div>
       </div>
@@ -443,7 +443,7 @@
                 />
                 <div class="min-w-0 flex-1">
                   <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-50 text-purple-700">${escapeHtml(prod.categoryTitle)} • ${escapeHtml(prod.id)}</span>
+                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#FAF6EF] border border-amber-200/70 text-[#3D225C]">${escapeHtml(prod.categoryTitle)} • ${escapeHtml(prod.id)}</span>
                     ${badgeHtml}
                   </div>
                   <h3 class="font-bold text-sm sm:text-base text-[#1B1424] mt-1.5 leading-snug">${escapeHtml(prod.name)}</h3>
@@ -454,8 +454,8 @@
               <div class="pt-3 border-t border-amber-100/70 flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <button type="button" onclick="quickAdjustStock('${prod.id}', -1)" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">-1</button>
-                  <button type="button" onclick="quickAdjustStock('${prod.id}', 5)" class="px-2.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold cursor-pointer">+5</button>
-                  <button type="button" onclick="quickAdjustStock('${prod.id}', 10)" class="px-2.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold cursor-pointer">+10</button>
+                  <button type="button" onclick="quickAdjustStock('${prod.id}', 5)" class="px-2.5 py-1.5 rounded-xl bg-[#FAF6EF] hover:bg-amber-50 border border-amber-200/70 text-[#3D225C] text-xs font-bold cursor-pointer">+5</button>
+                  <button type="button" onclick="quickAdjustStock('${prod.id}', 10)" class="px-2.5 py-1.5 rounded-xl bg-[#FAF6EF] hover:bg-amber-50 border border-amber-200/70 text-[#3D225C] text-xs font-bold cursor-pointer">+10</button>
                   <button type="button" onclick="quickAdjustStock('${prod.id}', 20)" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold cursor-pointer">+20</button>
                 </div>
 
@@ -551,7 +551,7 @@
                   <span class="text-xs text-slate-500">${escapeHtml(order.dateTime)}</span>
                   <span class="px-3 py-0.5 rounded-full text-xs font-bold border ${stObj.badge}">${stObj.label}</span>
                 </div>
-                <p class="font-serif-luxury text-2xl font-bold text-[#7A2946]">฿${Number(order.netTotal || 0).toLocaleString()}</p>
+                <p class="font-num-luxury text-2xl font-bold text-[#7A2946]">฿${Number(order.netTotal || 0).toLocaleString()}</p>
               </div>
 
               <div class="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs sm:text-sm">

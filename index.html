@@ -78,15 +78,15 @@
 
             <div class="grid grid-cols-3 gap-2 sm:gap-3 pt-3 sm:pt-4 max-w-md">
               <div class="luxury-card rounded-2xl p-2.5 sm:p-3.5 text-center">
-                <p class="font-serif-luxury text-lg sm:text-2xl font-bold text-[#241636]">4.9 / 5</p>
+                <p class="font-num-luxury text-lg sm:text-2xl font-bold text-[#241636]">4.9 / 5</p>
                 <p class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 tracking-wide leading-tight">คะแนนความพึงพอใจ</p>
               </div>
               <div class="luxury-card rounded-2xl p-2.5 sm:p-3.5 text-center">
-                <p class="font-serif-luxury text-lg sm:text-2xl font-bold text-[#7A2946]">1,370+</p>
+                <p class="font-num-luxury text-lg sm:text-2xl font-bold text-[#7A2946]">1,370+</p>
                 <p class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 tracking-wide leading-tight">รีวิวผู้ใช้งานจริง</p>
               </div>
               <div class="luxury-card rounded-2xl p-2.5 sm:p-3.5 text-center">
-                <p class="font-serif-luxury text-lg sm:text-2xl font-bold text-[#9A7026]">14 วัน</p>
+                <p class="font-num-luxury text-lg sm:text-2xl font-bold text-[#9A7026]">14 วัน</p>
                 <p class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 tracking-wide leading-tight">รับประกันเปลี่ยนคืน</p>
               </div>
             </div>
@@ -117,7 +117,7 @@
               <img src="Pic/blanket-3.jpg" alt="Midnight Starry Galaxy" class="w-12 h-12 rounded-xl object-cover border border-amber-100" />
               <div>
                 <p class="text-[11px] font-bold text-[#1B1424]">Midnight Galaxy</p>
-                <p class="text-[10px] text-[#5B21B6] font-semibold">2-in-1 ฿499</p>
+                <p class="text-[10px] text-[#7A2946] font-semibold">2-in-1 ฿499</p>
               </div>
             </div>
 
@@ -296,7 +296,7 @@
                 <span class="text-xs text-slate-500">ราคาพิเศษ</span>
                 <div class="flex items-baseline gap-2">
                   <span id="recess-step-oldprice" class="text-xs text-slate-400 line-through">฿450</span>
-                  <span id="recess-step-price" class="font-serif-luxury text-2xl sm:text-3xl font-bold text-[#241636]">฿299</span>
+                  <span id="recess-step-price" class="font-num-luxury text-2xl sm:text-3xl font-bold text-[#241636]">฿299</span>
                 </div>
               </div>
 
@@ -520,7 +520,7 @@
                 <span class="font-bold text-sm text-[#1B1424]">คุณมินตรา พ.</span>
                 <span class="text-amber-500 text-xs">★★★★★</span>
               </div>
-              <p class="text-xs text-[#5B21B6] font-medium">หมอนรองคอ Sky Starry Neck</p>
+              <p class="text-xs text-[#7A2946] font-medium">หมอนรองคอ Sky Starry Neck</p>
               <p class="text-xs text-slate-600 leading-relaxed">
                 "พกขึ้นเครื่องบินสบายมาก นุ่มแต่พยุงคอดีไม่ปวดเมื่อย เนื้อผ้านุ่มละมุนและสีสวยตรงปกครับ"
               </p>
@@ -722,9 +722,9 @@
     CloudyApp.renderShell({ activePage: 'index', showBanner: false });
 
     const BESTSELLER_IDS = [
-      { id: 'neck-3', badge: 'ขายดีอันดับ 1', badgeCls: 'bg-pink-500 text-white' },
-      { id: 'pillow-1', badge: 'นุ่มฟูสไตล์โรงแรม', badgeCls: 'bg-purple-600 text-white' },
-      { id: 'blanket-5', badge: '2-in-1 พกพาสะดวก', badgeCls: 'bg-emerald-500 text-white' }
+      { id: 'neck-3', badge: 'ขายดีอันดับ 1', badgeCls: 'bg-[#7A2946] text-amber-50 border border-amber-200/40' },
+      { id: 'pillow-1', badge: 'นุ่มฟูสไตล์โรงแรม', badgeCls: 'bg-[#1B1128] text-amber-100 border border-amber-300/40' },
+      { id: 'blanket-5', badge: '2-in-1 พกพาสะดวก', badgeCls: 'bg-[#2B4C3F] text-amber-50 border border-amber-200/30' }
     ];
 
     function renderHomeCategories() {
@@ -773,17 +773,17 @@
             </a>
             <div class="mt-4">
               <div class="flex items-start justify-between gap-2">
-                <h3 class="font-bold text-base sm:text-lg text-[#1E152A] leading-snug">${prod.name}</h3>
+                <h3 class="font-bold text-base sm:text-lg text-[#1B1424] leading-snug">${prod.name}</h3>
                 <span class="text-xs text-amber-500 font-semibold shrink-0 mt-0.5">★ ${prod.ratingScore.toFixed(1)}</span>
               </div>
-              <p class="text-xs text-[#6D28D9] font-medium mt-1">${prod.colorName}</p>
+              <p class="text-xs text-[#7A2946] font-medium mt-1">${prod.colorName}</p>
               <p class="text-xs sm:text-sm text-slate-600 mt-1.5 line-clamp-2">${prod.desc}</p>
             </div>
           </div>
           <div class="mt-5 pt-4 border-t border-amber-100/60 flex items-end justify-between gap-2">
             <div>
               <span class="text-xs text-slate-400 line-through block">฿${prod.oldPrice.toLocaleString()}</span>
-              <p class="text-xl font-extrabold text-[#5B21B6] leading-tight">฿${prod.price.toLocaleString()}</p>
+              <p class="font-num-luxury text-xl font-extrabold text-[#241636] leading-tight">฿${prod.price.toLocaleString()}</p>
               <span data-stock-id="${prod.id}" class="live-stock-badge inline-flex items-center gap-1 text-[11px] font-semibold mt-0.5 text-emerald-600">
                 คงเหลือ ${liveStock} ชิ้น
               </span>
@@ -822,7 +822,7 @@
       });
 
       const matches = window.CLOUDY_PRODUCT_LIST.filter((item) => item.sleepStyle === styleKey).slice(0, 3);
-      container.innerHTML = matches.map((prod) => renderProductSnippetCard(prod, prod.categoryTitle, 'bg-purple-100 text-purple-700')).join('');
+      container.innerHTML = matches.map((prod) => renderProductSnippetCard(prod, prod.categoryTitle, 'bg-[#1B1128] text-amber-100 border border-amber-300/40')).join('');
       CloudyApp.applyStockBadgesToButtons();
     }
 

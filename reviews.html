@@ -20,7 +20,7 @@
           <span>✨</span>
           <span class="font-serif-luxury italic text-sm">Verified Client Reviews</span>
         </span>
-        <h1 class="text-3xl sm:text-4xl font-extrabold text-[#1E152A]">
+        <h1 class="text-3xl sm:text-4xl font-extrabold text-[#1B1424]">
           ความประทับใจจากผู้ใช้งานจริง
         </h1>
         <p class="text-sm text-slate-500">
@@ -28,10 +28,10 @@
         </p>
       </div>
 
-      <div class="lg:col-span-7 flex flex-col sm:flex-row items-center justify-around gap-6 bg-gradient-to-r from-purple-50/80 to-pink-50/80 rounded-3xl p-6 border border-purple-100/70">
+      <div class="lg:col-span-7 flex flex-col sm:flex-row items-center justify-around gap-6 bg-gradient-to-r from-[#FBF7F0] via-[#F7EFFB] to-[#F9EFF4] rounded-3xl p-6 border border-amber-200/70">
         <div class="text-center">
-          <div id="avg-score-display" class="text-5xl font-extrabold text-purple-700">4.9</div>
-          <div class="text-amber-400 text-lg mt-1">★★★★★</div>
+          <div id="avg-score-display" class="font-num-luxury text-5xl font-extrabold text-[#241636]">4.9</div>
+          <div class="text-amber-500 text-lg mt-1">★★★★★</div>
           <p id="total-reviews-display" class="text-xs text-slate-500 mt-1">จากทั้งหมด 1,370 รีวิว</p>
         </div>
 
@@ -43,9 +43,9 @@
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-wrap items-center gap-2" id="review-filter-btns">
         <button type="button" data-star="all" class="rv-filter-btn px-4 py-2 rounded-full bg-[#1B1128] text-amber-100 border border-amber-300/50 text-xs font-semibold cursor-pointer">ทั้งหมด</button>
-        <button type="button" data-star="5" class="rv-filter-btn px-4 py-2 rounded-full bg-white text-slate-700 border border-amber-200/70 hover:bg-purple-50 text-xs font-semibold cursor-pointer">5 ★</button>
-        <button type="button" data-star="4" class="rv-filter-btn px-4 py-2 rounded-full bg-white text-slate-700 border border-amber-200/70 hover:bg-purple-50 text-xs font-semibold cursor-pointer">4 ★</button>
-        <button type="button" data-star="3" class="rv-filter-btn px-4 py-2 rounded-full bg-white text-slate-700 border border-amber-200/70 hover:bg-purple-50 text-xs font-semibold cursor-pointer">3 ★</button>
+        <button type="button" data-star="5" class="rv-filter-btn px-4 py-2 rounded-full bg-white text-slate-700 border border-amber-200/70 hover:bg-[#FAF6EF] text-xs font-semibold cursor-pointer">5 ★</button>
+        <button type="button" data-star="4" class="rv-filter-btn px-4 py-2 rounded-full bg-white text-slate-700 border border-amber-200/70 hover:bg-[#FAF6EF] text-xs font-semibold cursor-pointer">4 ★</button>
+        <button type="button" data-star="3" class="rv-filter-btn px-4 py-2 rounded-full bg-white text-slate-700 border border-amber-200/70 hover:bg-[#FAF6EF] text-xs font-semibold cursor-pointer">3 ★</button>
       </div>
       <span id="review-count-label" class="text-xs text-slate-500"></span>
     </div>
@@ -55,7 +55,7 @@
       <div id="reviews-list" class="lg:col-span-7 space-y-4"></div>
 
       <div class="lg:col-span-5 luxury-card rounded-3xl p-6 sm:p-7 lg:sticky lg:top-24">
-        <h2 class="text-xl font-bold text-[#2D2438]">✍️ แบ่งปันรีวิวของคุณ</h2>
+        <h2 class="text-xl font-bold text-[#1B1424]">✍️ แบ่งปันรีวิวของคุณ</h2>
         <p class="text-xs text-slate-500 mt-1">รีวิวของคุณจะถูกบันทึกไว้และแสดงทันที</p>
 
         <form id="review-form" class="mt-5 space-y-4">
@@ -66,7 +66,7 @@
               id="reviewer-name"
               required
               placeholder="เช่น คุณพลอยใส"
-              class="w-full px-4 py-2.5 rounded-xl border border-purple-100 bg-purple-50/30 text-sm focus:outline-none focus:border-purple-400"
+              class="w-full px-4 py-2.5 rounded-xl border border-amber-200/70 bg-white/90 text-sm focus:outline-none focus:border-[#3D225C]"
             />
           </div>
 
@@ -74,7 +74,7 @@
             <label for="review-product" class="block text-xs font-semibold text-slate-700 mb-1">รุ่นหมอนที่สั่งซื้อ (ครบทั้ง 36 รุ่น)</label>
             <select
               id="review-product"
-              class="w-full px-4 py-2.5 rounded-xl border border-purple-100 bg-purple-50/30 text-sm focus:outline-none focus:border-purple-400"
+              class="w-full px-4 py-2.5 rounded-xl border border-amber-200/70 bg-white/90 text-sm focus:outline-none focus:border-[#3D225C]"
             ></select>
           </div>
 
@@ -82,7 +82,7 @@
             <label for="review-rating" class="block text-xs font-semibold text-slate-700 mb-1">คะแนนความพึงพอใจ</label>
             <select
               id="review-rating"
-              class="w-full px-4 py-2.5 rounded-xl border border-purple-100 bg-purple-50/30 text-sm focus:outline-none focus:border-purple-400"
+              class="w-full px-4 py-2.5 rounded-xl border border-amber-200/70 bg-white/90 text-sm focus:outline-none focus:border-[#3D225C]"
             >
               <option value="5">★★★★★ (5.0 - นุ่มสบายมาก ประทับใจสุดๆ)</option>
               <option value="4">★★★★☆ (4.0 - นอนสบาย คุณภาพดี)</option>
@@ -97,7 +97,7 @@
               rows="3"
               required
               placeholder="เขียนความรู้สึกหลังใช้งาน..."
-              class="w-full px-4 py-2.5 rounded-xl border border-purple-100 bg-purple-50/30 text-sm focus:outline-none focus:border-purple-400"
+              class="w-full px-4 py-2.5 rounded-xl border border-amber-200/70 bg-white/90 text-sm focus:outline-none focus:border-[#3D225C]"
             ></textarea>
           </div>
 
@@ -216,9 +216,9 @@
       });
 
       const bars = [
-        { star: '5 ★', pct: Math.round(((1260 + counts[5]) / totalDisplay) * 100), color: 'bg-purple-500' },
-        { star: '4 ★', pct: Math.round(((96 + counts[4]) / totalDisplay) * 100), color: 'bg-pink-400' },
-        { star: '3 ★', pct: Math.max(1, Math.round(((10 + counts[3]) / totalDisplay) * 100)), color: 'bg-slate-300' }
+        { star: '5 ★', pct: Math.round(((1260 + counts[5]) / totalDisplay) * 100), color: 'bg-[#241636]' },
+        { star: '4 ★', pct: Math.round(((96 + counts[4]) / totalDisplay) * 100), color: 'bg-[#7A2946]' },
+        { star: '3 ★', pct: Math.max(1, Math.round(((10 + counts[3]) / totalDisplay) * 100)), color: 'bg-[#B88B3A]' }
       ];
 
       document.getElementById('rating-bars').innerHTML = bars
@@ -261,28 +261,28 @@
 
       container.innerHTML = filtered
         .map((r) => `
-          <div class="bg-white/95 rounded-3xl p-6 border border-purple-100 shadow-xs space-y-3 animate-fade-up">
+          <div class="luxury-card rounded-3xl p-6 space-y-3 animate-fade-up">
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-200 to-pink-200 text-purple-800 font-bold flex items-center justify-center text-sm">
+                <div class="w-10 h-10 rounded-full bg-[#1B1128] text-amber-200 border border-amber-300/50 font-bold flex items-center justify-center text-sm">
                   ${r.initial}
                 </div>
                 <div>
                   <div class="flex items-center gap-2">
-                    <span class="font-bold text-sm text-[#2D2438]">${r.name}</span>
-                    <span class="text-[11px] bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded-full font-medium">✓ ผู้ซื้อจริง</span>
+                    <span class="font-bold text-sm text-[#1B1424]">${r.name}</span>
+                    <span class="text-[11px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded-full font-medium">✓ ผู้ซื้อจริง</span>
                   </div>
                   <span class="text-xs text-slate-400">${r.date}</span>
                 </div>
               </div>
-              <div class="text-amber-400 text-sm">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
+              <div class="text-amber-500 text-sm">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</div>
             </div>
-            <div class="inline-block px-3 py-1 rounded-full bg-purple-50 text-purple-700 text-xs font-medium">
+            <div class="inline-block px-3 py-1 rounded-full bg-[#FAF6EF] border border-amber-200/70 text-[#3D225C] text-xs font-medium">
               รุ่น: ${r.product}
             </div>
             <p class="text-sm text-slate-600 leading-relaxed">${r.comment}</p>
             <div class="pt-1 flex justify-end">
-              <button type="button" onclick="toggleHelpful('${r.id}')" class="px-3 py-1 rounded-full bg-slate-50 hover:bg-purple-50 text-slate-500 hover:text-purple-700 text-xs font-medium border border-slate-100 transition cursor-pointer">
+              <button type="button" onclick="toggleHelpful('${r.id}')" class="px-3 py-1 rounded-full bg-[#FAF6EF] hover:bg-amber-50 text-slate-600 hover:text-[#3D225C] text-xs font-medium border border-amber-200/70 transition cursor-pointer">
                 👍 มีประโยชน์ (${r.helpful || 0})
               </button>
             </div>

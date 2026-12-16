@@ -23,7 +23,7 @@
     <!-- มุมมองสำหรับผู้ที่ยังไม่ได้เข้าสู่ระบบ -->
     <div id="guest-auth-view" class="max-w-4xl w-full luxury-card rounded-[2.2rem] overflow-hidden grid grid-cols-1 md:grid-cols-12">
       <!-- ฝั่งซ้าย -->
-      <div class="md:col-span-5 bg-gradient-to-br from-[#F3E8FF]/95 via-[#FCE7F3]/95 to-[#FFF7E6]/95 p-5 sm:p-8 flex flex-col justify-between border-b md:border-b-0 md:border-r border-amber-200/50">
+      <div class="md:col-span-5 bg-gradient-to-br from-[#FBF7F0] via-[#F7EFFB] to-[#F9EFF4] p-5 sm:p-8 flex flex-col justify-between border-b md:border-b-0 md:border-r border-amber-200/50">
         <div>
           <span class="luxury-pill-badge inline-block px-3.5 py-1 rounded-full text-xs font-semibold tracking-wider uppercase">
             Cloudy Member Club
@@ -81,15 +81,15 @@
         </div>
 
         <form id="auth-form" class="space-y-4">
-          <div id="name-field" class="hidden p-3.5 rounded-2xl bg-pink-50/70 border border-pink-200/80">
-            <label for="auth-name" class="block text-xs font-semibold text-purple-800 mb-1">
+          <div id="name-field" class="hidden p-3.5 rounded-2xl bg-[#FAF6EF] border border-amber-200/80">
+            <label for="auth-name" class="block text-xs font-semibold text-[#3D225C] mb-1">
               ชื่อ-นามสกุลผู้สมัครสมาชิก <span class="text-rose-500">*</span>
             </label>
             <input
               type="text"
               id="auth-name"
               placeholder="กรอกชื่อ-นามสกุลของคุณ"
-              class="w-full px-4 py-2.5 rounded-xl border border-pink-200 bg-white text-sm focus:outline-none focus:border-purple-400"
+              class="w-full px-4 py-2.5 rounded-xl border border-amber-200/70 bg-white text-sm focus:outline-none focus:border-[#3D225C]"
             />
           </div>
 
@@ -102,7 +102,7 @@
               id="auth-email"
               required
               placeholder="example@cloudypillow.com"
-              class="w-full px-4 py-3 rounded-xl border border-purple-100 bg-purple-50/30 text-sm focus:outline-none focus:border-purple-400"
+              class="w-full px-4 py-3 rounded-xl border border-amber-200/70 bg-white/90 text-sm focus:outline-none focus:border-[#3D225C]"
             />
           </div>
 
@@ -117,12 +117,12 @@
                 required
                 minlength="4"
                 placeholder="••••••••"
-                class="w-full px-4 py-3 rounded-xl border border-purple-100 bg-purple-50/30 text-sm focus:outline-none focus:border-purple-400"
+                class="w-full px-4 py-3 rounded-xl border border-amber-200/70 bg-white/90 text-sm focus:outline-none focus:border-[#3D225C]"
               />
               <button
                 type="button"
                 id="toggle-pass-btn"
-                class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 hover:text-purple-600 cursor-pointer"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-500 hover:text-[#3D225C] cursor-pointer"
               >
                 แสดง
               </button>
@@ -130,9 +130,9 @@
           </div>
 
           <!-- ที่อยู่จัดส่ง -->
-          <div id="shipping-fields-wrap" class="pt-3 border-t border-purple-100 space-y-3.5">
+          <div id="shipping-fields-wrap" class="pt-3 border-t border-amber-100 space-y-3.5">
             <div class="flex items-center justify-between">
-              <h3 class="text-xs sm:text-sm font-bold text-purple-700 flex items-center gap-1.5">
+              <h3 class="text-xs sm:text-sm font-bold text-[#3D225C] flex items-center gap-1.5">
                 <span>📦</span>
                 <span>ข้อมูลที่อยู่ในการจัดส่ง</span>
               </h3>
@@ -148,7 +148,7 @@
                 rows="2"
                 required
                 placeholder="บ้านเลขที่, หมู่บ้าน/อาคาร, ซอย/ถนน, แขวง/ตำบล, เขต/อำเภอ, จังหวัด, รหัสไปรษณีย์"
-                class="w-full px-4 py-2.5 rounded-xl border border-purple-100 bg-purple-50/30 text-sm focus:outline-none focus:border-purple-400 resize-none"
+                class="w-full px-4 py-2.5 rounded-xl border border-amber-200/70 bg-white/90 text-sm focus:outline-none focus:border-[#3D225C] resize-none"
               ></textarea>
             </div>
 
@@ -162,7 +162,7 @@
                   id="auth-phone"
                   required
                   placeholder="081-234-5678"
-                  class="w-full px-4 py-2.5 rounded-xl border border-purple-100 bg-purple-50/30 text-sm focus:outline-none focus:border-purple-400"
+                  class="w-full px-4 py-2.5 rounded-xl border border-amber-200/70 bg-white/90 text-sm focus:outline-none focus:border-[#3D225C]"
                 />
               </div>
               <div>
@@ -173,7 +173,7 @@
                   type="text"
                   id="auth-note"
                   placeholder="เช่น ฝากที่ป้อมยาม"
-                  class="w-full px-4 py-2.5 rounded-xl border border-purple-100 bg-purple-50/30 text-sm focus:outline-none focus:border-purple-400"
+                  class="w-full px-4 py-2.5 rounded-xl border border-amber-200/70 bg-white/90 text-sm focus:outline-none focus:border-[#3D225C]"
                 />
               </div>
             </div>
@@ -201,30 +201,30 @@
 
     <!-- มุมมองแดชบอร์ดสมาชิก (เมื่อล็อกอินแล้ว) -->
     <div id="member-dashboard-view" class="hidden max-w-4xl w-full luxury-card rounded-[2.2rem] overflow-hidden grid grid-cols-1 md:grid-cols-12 animate-fade-up">
-      <div class="md:col-span-5 bg-gradient-to-br from-[#F3E8FF] via-[#FCE7F3] to-[#FDECE6] p-8 flex flex-col justify-between space-y-6">
+      <div class="md:col-span-5 bg-gradient-to-br from-[#FBF7F0] via-[#F7EFFB] to-[#F9EFF4] p-6 sm:p-8 flex flex-col justify-between space-y-6 border-b md:border-b-0 md:border-r border-amber-200/50">
         <div>
-          <span class="inline-block px-3 py-1 rounded-full bg-white text-purple-700 text-xs font-bold shadow-2xs">
+          <span class="luxury-pill-badge inline-block px-3 py-1 rounded-full text-xs font-bold">
             👑 Cloudy Member Club
           </span>
-          <h2 id="member-greeting" class="text-2xl font-extrabold text-[#2D2438] mt-4"></h2>
+          <h2 id="member-greeting" class="text-2xl font-extrabold text-[#1B1424] mt-4"></h2>
           <p id="member-email-text" class="text-xs text-slate-600 mt-1"></p>
 
-          <div class="mt-5 bg-white/90 rounded-2xl p-4 border border-purple-100 space-y-2">
-            <p class="text-xs font-bold text-purple-700">🎟️ โค้ดส่วนลดสำหรับสมาชิก</p>
-            <div class="flex items-center justify-between gap-2 bg-purple-50 px-3 py-2 rounded-xl border border-dashed border-purple-300">
-              <span class="font-extrabold text-sm text-purple-800">MEMBER10</span>
-              <button type="button" onclick="copyMemberPromo()" class="text-xs font-semibold text-pink-600 hover:underline cursor-pointer">คัดลอกโค้ด</button>
+          <div class="mt-5 bg-white/90 rounded-2xl p-4 border border-amber-200/70 space-y-2">
+            <p class="text-xs font-bold text-[#3D225C]">🎟️ โค้ดส่วนลดสำหรับสมาชิก</p>
+            <div class="flex items-center justify-between gap-2 bg-[#FAF6EF] px-3 py-2 rounded-xl border border-dashed border-amber-400/70">
+              <span class="font-extrabold text-sm text-[#1B1424]">MEMBER10</span>
+              <button type="button" onclick="copyMemberPromo()" class="text-xs font-semibold text-[#7A2946] hover:underline cursor-pointer">คัดลอกโค้ด</button>
             </div>
             <p class="text-[11px] text-slate-500">ลด 10% (สูงสุด ฿250) เมื่อนำไปใช้ที่หน้าตะกร้า</p>
           </div>
         </div>
 
         <div class="space-y-2.5">
-          <a href="products.html" class="block w-full py-2.5 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] text-white text-center text-xs font-semibold shadow-sm">
+          <a href="products.html" class="luxury-btn-primary block w-full py-2.5 rounded-xl text-white text-center text-xs font-semibold shadow-sm">
             🛍️ ไปเลือกซื้อหมอนต่อ
           </a>
-          <a href="cart.html" class="block w-full py-2.5 rounded-xl bg-white hover:bg-purple-50 text-purple-700 text-center text-xs font-semibold border border-purple-200 transition">
-            🛒 ไปหน้าตะกร้าสินค้า (<span id="member-order-count">0</span> ออเดอร์)
+          <a href="cart.html" class="block w-full py-2.5 rounded-xl bg-white hover:bg-[#FAF6EF] text-[#3D225C] text-center text-xs font-semibold border border-amber-200/80 transition">
+            🛒 ไปหน้าตะกร้าสินค้า (<span id="member-order-count" class="font-num-luxury">0</span> ออเดอร์)
           </a>
           <button type="button" onclick="logoutMember()" class="w-full py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition cursor-pointer">
             🚪 ออกจากระบบ
@@ -232,31 +232,31 @@
         </div>
       </div>
 
-      <div class="md:col-span-7 p-7 sm:p-10 space-y-5">
+      <div class="md:col-span-7 p-5 sm:p-10 space-y-5">
         <div>
-          <h1 class="text-xl font-bold text-[#2D2438]">📦 แก้ไขข้อมูลและที่อยู่จัดส่ง</h1>
+          <h1 class="text-xl font-bold text-[#1B1424]">📦 แก้ไขข้อมูลและที่อยู่จัดส่ง</h1>
           <p class="text-xs text-slate-500 mt-0.5">ข้อมูลนี้จะถูกนำไปกรอกอัตโนมัติทุกครั้งที่สั่งซื้อสินค้า</p>
         </div>
 
         <form id="member-profile-form" class="space-y-4">
           <div>
             <label for="prof-name" class="block text-xs font-semibold text-slate-700 mb-1">ชื่อ-นามสกุล</label>
-            <input type="text" id="prof-name" required class="w-full px-4 py-2.5 rounded-xl border border-purple-100 bg-purple-50/30 text-sm focus:outline-none focus:border-purple-400" />
+            <input type="text" id="prof-name" required class="w-full px-4 py-2.5 rounded-xl border border-amber-200/70 bg-white/90 text-sm focus:outline-none focus:border-[#3D225C]" />
           </div>
           <div>
             <label for="prof-phone" class="block text-xs font-semibold text-slate-700 mb-1">เบอร์โทรศัพท์</label>
-            <input type="tel" id="prof-phone" required class="w-full px-4 py-2.5 rounded-xl border border-purple-100 bg-purple-50/30 text-sm focus:outline-none focus:border-purple-400" />
+            <input type="tel" id="prof-phone" required class="w-full px-4 py-2.5 rounded-xl border border-amber-200/70 bg-white/90 text-sm focus:outline-none focus:border-[#3D225C]" />
           </div>
           <div>
             <label for="prof-address" class="block text-xs font-semibold text-slate-700 mb-1">ที่อยู่จัดส่ง</label>
-            <textarea id="prof-address" rows="3" required class="w-full px-4 py-2.5 rounded-xl border border-purple-100 bg-purple-50/30 text-sm focus:outline-none focus:border-purple-400 resize-none"></textarea>
+            <textarea id="prof-address" rows="3" required class="w-full px-4 py-2.5 rounded-xl border border-amber-200/70 bg-white/90 text-sm focus:outline-none focus:border-[#3D225C] resize-none"></textarea>
           </div>
           <div>
             <label for="prof-note" class="block text-xs font-semibold text-slate-700 mb-1">หมายเหตุการจัดส่ง</label>
-            <input type="text" id="prof-note" class="w-full px-4 py-2.5 rounded-xl border border-purple-100 bg-purple-50/30 text-sm focus:outline-none focus:border-purple-400" />
+            <input type="text" id="prof-note" class="w-full px-4 py-2.5 rounded-xl border border-amber-200/70 bg-white/90 text-sm focus:outline-none focus:border-[#3D225C]" />
           </div>
 
-          <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#8B5CF6] to-[#EC4899] hover:opacity-95 text-white font-semibold text-sm shadow-md transition cursor-pointer">
+          <button type="submit" class="luxury-btn-primary w-full py-3 rounded-2xl text-white font-semibold text-sm shadow-md transition cursor-pointer">
             💾 บันทึกข้อมูลสมาชิก
           </button>
         </form>
@@ -331,12 +331,12 @@
         heading.textContent = '✨ สมัครสมาชิกก่อนเข้าใช้งานร้าน';
         subheading.textContent = 'กรอกข้อมูลและที่อยู่จัดส่งเพื่อเริ่มต้นช้อปปิ้ง พร้อมรับสิทธิ์โค้ด MEMBER10';
         submitBtn.textContent = 'สมัครสมาชิก & เข้าสู่ร้านค้า 💕';
-        bottomHint.innerHTML = 'มีบัญชีสมาชิกอยู่แล้วใช่ไหม? <button type="button" id="bottom-switch-btn" class="text-purple-700 font-bold underline hover:text-pink-600 cursor-pointer">เข้าสู่ระบบที่นี่</button>';
+        bottomHint.innerHTML = 'มีบัญชีสมาชิกอยู่แล้วใช่ไหม? <button type="button" id="bottom-switch-btn" class="text-[#3D225C] font-bold underline hover:text-[#7A2946] cursor-pointer">เข้าสู่ระบบที่นี่</button>';
       } else {
         heading.textContent = '🔑 เข้าสู่ระบบสมาชิก';
         subheading.textContent = 'กรอกอีเมลและรหัสผ่านที่เคยสมัครไว้เพื่อเข้าสู่ร้านค้า';
         submitBtn.textContent = 'เข้าสู่ระบบ Cloudy Pillow ☁️';
-        bottomHint.innerHTML = 'ยังไม่มีบัญชีสมาชิกใช่ไหม? <button type="button" id="bottom-switch-btn" class="text-purple-700 font-bold underline hover:text-pink-600 cursor-pointer">กดสมัครสมาชิกใหม่ที่นี่</button>';
+        bottomHint.innerHTML = 'ยังไม่มีบัญชีสมาชิกใช่ไหม? <button type="button" id="bottom-switch-btn" class="text-[#3D225C] font-bold underline hover:text-[#7A2946] cursor-pointer">กดสมัครสมาชิกใหม่ที่นี่</button>';
       }
 
       document.getElementById('bottom-switch-btn').addEventListener('click', () => {
