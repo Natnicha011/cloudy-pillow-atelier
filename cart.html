@@ -5,6 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ตะกร้าสินค้าและชำระเงิน | Cloudy Pillow</title>
+  <script src="auth-guard.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -261,10 +262,10 @@
           </p>
         </div>
 
-        <button type="button" id="toggle-admin-btn" onclick="toggleAdminMode()"
-          class="self-start sm:self-center px-4 py-2 rounded-xl border border-purple-200 bg-purple-50/70 hover:bg-purple-100 text-purple-700 text-xs font-semibold transition cursor-pointer">
-          ⚙️ โหมดแอดมิน: ปิดอยู่
-        </button>
+        <a href="admin.html"
+          class="self-start sm:self-center px-4 py-2 rounded-xl border border-amber-200/80 bg-white hover:bg-purple-50 text-[#3D225C] text-xs font-semibold transition">
+          🔐 ศูนย์จัดการแอดมิน →
+        </a>
       </div>
 
       <!-- แถบสีอธิบายทั้ง 6 สถานะ -->
@@ -291,8 +292,6 @@
               <th class="py-3 px-4 font-semibold">รายการสินค้าที่สั่ง</th>
               <th class="py-3 px-4 font-semibold text-right whitespace-nowrap">ยอดชำระสุทธิ</th>
               <th class="py-3 px-4 font-semibold whitespace-nowrap">สถานะออเดอร์</th>
-              <th id="admin-col-head" class="hidden py-3 px-4 font-semibold whitespace-nowrap">เปลี่ยนสถานะ (แอดมิน)
-              </th>
             </tr>
           </thead>
           <tbody id="order-status-tbody" class="divide-y divide-purple-100 bg-white"></tbody>
@@ -365,7 +364,6 @@
     let cart = [];
     let activePromo = null;
     let ordersList = [];
-    let isAdminMode = false;
 
     function resolveCartItem(raw) {
       const prod = window.findCloudyProduct(raw.id);
@@ -744,6 +742,18 @@
         return;
       }
 
+      // ตรวจสอบสต็อกคงเหลือจริงก่อนยืนยันคำสั่งซื้อ
+      for (const item of cart) {
+        const available = CloudyApp.getAvailableStock(item.id);
+        if (item.qty > available) {
+          statusBox.className = 'p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs sm:text-sm text-rose-700';
+          statusBox.textContent = `⚠️ "${item.name}" คงเหลือในสต็อก ${available} ชิ้น กรุณาปรับจำนวนสินค้าก่อนสั่งซื้อ`;
+          statusBox.classList.remove('hidden');
+          return;
+        }
+      }
+
+      const currentMember = CloudyApp.getUser();
       const paymentMethod = document.querySelector('input[name="payment-method"]:checked')?.value || 'promptpay';
       const totalText = document.getElementById('summary-total').textContent;
       const numericTotal = parseInt(totalText.replace(/[^\d]/g, ''), 10) || 0;
@@ -761,32 +771,30 @@
       const newOrder = {
         orderId,
         dateTime: dateStr,
+        memberEmail: currentMember ? currentMember.email : '',
         customerName,
         phone: customerPhone,
         address: customerAddress,
         note: customerNote,
         paymentMethod,
+        promoCode: activePromo ? activePromo.code : '',
+        items: cart.map((it) => ({ id: it.id, name: it.name, price: it.price, qty: it.qty })),
         itemsSummary: cart.map((it) => `${it.name} (${it.qty})`).join(', '),
         netTotal: numericTotal,
         status: 'pending'
       };
 
-      ordersList.unshift(newOrder);
-      saveOrdersToStorage();
+      if (CloudyApp.Backend) {
+        CloudyApp.Backend.addOrder(newOrder, cart);
+        ordersList = CloudyApp.Backend.getOrders();
+      } else {
+        ordersList.unshift(newOrder);
+        saveOrdersToStorage();
+      }
       renderOrdersTable();
 
       if (activePromo && activePromo.oneTimeUse) {
         markPromoUsed(activePromo.code, orderId);
-      }
-
-      // ส่งข้อมูลคำสั่งซื้อไปที่ Google Apps Script แบบ non-blocking (รองรับเมื่อ backend เปิดรับ POST)
-      if (window.CLOUDY_API_URL && !window.CLOUDY_API_URL.includes('วาง_URL')) {
-        fetch(window.CLOUDY_API_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'createOrder', order: newOrder, items: cart })
-        }).catch(() => { });
       }
 
       // ล้างตะกร้าหลังสั่งซื้อสำเร็จ
@@ -809,64 +817,42 @@
     }
 
     function loadOrdersFromStorage() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(CloudyApp.ORDERS_KEY) || '[]');
-        if (Array.isArray(saved) && saved.length > 0) {
-          ordersList = saved;
-          return;
-        }
-      } catch (e) { }
-
-      ordersList = [
-        {
-          orderId: '#CP-2026-8207',
-          dateTime: '20/11/2026 10:00:30',
-          customerName: 'Pxat',
-          itemsSummary: 'หมอนอิง Cream Piped Square (1), หมอนหนุน Pure White Hotel (1)',
-          netTotal: 618,
-          status: 'pending'
-        }
-      ];
-      saveOrdersToStorage();
+      if (CloudyApp.Backend) {
+        ordersList = CloudyApp.Backend.getOrders();
+        return;
+      }
+      ordersList = [];
     }
 
     function saveOrdersToStorage() {
-      try {
-        localStorage.setItem(CloudyApp.ORDERS_KEY, JSON.stringify(ordersList));
-      } catch (e) { }
-    }
-
-    window.toggleAdminMode = function () {
-      isAdminMode = !isAdminMode;
-      const btn = document.getElementById('toggle-admin-btn');
-      const head = document.getElementById('admin-col-head');
-      if (btn) {
-        btn.textContent = isAdminMode ? '🔓 โหมดแอดมิน: เปิดใช้งาน' : '⚙️ โหมดแอดมิน: ปิดอยู่';
-        btn.className = isAdminMode
-          ? 'self-start sm:self-center px-4 py-2 rounded-xl border border-pink-300 bg-pink-50 text-pink-700 text-xs font-bold transition cursor-pointer'
-          : 'self-start sm:self-center px-4 py-2 rounded-xl border border-purple-200 bg-purple-50/70 hover:bg-purple-100 text-purple-700 text-xs font-semibold transition cursor-pointer';
+      if (CloudyApp.Backend) {
+        CloudyApp.Backend.saveOrders(ordersList);
       }
-      if (head) head.classList.toggle('hidden', !isAdminMode);
-      renderOrdersTable();
-    };
-
-    function updateOrderShippingStatus(index, newStatusKey) {
-      if (!ordersList[index] || !SHIPPING_STATUS_CONFIG[newStatusKey]) return;
-      ordersList[index].status = newStatusKey;
-      saveOrdersToStorage();
-      renderOrdersTable();
     }
 
     function renderOrdersTable() {
       const tbody = document.getElementById('order-status-tbody');
       if (!tbody) return;
 
-      tbody.innerHTML = ordersList
-        .map((order, idx) => {
+      const user = CloudyApp.getUser();
+      const visibleOrders = ordersList.filter(
+        (o) => !o.memberEmail || (user && o.memberEmail.toLowerCase() === user.email.toLowerCase())
+      );
+
+      if (visibleOrders.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" class="py-8 px-4 text-center text-xs sm:text-sm text-slate-500">
+              ยังไม่มีประวัติคำสั่งซื้อของบัญชีนี้
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = visibleOrders
+        .map((order) => {
           const st = SHIPPING_STATUS_CONFIG[order.status] || SHIPPING_STATUS_CONFIG.pending;
-          const optionsHtml = Object.values(SHIPPING_STATUS_CONFIG)
-            .map((opt) => `<option value="${opt.key}" ${opt.key === order.status ? 'selected' : ''}>${opt.dot} ${opt.label}</option>`)
-            .join('');
 
           return `
             <tr class="hover:bg-purple-50/40 transition">
@@ -880,11 +866,6 @@
                   <span>${st.dot}</span>
                   <span>${st.label}</span>
                 </span>
-              </td>
-              <td class="${isAdminMode ? '' : 'hidden'} py-3.5 px-4 whitespace-nowrap">
-                <select onchange="updateOrderShippingStatus(${idx}, this.value)" aria-label="เปลี่ยนสถานะการจัดส่ง" class="px-3 py-1.5 rounded-xl border border-purple-200 bg-white text-xs font-medium text-[#2D2438] focus:outline-none focus:border-purple-500 cursor-pointer">
-                  ${optionsHtml}
-                </select>
               </td>
             </tr>
           `;

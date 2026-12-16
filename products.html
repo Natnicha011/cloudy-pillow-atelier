@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>สินค้าทั้งหมด | Cloudy Pillow</title>
+  <script src="auth-guard.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -241,6 +242,7 @@
     function createProductCard(item, index) {
       const hasRealImg = item.image && window.CLOUDY_EXISTING_PICS.has(item.image);
       const discountPct = Math.round(((item.oldPrice - item.price) / item.oldPrice) * 100);
+      const liveStock = CloudyApp.getAvailableStock(item.id, item.stock);
       const safeRenderData = JSON.stringify({
         shape: item.shape,
         pattern: item.pattern,
@@ -291,7 +293,7 @@
               <span class="text-xs text-slate-400 line-through block">฿${item.oldPrice.toLocaleString()}</span>
               <span class="text-xl font-extrabold text-[#5B21B6]">฿${item.price.toLocaleString()}</span>
               <span data-stock-id="${item.id}" class="live-stock-badge block text-[11px] text-emerald-600 font-semibold mt-0.5">
-                คงเหลือ ${item.stock} ชิ้น
+                คงเหลือ ${liveStock} ชิ้น
               </span>
             </div>
 

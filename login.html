@@ -11,7 +11,15 @@
 
   <div id="site-header"></div>
 
-  <main class="flex-grow flex items-center justify-center px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+  <main class="flex-grow flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 py-8 sm:py-12 gap-5">
+    <div id="member-gate-notice" class="hidden max-w-4xl w-full rounded-2xl bg-[#1B1128] text-amber-100 border border-amber-300/45 px-5 py-3.5 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2.5">
+        <span class="px-2.5 py-0.5 rounded-full bg-amber-300 text-[#1B1128] font-bold text-[11px] shrink-0">MEMBER ONLY</span>
+        <span>กรุณา<strong>สมัครสมาชิกหรือเข้าสู่ระบบ</strong>ก่อนเข้าชมคอลเลกชันและสั่งซื้อสินค้า</span>
+      </div>
+      <a href="admin.html" class="text-[11px] text-amber-200/90 hover:text-white underline shrink-0">สำหรับแอดมินร้าน →</a>
+    </div>
+
     <!-- มุมมองสำหรับผู้ที่ยังไม่ได้เข้าสู่ระบบ -->
     <div id="guest-auth-view" class="max-w-4xl w-full luxury-card rounded-[2.2rem] overflow-hidden grid grid-cols-1 md:grid-cols-12">
       <!-- ฝั่งซ้าย -->
@@ -122,7 +130,7 @@
           </div>
 
           <!-- ที่อยู่จัดส่ง -->
-          <div class="pt-3 border-t border-purple-100 space-y-3.5">
+          <div id="shipping-fields-wrap" class="pt-3 border-t border-purple-100 space-y-3.5">
             <div class="flex items-center justify-between">
               <h3 class="text-xs sm:text-sm font-bold text-purple-700 flex items-center gap-1.5">
                 <span>📦</span>
@@ -263,21 +271,33 @@
   <script>
     CloudyApp.renderShell({ activePage: 'login', showBanner: false });
 
-    const ACCOUNTS_KEY = 'cloudy_accounts';
-    let authMode = 'login';
+    const ACCOUNTS_KEY = CloudyApp.ACCOUNTS_KEY || 'cloudy_accounts';
+    let authMode = 'register';
 
-    function getAccounts() {
+    function getSafeNextUrl() {
       try {
-        return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '{}');
+        const params = new URLSearchParams(window.location.search);
+        const raw = (params.get('next') || '').trim();
+        if (!raw) return 'index.html';
+        if (/^(https?:|\/\/|javascript:|data:)/i.test(raw)) return 'index.html';
+        return raw;
       } catch (e) {
-        return {};
+        return 'index.html';
       }
     }
 
-    function saveAccounts(map) {
-      try {
+    function getAccounts() {
+      return CloudyApp.Backend ? CloudyApp.Backend.getAccountsMap() : {};
+    }
+
+    function saveAccountRecord(email, userObj) {
+      if (CloudyApp.Backend) {
+        CloudyApp.Backend.saveAccount(email, userObj);
+      } else {
+        const map = getAccounts();
+        map[email] = userObj;
         localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(map));
-      } catch (e) {}
+      }
     }
 
     function setAuthMode(mode) {
@@ -287,6 +307,9 @@
       const tabReg = document.getElementById('tab-register');
       const nameField = document.getElementById('name-field');
       const nameInput = document.getElementById('auth-name');
+      const shippingWrap = document.getElementById('shipping-fields-wrap');
+      const addrInput = document.getElementById('auth-address');
+      const phoneInput = document.getElementById('auth-phone');
       const heading = document.getElementById('form-heading');
       const subheading = document.getElementById('form-subheading');
       const submitBtn = document.getElementById('auth-submit-btn');
@@ -300,14 +323,18 @@
       nameField.classList.toggle('hidden', !isRegister);
       nameInput.required = isRegister;
 
+      if (shippingWrap) shippingWrap.classList.toggle('hidden', !isRegister);
+      if (addrInput) addrInput.required = isRegister;
+      if (phoneInput) phoneInput.required = isRegister;
+
       if (isRegister) {
-        heading.textContent = '✨ สมัครสมาชิก Cloudy Member';
-        subheading.textContent = 'กรอกข้อมูลเพื่อรับโค้ด MEMBER10 และบันทึกที่อยู่จัดส่ง';
-        submitBtn.textContent = 'สมัครสมาชิกใหม่ & เข้าสู่ระบบ 💕';
+        heading.textContent = '✨ สมัครสมาชิกก่อนเข้าใช้งานร้าน';
+        subheading.textContent = 'กรอกข้อมูลและที่อยู่จัดส่งเพื่อเริ่มต้นช้อปปิ้ง พร้อมรับสิทธิ์โค้ด MEMBER10';
+        submitBtn.textContent = 'สมัครสมาชิก & เข้าสู่ร้านค้า 💕';
         bottomHint.innerHTML = 'มีบัญชีสมาชิกอยู่แล้วใช่ไหม? <button type="button" id="bottom-switch-btn" class="text-purple-700 font-bold underline hover:text-pink-600 cursor-pointer">เข้าสู่ระบบที่นี่</button>';
       } else {
         heading.textContent = '🔑 เข้าสู่ระบบสมาชิก';
-        subheading.textContent = 'กรอกอีเมล รหัสผ่าน และตรวจสอบที่อยู่จัดส่งของคุณ';
+        subheading.textContent = 'กรอกอีเมลและรหัสผ่านที่เคยสมัครไว้เพื่อเข้าสู่ร้านค้า';
         submitBtn.textContent = 'เข้าสู่ระบบ Cloudy Pillow ☁️';
         bottomHint.innerHTML = 'ยังไม่มีบัญชีสมาชิกใช่ไหม? <button type="button" id="bottom-switch-btn" class="text-purple-700 font-bold underline hover:text-pink-600 cursor-pointer">กดสมัครสมาชิกใหม่ที่นี่</button>';
       }
@@ -322,13 +349,16 @@
       const user = CloudyApp.getUser();
       const guestView = document.getElementById('guest-auth-view');
       const memberView = document.getElementById('member-dashboard-view');
+      const gateNotice = document.getElementById('member-gate-notice');
 
       if (!user) {
+        if (gateNotice) gateNotice.classList.remove('hidden');
         guestView.classList.remove('hidden');
         memberView.classList.add('hidden');
         return;
       }
 
+      if (gateNotice) gateNotice.classList.add('hidden');
       guestView.classList.add('hidden');
       memberView.classList.remove('hidden');
       document.getElementById('member-greeting').textContent = `สวัสดีคุณ ${user.name || user.email.split('@')[0]} 💕`;
@@ -339,7 +369,7 @@
       document.getElementById('prof-note').value = user.note || '';
 
       try {
-        const orders = JSON.parse(localStorage.getItem(CloudyApp.ORDERS_KEY) || '[]');
+        const orders = CloudyApp.Backend ? CloudyApp.Backend.getOrders() : [];
         document.getElementById('member-order-count').textContent = Array.isArray(orders) ? orders.length : 0;
       } catch (e) {}
     }
@@ -360,7 +390,7 @@
     document.getElementById('tab-login').addEventListener('click', () => setAuthMode('login'));
     document.getElementById('tab-register').addEventListener('click', () => setAuthMode('register'));
     document.getElementById('side-register-btn').addEventListener('click', () => setAuthMode('register'));
-    document.getElementById('bottom-switch-btn').addEventListener('click', () => setAuthMode('register'));
+    document.getElementById('bottom-switch-btn').addEventListener('click', () => setAuthMode('login'));
 
     document.getElementById('toggle-pass-btn').addEventListener('click', () => {
       const passEl = document.getElementById('auth-password');
@@ -381,26 +411,57 @@
       const nameInput = document.getElementById('auth-name').value.trim();
 
       const accounts = getAccounts();
-      if (authMode === 'login' && accounts[email] && accounts[email].password !== password) {
-        errBox.textContent = '⚠️ รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง';
+      const existing = accounts[email];
+
+      if (authMode === 'login') {
+        if (!existing) {
+          errBox.textContent = '⚠️ ไม่พบบัญชีอีเมลนี้ในระบบ กรุณากดแท็บ "สมัครสมาชิกใหม่" เพื่อลงทะเบียนก่อนเข้าใช้งาน';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        if (existing.password !== password) {
+          errBox.textContent = '⚠️ รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง';
+          errBox.classList.remove('hidden');
+          return;
+        }
+        CloudyApp.setUser({
+          name: existing.name,
+          email: existing.email || email,
+          address: existing.address || '',
+          phone: existing.phone || '',
+          note: existing.note || ''
+        });
+        renderAuthState();
+        CloudyApp.showToast(`ยินดีต้อนรับกลับคุณ ${existing.name} 💕`, false);
+        setTimeout(() => {
+          window.location.href = getSafeNextUrl();
+        }, 650);
+        return;
+      }
+
+      if (existing) {
+        errBox.textContent = '⚠️ อีเมลนี้มีบัญชีสมาชิกอยู่แล้ว กรุณากดแท็บ "เข้าสู่ระบบ"';
         errBox.classList.remove('hidden');
         return;
       }
 
-      const displayName = nameInput || (accounts[email] && accounts[email].name) || email.split('@')[0];
+      const displayName = nameInput || email.split('@')[0];
       const userObj = {
         name: displayName,
         email,
         password,
         address,
         phone,
-        note
+        note,
+        createdAt: new Date().toISOString()
       };
-      accounts[email] = userObj;
-      saveAccounts(accounts);
+      saveAccountRecord(email, userObj);
       CloudyApp.setUser({ name: displayName, email, address, phone, note });
       renderAuthState();
-      CloudyApp.showToast(`ยินดีต้อนรับคุณ ${displayName} 💕`, false);
+      CloudyApp.showToast(`สมัครสมาชิกสำเร็จ ยินดีต้อนรับคุณ ${displayName} 💕`, false);
+      setTimeout(() => {
+        window.location.href = getSafeNextUrl();
+      }, 650);
     });
 
     document.getElementById('member-profile-form').addEventListener('submit', (e) => {
@@ -416,14 +477,16 @@
       };
       const accounts = getAccounts();
       if (accounts[current.email]) {
-        accounts[current.email] = { ...accounts[current.email], ...updated };
-        saveAccounts(accounts);
+        saveAccountRecord(current.email, { ...accounts[current.email], ...updated });
       }
       CloudyApp.setUser(updated);
       renderAuthState();
       CloudyApp.showToast('บันทึกข้อมูลและที่อยู่จัดส่งเรียบร้อยแล้ว!', false);
     });
 
+    const urlParams = new URLSearchParams(window.location.search);
+    const requestedMode = urlParams.get('mode') === 'login' ? 'login' : 'register';
+    setAuthMode(requestedMode);
     renderAuthState();
   </script>
 </body>

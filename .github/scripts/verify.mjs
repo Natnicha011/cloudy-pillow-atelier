@@ -12,7 +12,9 @@ const requiredFiles = [
   'reviews.html',
   'contact.html',
   'login.html',
+  'admin.html',
   'styles.css',
+  'auth-guard.js',
   'products-data.js',
   'pillow-renderer.js',
   'script.js'

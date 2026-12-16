@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ศูนย์ควบคุมแอดมิน | Cloudy Pillow Atelier</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="flex flex-col min-h-screen overflow-x-clip">
+
+  <div id="site-header"></div>
+
+  <main class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+    <!-- ประตูยืนยันรหัสแอดมิน (Admin Passcode Gate) -->
+    <section id="admin-login-gate" class="max-w-md mx-auto luxury-card rounded-[2rem] p-6 sm:p-8 space-y-6 my-4 sm:my-10 animate-fade-up">
+      <div class="text-center space-y-2.5">
+        <div class="w-14 h-14 rounded-2xl bg-[#1B1128] text-amber-200 border border-amber-300/50 mx-auto flex items-center justify-center shadow-lg">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <span class="luxury-pill-badge inline-block px-3.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-[0.16em]">
+          Admin Console
+        </span>
+        <h1 class="text-2xl font-extrabold text-[#1B1424]">เข้าสู่ระบบผู้ดูแลร้าน</h1>
+        <p class="text-xs sm:text-sm text-slate-600">
+          เฉพาะแอดมินของร้าน Cloudy Pillow เพื่อจัดการสต็อกสินค้า ตรวจสอบคำสั่งซื้อ และฐานข้อมูลหลังบ้าน
+        </p>
+      </div>
+
+      <form id="admin-login-form" class="space-y-4">
+        <div>
+          <label for="admin-passcode-input" class="block text-xs font-semibold text-slate-700 mb-1.5">
+            รหัสแอดมิน (Admin Passcode)
+          </label>
+          <div class="relative">
+            <input
+              type="password"
+              id="admin-passcode-input"
+              required
+              autocomplete="current-password"
+              placeholder="กรอกรหัสผ่านผู้ดูแลระบบ"
+              class="w-full px-4 py-3 pr-16 rounded-2xl border border-amber-200/80 bg-white text-sm focus:outline-none focus:border-[#3D225C]"
+            />
+            <button
+              type="button"
+              id="toggle-admin-pass-btn"
+              class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-500 hover:text-[#1B1424] cursor-pointer"
+            >
+              แสดง
+            </button>
+          </div>
+        </div>
+
+        <div id="admin-login-error" class="hidden p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+
+        <button
+          type="submit"
+          class="luxury-btn-primary w-full py-3.5 rounded-2xl text-white font-semibold text-sm transition cursor-pointer"
+        >
+          ปลดล็อกเข้าสู่หลังบ้านแอดมิน
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-amber-100 text-center">
+        <a href="login.html" class="text-xs font-semibold text-[#3D225C] hover:text-[#8B6420] underline">
+          ← กลับหน้าเข้าสู่ระบบสมาชิก
+        </a>
+      </div>
+    </section>
+
+    <!-- พื้นที่แดชบอร์ดแอดมิน (ซ่อนไว้จนกว่าจะใส่รหัสถูกต้อง) -->
+    <section id="admin-dashboard-view" class="hidden space-y-6 sm:space-y-8 animate-fade-up">
+      <!-- หัวหน้าแดชบอร์ด -->
+      <div class="luxury-card rounded-[1.75rem] sm:rounded-[2rem] p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-3 py-1 rounded-full bg-[#1B1128] text-amber-200 text-[11px] font-bold uppercase tracking-wider">
+              Admin Verified
+            </span>
+            <span id="admin-backend-status" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
+              ฐานข้อมูลหลังบ้าน: พร้อมใช้งาน
+            </span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-[#1B1424] mt-2">
+            ศูนย์จัดการหลังบ้าน Cloudy Pillow Atelier
+          </h1>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+            จัดการสต็อกสินค้าทั้ง 36 ดีไซน์ ดูออเดอร์ทั้งหมด จัดการสถานะจัดส่ง และสำรองฐานข้อมูลร้านค้า
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onclick="refreshAdminAll()"
+            class="px-4 py-2.5 rounded-full bg-white hover:bg-purple-50 border border-amber-200/80 text-[#1B1424] text-xs font-semibold transition cursor-pointer"
+          >
+            รีเฟรชข้อมูลล่าสุด
+          </button>
+          <button
+            type="button"
+            onclick="logoutAdmin()"
+            class="px-4 py-2.5 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-semibold transition cursor-pointer"
+          >
+            ออกจากระบบแอดมิน
+          </button>
+        </div>
+      </div>
+
+      <!-- การ์ดสถิติ KPI 4 ช่อง -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="luxury-card rounded-2xl sm:rounded-3xl p-4 sm:p-5">
+          <p class="text-[11px] sm:text-xs text-slate-500 font-medium">ยอดขายรวมทั้งหมด</p>
+          <p id="kpi-revenue" class="font-serif-luxury text-2xl sm:text-3xl font-bold text-[#1B1424] mt-1">฿0</p>
+          <p id="kpi-revenue-sub" class="text-[11px] text-emerald-700 font-medium mt-1">จากออเดอร์ทั้งหมด</p>
+        </div>
+        <div class="luxury-card rounded-2xl sm:rounded-3xl p-4 sm:p-5">
+          <p class="text-[11px] sm:text-xs text-slate-500 font-medium">คำสั่งซื้อทั้งหมด</p>
+          <p id="kpi-orders" class="font-serif-luxury text-2xl sm:text-3xl font-bold text-[#7A2946] mt-1">0</p>
+          <p id="kpi-pending" class="text-[11px] text-amber-700 font-medium mt-1">รอดำเนินการ 0 รายการ</p>
+        </div>
+        <div class="luxury-card rounded-2xl sm:rounded-3xl p-4 sm:p-5">
+          <p class="text-[11px] sm:text-xs text-slate-500 font-medium">สต็อกสินค้าคงเหลือรวม</p>
+          <p id="kpi-stock-total" class="font-serif-luxury text-2xl sm:text-3xl font-bold text-[#241636] mt-1">0</p>
+          <p id="kpi-stock-low" class="text-[11px] text-rose-600 font-medium mt-1">ใกล้หมด / หมด 0 รุ่น</p>
+        </div>
+        <div class="luxury-card rounded-2xl sm:rounded-3xl p-4 sm:p-5">
+          <p class="text-[11px] sm:text-xs text-slate-500 font-medium">สมาชิก &amp; ข้อความ</p>
+          <p id="kpi-members" class="font-serif-luxury text-2xl sm:text-3xl font-bold text-[#8B6420] mt-1">0</p>
+          <p id="kpi-inquiries" class="text-[11px] text-slate-500 font-medium mt-1">ข้อความติดต่อ 0 รายการ</p>
+        </div>
+      </div>
+
+      <!-- แถบเลือกเมนูแอดมิน -->
+      <div class="flex flex-wrap items-center gap-2" id="admin-tabs">
+        <button type="button" data-tab="inventory" class="admin-tab-btn px-4 py-2.5 rounded-full bg-[#1B1128] text-amber-100 border border-amber-300/60 text-xs sm:text-sm font-semibold cursor-pointer transition">
+          📦 จัดการสต็อกสินค้า
+        </button>
+        <button type="button" data-tab="orders" class="admin-tab-btn px-4 py-2.5 rounded-full bg-white text-slate-700 border border-amber-200/70 hover:bg-purple-50 text-xs sm:text-sm font-semibold cursor-pointer transition">
+          🧾 ดูออเดอร์ทั้งหมด
+        </button>
+        <button type="button" data-tab="members" class="admin-tab-btn px-4 py-2.5 rounded-full bg-white text-slate-700 border border-amber-200/70 hover:bg-purple-50 text-xs sm:text-sm font-semibold cursor-pointer transition">
+          👥 สมาชิก &amp; ข้อความติดต่อ
+        </button>
+        <button type="button" data-tab="settings" class="admin-tab-btn px-4 py-2.5 rounded-full bg-white text-slate-700 border border-amber-200/70 hover:bg-purple-50 text-xs sm:text-sm font-semibold cursor-pointer transition">
+          ⚙️ ตั้งค่าหลังบ้าน &amp; รหัสแอดมิน
+        </button>
+      </div>
+
+      <!-- แท็บ 1: จัดการสต็อกสินค้า -->
+      <div id="tab-panel-inventory" class="admin-panel space-y-5">
+        <div class="luxury-card rounded-3xl p-4 sm:p-6 space-y-4">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 flex-1">
+              <input
+                type="text"
+                id="inv-search"
+                placeholder="ค้นหาชื่อสินค้า รหัส (เช่น cushion-1) หรือสี..."
+                class="flex-1 min-w-0 px-4 py-2.5 rounded-2xl border border-purple-100 bg-white text-sm focus:outline-none focus:border-purple-400"
+              />
+              <select
+                id="inv-cat-filter"
+                aria-label="กรองตามหมวดหมู่"
+                class="px-4 py-2.5 rounded-2xl border border-purple-100 bg-white text-xs sm:text-sm font-medium text-[#1B1424] focus:outline-none focus:border-purple-400 cursor-pointer"
+              >
+                <option value="all">ทุกหมวดหมู่ (36 รุ่น)</option>
+              </select>
+              <label class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-rose-50/80 border border-rose-200 text-xs font-semibold text-rose-700 cursor-pointer select-none">
+                <input type="checkbox" id="inv-low-only" class="accent-rose-600" />
+                <span>เฉพาะสต็อกใกล้หมด (≤ 5)</span>
+              </label>
+            </div>
+
+            <button
+              type="button"
+              onclick="restockAllLowItems()"
+              class="luxury-btn-primary px-5 py-2.5 rounded-2xl text-white text-xs sm:text-sm font-semibold transition cursor-pointer shrink-0"
+            >
+              + เติมสต็อกรุ่นที่เหลือน้อยให้ครบ 20 ชิ้น
+            </button>
+          </div>
+        </div>
+
+        <div id="admin-inventory-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+
+      <!-- แท็บ 2: ดูออเดอร์ทั้งหมด -->
+      <div id="tab-panel-orders" class="admin-panel hidden space-y-5">
+        <div class="luxury-card rounded-3xl p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 flex-1">
+            <input
+              type="text"
+              id="ord-search"
+              placeholder="ค้นหาเลขออเดอร์ ชื่อลูกค้า เบอร์โทร หรือสินค้า..."
+              class="flex-1 min-w-0 px-4 py-2.5 rounded-2xl border border-purple-100 bg-white text-sm focus:outline-none focus:border-purple-400"
+            />
+            <select
+              id="ord-status-filter"
+              aria-label="กรองสถานะออเดอร์"
+              class="px-4 py-2.5 rounded-2xl border border-purple-100 bg-white text-xs sm:text-sm font-medium text-[#1B1424] focus:outline-none focus:border-purple-400 cursor-pointer"
+            >
+              <option value="all">ทุกสถานะออเดอร์</option>
+              <option value="pending">🟡 รอดำเนินการ</option>
+              <option value="pickup">🔵 รอขนส่งเข้ารับ</option>
+              <option value="shipping">🟣 กำลังดำเนินการจัดส่ง</option>
+              <option value="delivered">🟢 จัดส่งสำเร็จ</option>
+              <option value="failed">🔴 จัดส่งไม่สำเร็จ</option>
+              <option value="returned">🟠 ของโดนตีกลับ</option>
+            </select>
+          </div>
+
+          <button
+            type="button"
+            onclick="exportOrdersCsv()"
+            class="px-5 py-2.5 rounded-2xl bg-[#1B1128] hover:bg-[#2E1E44] text-amber-100 text-xs sm:text-sm font-semibold transition cursor-pointer shrink-0"
+          >
+            ดาวน์โหลดรายงานออเดอร์ (CSV)
+          </button>
+        </div>
+
+        <div id="admin-orders-list" class="space-y-4"></div>
+      </div>
+
+      <!-- แท็บ 3: สมาชิก & ข้อความติดต่อ -->
+      <div id="tab-panel-members" class="admin-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-6 luxury-card rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-[#1B1424]">รายชื่อสมาชิกที่ลงทะเบียน</h2>
+            <span id="members-count-badge" class="px-3 py-1 rounded-full bg-purple-50 text-purple-700 text-xs font-semibold">0 คน</span>
+          </div>
+          <div id="admin-members-list" class="space-y-3"></div>
+        </div>
+
+        <div class="lg:col-span-6 luxury-card rounded-3xl p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-[#1B1424]">ข้อความจากลูกค้า (ติดต่อร้าน)</h2>
+            <span id="inquiries-count-badge" class="px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-semibold">0 รายการ</span>
+          </div>
+          <div id="admin-inquiries-list" class="space-y-3"></div>
+        </div>
+      </div>
+
+      <!-- แท็บ 4: ตั้งค่าฐานข้อมูลหลังบ้าน & เปลี่ยนรหัสแอดมิน -->
+      <div id="tab-panel-settings" class="admin-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- เปลี่ยนรหัสผ่านแอดมิน -->
+        <div class="lg:col-span-6 luxury-card rounded-3xl p-5 sm:p-6 space-y-4">
+          <h2 class="text-lg font-bold text-[#1B1424]">🔐 เปลี่ยนรหัสแอดมิน (Admin Passcode)</h2>
+          <p class="text-xs text-slate-500">รหัสผ่านใหม่จะถูกเข้ารหัสแบบ SHA-256 ก่อนบันทึกลงในฐานข้อมูลหลังบ้าน</p>
+
+          <form id="change-admin-pass-form" class="space-y-3.5">
+            <div>
+              <label for="current-admin-pass" class="block text-xs font-semibold text-slate-700 mb-1">รหัสแอดมินปัจจุบัน</label>
+              <input type="password" id="current-admin-pass" required class="w-full px-4 py-2.5 rounded-xl border border-purple-100 bg-white text-sm focus:outline-none focus:border-purple-400" />
+            </div>
+            <div>
+              <label for="new-admin-pass" class="block text-xs font-semibold text-slate-700 mb-1">รหัสแอดมินใหม่ (อย่างน้อย 6 ตัวอักษร)</label>
+              <input type="password" id="new-admin-pass" required minlength="6" class="w-full px-4 py-2.5 rounded-xl border border-purple-100 bg-white text-sm focus:outline-none focus:border-purple-400" />
+            </div>
+            <button type="submit" class="luxury-btn-primary px-5 py-2.5 rounded-2xl text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+              บันทึกรหัสแอดมินใหม่
+            </button>
+          </form>
+        </div>
+
+        <!-- เชื่อมต่อ Cloud API / สำรองข้อมูล JSON -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="luxury-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <h2 class="text-lg font-bold text-[#1B1424]">☁️ เชื่อมต่อ Google Sheets Cloud API (ของร้านคุณ)</h2>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              หากต้องการซิงค์ออเดอร์ สต็อกสินค้า และสมาชิกข้ามหลายเครื่องแบบ Cloud สามารถนำไฟล์
+              <code class="px-1.5 py-0.5 rounded bg-purple-50 text-purple-800">backend/google-apps-script.gs</code>
+              ไป Deploy ใน Google Apps Script ของคุณ แล้วนำ Web App URL มาวางด้านล่าง
+            </p>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input
+                type="url"
+                id="cloud-api-url-input"
+                placeholder="https://script.google.com/macros/s/.../exec"
+                class="flex-1 min-w-0 px-4 py-2.5 rounded-xl border border-purple-100 bg-white text-xs sm:text-sm focus:outline-none focus:border-purple-400"
+              />
+              <button
+                type="button"
+                onclick="saveCloudApiUrl()"
+                class="px-5 py-2.5 rounded-xl bg-[#1B1128] text-amber-100 text-xs sm:text-sm font-semibold cursor-pointer shrink-0"
+              >
+                บันทึก URL
+              </button>
+            </div>
+          </div>
+
+          <div class="luxury-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <h2 class="text-lg font-bold text-[#1B1424]">💾 สำรอง / กู้คืนฐานข้อมูลหลังบ้าน (JSON)</h2>
+            <p class="text-xs text-slate-600">
+              ส่งออกข้อมูลทั้งหมด (สต็อก, ออเดอร์, สมาชิก, ข้อความติดต่อ, การตั้งค่า) เป็นไฟล์ `.json` หรือกู้คืนกลับมาได้ตลอดเวลา
+            </p>
+            <div class="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onclick="downloadBackendBackup()"
+                class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition cursor-pointer"
+              >
+                ดาวน์โหลดไฟล์สำรอง (.json)
+              </button>
+              <label class="px-4 py-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-800 text-xs font-semibold cursor-pointer transition">
+                นำเข้าไฟล์กู้คืน (.json)
+                <input type="file" id="import-backup-file" accept=".json,application/json" class="hidden" />
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script src="products-data.js"></script>
+  <script src="pillow-renderer.js"></script>
+  <script src="script.js"></script>
+  <script>
+    CloudyApp.renderShell({ activePage: 'admin', showBanner: false });
+
+    const ADMIN_SESSION_KEY = 'cloudy_admin_session';
+
+    const ORDER_STATUS_OPTIONS = [
+      { key: 'pending', label: '🟡 รอดำเนินการ', badge: 'bg-amber-100 text-amber-800 border-amber-300' },
+      { key: 'pickup', label: '🔵 รอขนส่งเข้ารับ', badge: 'bg-sky-100 text-sky-800 border-sky-300' },
+      { key: 'shipping', label: '🟣 กำลังดำเนินการจัดส่ง', badge: 'bg-purple-100 text-purple-800 border-purple-300' },
+      { key: 'delivered', label: '🟢 จัดส่งสำเร็จ', badge: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+      { key: 'failed', label: '🔴 จัดส่งไม่สำเร็จ', badge: 'bg-rose-100 text-rose-800 border-rose-300' },
+      { key: 'returned', label: '🟠 ของโดนตีกลับ', badge: 'bg-orange-100 text-orange-800 border-orange-300' }
+    ];
+
+    function isAdminAuthenticated() {
+      try {
+        return sessionStorage.getItem(ADMIN_SESSION_KEY) === 'verified';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function escapeHtml(text) {
+      return String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function populateCategoryDropdown() {
+      const sel = document.getElementById('inv-cat-filter');
+      if (!sel || !window.CLOUDY_CATEGORIES) return;
+      const existingFirst = '<option value="all">ทุกหมวดหมู่ (36 รุ่น)</option>';
+      const opts = Object.values(window.CLOUDY_CATEGORIES)
+        .map((c) => `<option value="${c.key}">${c.title} (${c.items.length} รุ่น)</option>`)
+        .join('');
+      sel.innerHTML = existingFirst + opts;
+    }
+
+    function renderKpis() {
+      const orders = CloudyApp.Backend.getOrders();
+      const stockMap = CloudyApp.Backend.getStockMap();
+      const accounts = Object.values(CloudyApp.Backend.getAccountsMap());
+      const inquiries = CloudyApp.Backend.getInquiries();
+
+      const totalRevenue = orders.reduce((sum, o) => sum + (Number(o.netTotal) || 0), 0);
+      const pendingCount = orders.filter((o) => (o.status || 'pending') === 'pending').length;
+
+      const stockEntries = Object.values(stockMap);
+      const totalUnits = stockEntries.reduce((sum, s) => sum + (Number(s.stock) || 0), 0);
+      const lowCount = stockEntries.filter((s) => (Number(s.stock) || 0) <= 5).length;
+
+      document.getElementById('kpi-revenue').textContent = `฿${totalRevenue.toLocaleString()}`;
+      document.getElementById('kpi-revenue-sub').textContent = `เฉลี่ย ฿${orders.length ? Math.round(totalRevenue / orders.length).toLocaleString() : 0} / ออเดอร์`;
+      document.getElementById('kpi-orders').textContent = String(orders.length);
+      document.getElementById('kpi-pending').textContent = `รอดำเนินการ ${pendingCount} รายการ`;
+      document.getElementById('kpi-stock-total').textContent = `${totalUnits.toLocaleString()} ชิ้น`;
+      document.getElementById('kpi-stock-low').textContent = `ใกล้หมด / หมด ${lowCount} รุ่น`;
+      document.getElementById('kpi-members').textContent = `${accounts.length} คน`;
+      document.getElementById('kpi-inquiries').textContent = `ข้อความติดต่อ ${inquiries.length} รายการ`;
+
+      const settings = CloudyApp.Backend.getSettings();
+      const statusBadge = document.getElementById('admin-backend-status');
+      if (statusBadge) {
+        if (settings.cloudApiUrl) {
+          statusBadge.textContent = 'ฐานข้อมูล: เชื่อมต่อ Cloud API + เครื่องแอดมิน';
+          statusBadge.className = 'px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold';
+        } else {
+          statusBadge.textContent = 'ฐานข้อมูลหลังบ้าน: Cloudy DB พร้อมใช้งาน';
+          statusBadge.className = 'px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-semibold';
+        }
+      }
+    }
+
+    function renderInventory() {
+      const container = document.getElementById('admin-inventory-list');
+      if (!container || !window.CLOUDY_PRODUCT_LIST) return;
+
+      const keyword = (document.getElementById('inv-search').value || '').trim().toLowerCase();
+      const catFilter = document.getElementById('inv-cat-filter').value;
+      const lowOnly = document.getElementById('inv-low-only').checked;
+
+      const items = window.CLOUDY_PRODUCT_LIST.filter((prod) => {
+        if (catFilter !== 'all' && prod.categoryKey !== catFilter) return false;
+        const currentStock = CloudyApp.Backend.getProductStock(prod.id);
+        if (lowOnly && currentStock > 5) return false;
+        if (keyword) {
+          const hay = `${prod.id} ${prod.name} ${prod.colorName} ${prod.categoryTitle}`.toLowerCase();
+          if (!hay.includes(keyword)) return false;
+        }
+        return true;
+      });
+
+      if (items.length === 0) {
+        container.innerHTML = `
+          <div class="md:col-span-2 luxury-card rounded-3xl p-10 text-center text-sm text-slate-500">
+            ไม่พบสินค้าที่ตรงตามตัวกรองในขณะนี้
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = items
+        .map((prod) => {
+          const qty = CloudyApp.Backend.getProductStock(prod.id);
+          const thumb = window.getPillowThumbnailUrl(prod);
+          let badgeHtml = `<span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">คงเหลือ ${qty} ชิ้น</span>`;
+          if (qty <= 0) {
+            badgeHtml = `<span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold">สินค้าหมด (0)</span>`;
+          } else if (qty <= 5) {
+            badgeHtml = `<span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold">ใกล้หมด (${qty} ชิ้น)</span>`;
+          }
+
+          return `
+            <div class="luxury-card rounded-3xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+              <div class="flex items-start gap-3.5">
+                <img
+                  src="${thumb}"
+                  alt="${escapeHtml(prod.name)}"
+                  class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-contain bg-white p-1.5 border border-amber-200/60 shrink-0"
+                />
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-50 text-purple-700">${escapeHtml(prod.categoryTitle)} • ${escapeHtml(prod.id)}</span>
+                    ${badgeHtml}
+                  </div>
+                  <h3 class="font-bold text-sm sm:text-base text-[#1B1424] mt-1.5 leading-snug">${escapeHtml(prod.name)}</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">${escapeHtml(prod.colorName)} • <b class="text-[#7A2946]">฿${prod.price.toLocaleString()}</b></p>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-amber-100/70 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" onclick="quickAdjustStock('${prod.id}', -1)" class="px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold cursor-pointer">-1</button>
+                  <button type="button" onclick="quickAdjustStock('${prod.id}', 5)" class="px-2.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold cursor-pointer">+5</button>
+                  <button type="button" onclick="quickAdjustStock('${prod.id}', 10)" class="px-2.5 py-1.5 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-700 text-xs font-bold cursor-pointer">+10</button>
+                  <button type="button" onclick="quickAdjustStock('${prod.id}', 20)" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold cursor-pointer">+20</button>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  <input
+                    type="number"
+                    min="0"
+                    id="stock-input-${prod.id}"
+                    value="${qty}"
+                    aria-label="จำนวนสต็อกของ ${escapeHtml(prod.name)}"
+                    class="w-20 px-2.5 py-1.5 rounded-xl border border-amber-200 bg-white text-xs sm:text-sm font-bold text-center text-[#1B1424]"
+                  />
+                  <button
+                    type="button"
+                    onclick="saveExactStock('${prod.id}')"
+                    class="px-3.5 py-1.5 rounded-xl bg-[#1B1128] hover:bg-[#2F1D45] text-amber-100 text-xs font-semibold cursor-pointer transition"
+                  >
+                    บันทึก
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    window.quickAdjustStock = function (productId, delta) {
+      const next = CloudyApp.Backend.adjustStock(productId, delta);
+      renderKpis();
+      renderInventory();
+      CloudyApp.showToast(`อัปเดตสต็อก ${productId} เป็น ${next} ชิ้นแล้ว`, false);
+    };
+
+    window.saveExactStock = function (productId) {
+      const inp = document.getElementById(`stock-input-${productId}`);
+      if (!inp) return;
+      const next = CloudyApp.Backend.setStock(productId, inp.value);
+      renderKpis();
+      renderInventory();
+      CloudyApp.showToast(`บันทึกสต็อก ${productId} = ${next} ชิ้นเรียบร้อย`, false);
+    };
+
+    window.restockAllLowItems = function () {
+      const count = CloudyApp.Backend.restockAllLow(20);
+      renderKpis();
+      renderInventory();
+      CloudyApp.showToast(
+        count > 0 ? `เติมสต็อกสินค้าที่เหลือน้อยจำนวน ${count} รุ่นให้ครบ 20 ชิ้นแล้ว` : 'สินค้าทุกรุ่นมีสต็อกตั้งแต่ 20 ชิ้นขึ้นไปอยู่แล้ว',
+        false
+      );
+    };
+
+    function renderAdminOrders() {
+      const container = document.getElementById('admin-orders-list');
+      if (!container) return;
+
+      const keyword = (document.getElementById('ord-search').value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('ord-status-filter').value;
+      const orders = CloudyApp.Backend.getOrders();
+
+      const filtered = orders.filter((o) => {
+        if (statusFilter !== 'all' && (o.status || 'pending') !== statusFilter) return false;
+        if (keyword) {
+          const hay = `${o.orderId} ${o.customerName} ${o.phone} ${o.address} ${o.itemsSummary} ${o.memberEmail || ''}`.toLowerCase();
+          if (!hay.includes(keyword)) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="luxury-card rounded-3xl p-10 text-center space-y-2">
+            <p class="text-base font-bold text-[#1B1424]">ยังไม่มีคำสั่งซื้อที่ตรงตามเงื่อนไข</p>
+            <p class="text-xs text-slate-500">เมื่อมีลูกค้าสั่งซื้อสินค้าจากหน้าตะกร้า ออเดอร์จะมาปรากฏที่นี่ทันที</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((order) => {
+          const stObj = ORDER_STATUS_OPTIONS.find((s) => s.key === (order.status || 'pending')) || ORDER_STATUS_OPTIONS[0];
+          const optionsHtml = ORDER_STATUS_OPTIONS.map(
+            (opt) => `<option value="${opt.key}" ${opt.key === (order.status || 'pending') ? 'selected' : ''}>${opt.label}</option>`
+          ).join('');
+
+          return `
+            <div class="luxury-card rounded-3xl p-5 sm:p-6 space-y-4">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-amber-100">
+                <div class="flex flex-wrap items-center gap-2.5">
+                  <span class="font-extrabold text-sm sm:text-base text-[#1B1424]">${escapeHtml(order.orderId)}</span>
+                  <span class="text-xs text-slate-500">${escapeHtml(order.dateTime)}</span>
+                  <span class="px-3 py-0.5 rounded-full text-xs font-bold border ${stObj.badge}">${stObj.label}</span>
+                </div>
+                <p class="font-serif-luxury text-2xl font-bold text-[#7A2946]">฿${Number(order.netTotal || 0).toLocaleString()}</p>
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs sm:text-sm">
+                <div class="md:col-span-6 space-y-1.5">
+                  <p><span class="text-slate-500">ผู้รับ:</span> <b>${escapeHtml(order.customerName)}</b> (${escapeHtml(order.phone)})</p>
+                  <p><span class="text-slate-500">ที่อยู่จัดส่ง:</span> ${escapeHtml(order.address || '-')}</p>
+                  ${order.note ? `<p><span class="text-slate-500">หมายเหตุ:</span> ${escapeHtml(order.note)}</p>` : ''}
+                  ${order.memberEmail ? `<p><span class="text-slate-500">อีเมลสมาชิก:</span> ${escapeHtml(order.memberEmail)}</p>` : ''}
+                </div>
+                <div class="md:col-span-6 space-y-1.5">
+                  <p><span class="text-slate-500">รายการสินค้า:</span> <span class="font-medium text-[#1B1424]">${escapeHtml(order.itemsSummary)}</span></p>
+                  <p><span class="text-slate-500">วิธีชำระเงิน:</span> ${order.paymentMethod === 'cod' ? 'เก็บเงินปลายทาง (COD)' : 'PromptPay / โอนเงิน'}</p>
+                  ${order.promoCode ? `<p><span class="text-slate-500">โค้ดส่วนลด:</span> <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-bold text-xs">${escapeHtml(order.promoCode)}</span></p>` : ''}
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-amber-100/70 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <label class="text-xs font-semibold text-slate-600">เปลี่ยนสถานะ:</label>
+                  <select
+                    onchange="adminChangeOrderStatus('${escapeHtml(order.orderId)}', this.value)"
+                    class="px-3.5 py-2 rounded-xl border border-purple-200 bg-white text-xs font-semibold text-[#1B1424] cursor-pointer"
+                  >
+                    ${optionsHtml}
+                  </select>
+                </div>
+
+                <button
+                  type="button"
+                  onclick="adminDeleteOrder('${escapeHtml(order.orderId)}')"
+                  class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer transition"
+                >
+                  ลบออเดอร์นี้
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    window.adminChangeOrderStatus = function (orderId, newStatus) {
+      CloudyApp.Backend.updateOrderStatus(orderId, newStatus);
+      renderKpis();
+      renderAdminOrders();
+      CloudyApp.showToast(`อัปเดตสถานะ ${orderId} แล้ว`, false);
+    };
+
+    window.adminDeleteOrder = function (orderId) {
+      if (!confirm(`ยืนยันการลบออเดอร์ ${orderId} ออกจากฐานข้อมูลหลังบ้าน?`)) return;
+      CloudyApp.Backend.deleteOrder(orderId);
+      renderKpis();
+      renderAdminOrders();
+      CloudyApp.showToast(`ลบออเดอร์ ${orderId} เรียบร้อย`, false);
+    };
+
+    window.exportOrdersCsv = function () {
+      const orders = CloudyApp.Backend.getOrders();
+      const header = ['OrderID', 'DateTime', 'Customer', 'Phone', 'Address', 'Items', 'Payment', 'PromoCode', 'NetTotal', 'Status'];
+      const rows = orders.map((o) =>
+        [
+          o.orderId,
+          o.dateTime,
+          o.customerName,
+          o.phone,
+          o.address,
+          o.itemsSummary,
+          o.paymentMethod,
+          o.promoCode || '',
+          o.netTotal,
+          o.status
+        ]
+          .map((v) => '"' + String(v || '').replace(/"/g, '""') + '"')
+          .join(',')
+      );
+      const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cloudy-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    };
+
+    function renderMembersAndInquiries() {
+      const accounts = Object.values(CloudyApp.Backend.getAccountsMap());
+      const inquiries = CloudyApp.Backend.getInquiries();
+
+      document.getElementById('members-count-badge').textContent = `${accounts.length} คน`;
+      document.getElementById('inquiries-count-badge').textContent = `${inquiries.length} รายการ`;
+
+      const membersEl = document.getElementById('admin-members-list');
+      if (accounts.length === 0) {
+        membersEl.innerHTML = '<p class="text-xs text-slate-500 py-6 text-center">ยังไม่มีสมาชิกสมัครใช้งานในเครื่องนี้</p>';
+      } else {
+        membersEl.innerHTML = accounts
+          .map((acc) => `
+            <div class="p-3.5 rounded-2xl bg-white border border-amber-200/60 space-y-1 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-sm text-[#1B1424]">${escapeHtml(acc.name)}</span>
+                <span class="text-[11px] text-purple-700 font-medium">${escapeHtml(acc.email)}</span>
+              </div>
+              <p class="text-slate-600">โทร: ${escapeHtml(acc.phone || '-')} • ที่อยู่: ${escapeHtml(acc.address || '-')}</p>
+            </div>
+          `)
+          .join('');
+      }
+
+      const inqEl = document.getElementById('admin-inquiries-list');
+      if (inquiries.length === 0) {
+        inqEl.innerHTML = '<p class="text-xs text-slate-500 py-6 text-center">ยังไม่มีข้อความติดต่อจากลูกค้า</p>';
+      } else {
+        inqEl.innerHTML = inquiries
+          .map((inq) => `
+            <div class="p-3.5 rounded-2xl bg-white border border-purple-100 space-y-1 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-[#1B1424]">${escapeHtml(inq.ticketId)} — ${escapeHtml(inq.name)}</span>
+                <span class="text-[11px] text-slate-500">${escapeHtml(inq.contact)}</span>
+              </div>
+              <p class="text-purple-700 font-semibold">${escapeHtml(inq.topic)}</p>
+              <p class="text-slate-600">${escapeHtml(inq.message)}</p>
+            </div>
+          `)
+          .join('');
+      }
+    }
+
+    function renderSettingsForm() {
+      const settings = CloudyApp.Backend.getSettings();
+      const input = document.getElementById('cloud-api-url-input');
+      if (input) input.value = settings.cloudApiUrl || '';
+    }
+
+    window.saveCloudApiUrl = function () {
+      const url = (document.getElementById('cloud-api-url-input').value || '').trim();
+      CloudyApp.Backend.saveSettings({ cloudApiUrl: url });
+      renderKpis();
+      CloudyApp.showToast(url ? 'บันทึก Cloud API URL เรียบร้อยแล้ว' : 'เปลี่ยนกลับเป็นโหมดฐานข้อมูลในเครื่องแล้ว', false);
+    };
+
+    window.downloadBackendBackup = function () {
+      const json = CloudyApp.Backend.exportBackupJson();
+      const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cloudy-backend-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      CloudyApp.showToast('ดาวน์โหลดไฟล์สำรองข้อมูลเรียบร้อยแล้ว', false);
+    };
+
+    function switchAdminTab(tabName) {
+      document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'admin-tab-btn px-4 py-2.5 rounded-full bg-[#1B1128] text-amber-100 border border-amber-300/60 text-xs sm:text-sm font-semibold cursor-pointer transition'
+          : 'admin-tab-btn px-4 py-2.5 rounded-full bg-white text-slate-700 border border-amber-200/70 hover:bg-purple-50 text-xs sm:text-sm font-semibold cursor-pointer transition';
+      });
+      document.querySelectorAll('.admin-panel').forEach((panel) => panel.classList.add('hidden'));
+      const target = document.getElementById(`tab-panel-${tabName}`);
+      if (target) target.classList.remove('hidden');
+    }
+
+    window.refreshAdminAll = function () {
+      renderKpis();
+      renderInventory();
+      renderAdminOrders();
+      renderMembersAndInquiries();
+      renderSettingsForm();
+    };
+
+    window.logoutAdmin = function () {
+      try {
+        sessionStorage.removeItem(ADMIN_SESSION_KEY);
+      } catch (e) {}
+      document.getElementById('admin-dashboard-view').classList.add('hidden');
+      document.getElementById('admin-login-gate').classList.remove('hidden');
+      document.getElementById('admin-passcode-input').value = '';
+      CloudyApp.showToast('ออกจากระบบแอดมินแล้ว', false);
+    };
+
+    function unlockAdminView() {
+      document.getElementById('admin-login-gate').classList.add('hidden');
+      document.getElementById('admin-dashboard-view').classList.remove('hidden');
+      populateCategoryDropdown();
+      refreshAdminAll();
+    }
+
+    document.getElementById('toggle-admin-pass-btn').addEventListener('click', () => {
+      const inp = document.getElementById('admin-passcode-input');
+      const btn = document.getElementById('toggle-admin-pass-btn');
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'ซ่อน' : 'แสดง';
+    });
+
+    document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pass = document.getElementById('admin-passcode-input').value;
+      const errEl = document.getElementById('admin-login-error');
+      const ok = await CloudyApp.Backend.verifyAdminPasscode(pass);
+      if (!ok) {
+        errEl.textContent = '⚠️ รหัสแอดมินไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+      try {
+        sessionStorage.setItem(ADMIN_SESSION_KEY, 'verified');
+      } catch (err) {}
+      unlockAdminView();
+      CloudyApp.showToast('เข้าสู่ระบบแอดมินสำเร็จ', false);
+    });
+
+    document.getElementById('admin-tabs').addEventListener('click', (e) => {
+      const btn = e.target.closest('.admin-tab-btn');
+      if (btn) switchAdminTab(btn.dataset.tab);
+    });
+
+    document.getElementById('inv-search').addEventListener('input', renderInventory);
+    document.getElementById('inv-cat-filter').addEventListener('change', renderInventory);
+    document.getElementById('inv-low-only').addEventListener('change', renderInventory);
+    document.getElementById('ord-search').addEventListener('input', renderAdminOrders);
+    document.getElementById('ord-status-filter').addEventListener('change', renderAdminOrders);
+
+    document.getElementById('change-admin-pass-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const curr = document.getElementById('current-admin-pass').value;
+      const next = document.getElementById('new-admin-pass').value;
+      const valid = await CloudyApp.Backend.verifyAdminPasscode(curr);
+      if (!valid) {
+        CloudyApp.showToast('รหัสแอดมินปัจจุบันไม่ถูกต้อง', true);
+        return;
+      }
+      const saved = await CloudyApp.Backend.setAdminPasscode(next);
+      if (!saved) {
+        CloudyApp.showToast('กรุณาตั้งรหัสใหม่อย่างน้อย 6 ตัวอักษร', true);
+        return;
+      }
+      e.target.reset();
+      CloudyApp.showToast('เปลี่ยนรหัสแอดมินเรียบร้อยแล้ว', false);
+    });
+
+    document.getElementById('import-backup-file').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          CloudyApp.Backend.importBackupJson(String(reader.result || ''));
+          refreshAdminAll();
+          CloudyApp.showToast('กู้คืนข้อมูลหลังบ้านจากไฟล์สำเร็จ', false);
+        } catch (err) {
+          CloudyApp.showToast('ไฟล์สำรองไม่ถูกต้อง กรุณาตรวจสอบไฟล์ .json', true);
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    if (isAdminAuthenticated()) {
+      unlockAdminView();
+    }
+  </script>
+</body>
+</html>

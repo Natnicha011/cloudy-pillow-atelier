@@ -33,6 +33,7 @@ jobs:
 
       - name: JavaScript syntax check
         run: |
+          node --check auth-guard.js
           node --check products-data.js
           node --check pillow-renderer.js
           node --check script.js

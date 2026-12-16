@@ -1,12 +1,11 @@
-// แกนกลางของเว็บ Cloudy Pillow:
-// 1) เชื่อมต่อสต็อกสด Google Sheets (CLOUDY_API_URL)
-// 2) จัดการตะกร้าสินค้าแบบซิงค์ข้ามทุกหน้าด้วย localStorage (cloudy_pillow_cart)
-// 3) จัดการสมาชิก (cloudy_user)
-// 4) เสียงคลิก + เพลงคลอเบาๆ ต่อเนื่องข้ามหน้า (Ambient Lounge WAV + sessionStorage sync)
-// 5) เกล็ดหิมะธีมคริสต์มาสตกแบบธรรมชาติ + Header/Footer ระดับ Luxury Atelier
+// แกนกลางของเว็บ Cloudy Pillow Atelier:
+// 1) ฐานข้อมูลหลังบ้านกลาง (Cloudy Backend DB + รองรับเชื่อม Google Sheets API ของร้านเอง)
+// 2) จัดการสต็อกสินค้าจริง + ตะกร้าสินค้า (localStorage: cloudy_pillow_cart)
+// 3) จัดการสมาชิกและสิทธิ์การเข้าใช้งาน (cloudy_user / cloudy_backend_db_v1)
+// 4) เสียงคลิก + เพลงคลอเบาๆ ต่อเนื่องข้ามหน้า + เกล็ดหิมะคริสต์มาส & เคอเซอร์หิมะ
+// 5) Header / Footer ระดับ Luxury Atelier รองรับทุกขนาดหน้าจอ
 
-window.CLOUDY_API_URL =
-  'https://script.google.com/macros/s/AKfycbxPTDSeVNgqaK2kkCJDMgkQonC00ZMnXPKdJn1uhGWOVlqE88ZuuBUnf7vcps9vWyDtqQ/exec';
+window.CLOUDY_API_URL = '';
 window.CLOUDY_LIVE_STOCK = null;
 
 (function () {
@@ -15,6 +14,9 @@ window.CLOUDY_LIVE_STOCK = null;
   const USER_KEY = 'cloudy_user';
   const ORDERS_KEY = 'cloudy_pillow_orders';
   const REVIEWS_KEY = 'cloudy_reviews';
+  const ACCOUNTS_KEY = 'cloudy_accounts';
+  const INQUIRIES_KEY = 'cloudy_inquiries';
+  const BACKEND_DB_KEY = 'cloudy_backend_db_v1';
   const FREE_SHIPPING_THRESHOLD = 599;
   const BASE_SHIPPING_FEE = 50;
 
@@ -182,6 +184,8 @@ window.CLOUDY_LIVE_STOCK = null;
     if (window.CLOUDY_LIVE_STOCK && window.CLOUDY_LIVE_STOCK[productId] !== undefined) {
       return Number(window.CLOUDY_LIVE_STOCK[productId].stock) || 0;
     }
+    const dbStock = Backend.getProductStock(productId);
+    if (typeof dbStock === 'number') return dbStock;
     if (typeof catalogFallback === 'number') return catalogFallback;
     const prod = window.findCloudyProduct ? window.findCloudyProduct(productId) : null;
     return prod && typeof prod.stock === 'number' ? prod.stock : 20;
@@ -729,20 +733,335 @@ window.CLOUDY_LIVE_STOCK = null;
     true
   );
 
-  window.fetchLiveStock = async function () {
-    if (!window.CLOUDY_API_URL || window.CLOUDY_API_URL.includes('วาง_URL')) return null;
+  // =========================================================================
+  // 4) ฐานข้อมูลหลังบ้านกลาง (Cloudy Backend DB + Optional Cloud Sync)
+  // =========================================================================
+  function readJsonStorage(key, fallback) {
     try {
-      const res = await fetch(window.CLOUDY_API_URL);
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return parsed !== null && parsed !== undefined ? parsed : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  function writeJsonStorage(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (e) {}
+  }
+
+  async function sha256Hex(text) {
+    const input = String(text || '');
+    if (window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined') {
+      const data = new TextEncoder().encode(input);
+      const buf = await window.crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(buf))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+    }
+    return input;
+  }
+
+  function readBackendDb() {
+    const db = readJsonStorage(BACKEND_DB_KEY, null);
+    if (db && typeof db === 'object' && db.version === 1) {
+      db.stockOverrides = db.stockOverrides && typeof db.stockOverrides === 'object' ? db.stockOverrides : {};
+      db.orders = Array.isArray(db.orders) ? db.orders : [];
+      db.accounts = db.accounts && typeof db.accounts === 'object' ? db.accounts : {};
+      db.inquiries = Array.isArray(db.inquiries) ? db.inquiries : [];
+      db.settings = db.settings && typeof db.settings === 'object' ? db.settings : {};
+      return db;
+    }
+
+    // ย้ายข้อมูลเก่าเข้าสู่ฐานข้อมูลหลังบ้านใหม่โดยอัตโนมัติ
+    const legacyOrders = readJsonStorage(ORDERS_KEY, []);
+    const legacyAccounts = readJsonStorage(ACCOUNTS_KEY, {});
+    const legacyInquiries = readJsonStorage(INQUIRIES_KEY, []);
+    const freshDb = {
+      version: 1,
+      updatedAt: new Date().toISOString(),
+      stockOverrides: {},
+      orders: Array.isArray(legacyOrders) ? legacyOrders : [],
+      accounts: legacyAccounts && typeof legacyAccounts === 'object' ? legacyAccounts : {},
+      inquiries: Array.isArray(legacyInquiries) ? legacyInquiries : [],
+      settings: {
+        cloudApiUrl: '',
+        adminPassHash: ''
+      }
+    };
+    writeJsonStorage(BACKEND_DB_KEY, freshDb);
+    return freshDb;
+  }
+
+  function writeBackendDb(db) {
+    db.updatedAt = new Date().toISOString();
+    writeJsonStorage(BACKEND_DB_KEY, db);
+    // ซิงค์คีย์มาตรฐานให้ทุกหน้าเข้าถึงได้ตรงกัน
+    writeJsonStorage(ORDERS_KEY, db.orders || []);
+    writeJsonStorage(ACCOUNTS_KEY, db.accounts || {});
+    writeJsonStorage(INQUIRIES_KEY, db.inquiries || []);
+  }
+
+  function syncCloudApiUrl() {
+    const db = readBackendDb();
+    const url = db.settings && typeof db.settings.cloudApiUrl === 'string' ? db.settings.cloudApiUrl.trim() : '';
+    window.CLOUDY_API_URL = url;
+    return url;
+  }
+
+  function pushToCloudApi(payload) {
+    const url = syncCloudApiUrl();
+    if (!url || url.includes('วาง_URL')) return;
+    fetch(url, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+  }
+
+  const Backend = {
+    DB_KEY: BACKEND_DB_KEY,
+
+    getDb() {
+      return readBackendDb();
+    },
+
+    getStockMap() {
+      const db = readBackendDb();
+      const map = {};
+      if (Array.isArray(window.CLOUDY_PRODUCT_LIST)) {
+        window.CLOUDY_PRODUCT_LIST.forEach((p) => {
+          const overrideVal = db.stockOverrides[p.id];
+          const qty = overrideVal !== undefined ? Math.max(0, Number(overrideVal) || 0) : Number(p.stock) || 0;
+          map[p.id] = { stock: qty };
+        });
+      }
+      Object.keys(db.stockOverrides).forEach((pid) => {
+        if (!map[pid]) {
+          map[pid] = { stock: Math.max(0, Number(db.stockOverrides[pid]) || 0) };
+        }
+      });
+      return map;
+    },
+
+    getProductStock(productId) {
+      const db = readBackendDb();
+      if (db.stockOverrides[productId] !== undefined) {
+        return Math.max(0, Number(db.stockOverrides[productId]) || 0);
+      }
+      const prod = window.findCloudyProduct ? window.findCloudyProduct(productId) : null;
+      return prod ? Number(prod.stock) || 0 : 20;
+    },
+
+    refreshLiveStockCache() {
+      const map = Backend.getStockMap();
+      window.CLOUDY_LIVE_STOCK = map;
+      applyStockBadgesToButtons();
+      return map;
+    },
+
+    setStock(productId, newStock) {
+      const qty = Math.max(0, Math.round(Number(newStock) || 0));
+      const db = readBackendDb();
+      db.stockOverrides[productId] = qty;
+      writeBackendDb(db);
+      Backend.refreshLiveStockCache();
+      window.dispatchEvent(new CustomEvent('cloudy:stock-updated', { detail: { productId, stock: qty } }));
+      pushToCloudApi({ action: 'updateStock', productId, stock: qty });
+      return qty;
+    },
+
+    adjustStock(productId, delta) {
+      const current = Backend.getProductStock(productId);
+      return Backend.setStock(productId, current + Math.round(Number(delta) || 0));
+    },
+
+    restockAllLow(minTarget) {
+      const target = Math.max(1, Math.round(Number(minTarget) || 20));
+      const db = readBackendDb();
+      let updatedCount = 0;
+      if (Array.isArray(window.CLOUDY_PRODUCT_LIST)) {
+        window.CLOUDY_PRODUCT_LIST.forEach((p) => {
+          const current =
+            db.stockOverrides[p.id] !== undefined ? Number(db.stockOverrides[p.id]) || 0 : Number(p.stock) || 0;
+          if (current < target) {
+            db.stockOverrides[p.id] = target;
+            updatedCount += 1;
+          }
+        });
+      }
+      writeBackendDb(db);
+      Backend.refreshLiveStockCache();
+      pushToCloudApi({ action: 'bulkRestock', target, stock: db.stockOverrides });
+      return updatedCount;
+    },
+
+    deductStockForItems(items) {
+      if (!Array.isArray(items) || items.length === 0) return;
+      const db = readBackendDb();
+      items.forEach((item) => {
+        if (!item || !item.id) return;
+        const current = Backend.getProductStock(item.id);
+        const qty = Math.max(0, Number(item.qty) || 0);
+        db.stockOverrides[item.id] = Math.max(0, current - qty);
+      });
+      writeBackendDb(db);
+      Backend.refreshLiveStockCache();
+    },
+
+    getOrders() {
+      const db = readBackendDb();
+      return Array.isArray(db.orders) ? db.orders : [];
+    },
+
+    saveOrders(orders) {
+      const db = readBackendDb();
+      db.orders = Array.isArray(orders) ? orders : [];
+      writeBackendDb(db);
+      window.dispatchEvent(new CustomEvent('cloudy:orders-updated', { detail: db.orders }));
+    },
+
+    addOrder(orderObj, items) {
+      const db = readBackendDb();
+      db.orders = [orderObj, ...(Array.isArray(db.orders) ? db.orders : [])];
+      writeBackendDb(db);
+      Backend.deductStockForItems(items || []);
+      window.dispatchEvent(new CustomEvent('cloudy:orders-updated', { detail: db.orders }));
+      pushToCloudApi({ action: 'createOrder', order: orderObj, items: items || [] });
+      return orderObj;
+    },
+
+    updateOrderStatus(orderId, newStatus) {
+      const db = readBackendDb();
+      const target = (db.orders || []).find((o) => o.orderId === orderId);
+      if (!target) return false;
+      target.status = newStatus;
+      writeBackendDb(db);
+      pushToCloudApi({ action: 'updateOrderStatus', orderId, status: newStatus });
+      return true;
+    },
+
+    deleteOrder(orderId) {
+      const db = readBackendDb();
+      db.orders = (db.orders || []).filter((o) => o.orderId !== orderId);
+      writeBackendDb(db);
+      return true;
+    },
+
+    getAccountsMap() {
+      const db = readBackendDb();
+      return db.accounts && typeof db.accounts === 'object' ? db.accounts : {};
+    },
+
+    saveAccount(email, accountObj) {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      if (!cleanEmail) return;
+      const db = readBackendDb();
+      db.accounts[cleanEmail] = accountObj;
+      writeBackendDb(db);
+      pushToCloudApi({
+        action: 'registerMember',
+        member: {
+          name: accountObj.name,
+          email: cleanEmail,
+          phone: accountObj.phone,
+          address: accountObj.address,
+          createdAt: accountObj.createdAt || new Date().toISOString()
+        }
+      });
+    },
+
+    getInquiries() {
+      const db = readBackendDb();
+      return Array.isArray(db.inquiries) ? db.inquiries : [];
+    },
+
+    addInquiry(entry) {
+      const db = readBackendDb();
+      db.inquiries = [entry, ...(Array.isArray(db.inquiries) ? db.inquiries : [])];
+      writeBackendDb(db);
+      pushToCloudApi({ action: 'saveInquiry', inquiry: entry });
+    },
+
+    getSettings() {
+      const db = readBackendDb();
+      return db.settings || {};
+    },
+
+    saveSettings(partial) {
+      const db = readBackendDb();
+      db.settings = { ...(db.settings || {}), ...(partial || {}) };
+      writeBackendDb(db);
+      syncCloudApiUrl();
+    },
+
+    async verifyAdminPasscode(input) {
+      const raw = String(input || '').trim();
+      if (!raw) return false;
+      const db = readBackendDb();
+      const savedHash = db.settings && db.settings.adminPassHash;
+      if (!savedHash) {
+        return raw === 'CLOUDY-ADMIN-2026';
+      }
+      const hashed = await sha256Hex(raw);
+      return hashed === savedHash;
+    },
+
+    async setAdminPasscode(newPasscode) {
+      const clean = String(newPasscode || '').trim();
+      if (clean.length < 6) return false;
+      const hashed = await sha256Hex(clean);
+      Backend.saveSettings({ adminPassHash: hashed });
+      return true;
+    },
+
+    exportBackupJson() {
+      return JSON.stringify(readBackendDb(), null, 2);
+    },
+
+    importBackupJson(jsonText) {
+      const parsed = JSON.parse(jsonText);
+      if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+      parsed.version = 1;
+      parsed.stockOverrides = parsed.stockOverrides && typeof parsed.stockOverrides === 'object' ? parsed.stockOverrides : {};
+      parsed.orders = Array.isArray(parsed.orders) ? parsed.orders : [];
+      parsed.accounts = parsed.accounts && typeof parsed.accounts === 'object' ? parsed.accounts : {};
+      parsed.inquiries = Array.isArray(parsed.inquiries) ? parsed.inquiries : [];
+      parsed.settings = parsed.settings && typeof parsed.settings === 'object' ? parsed.settings : {};
+      writeBackendDb(parsed);
+      syncCloudApiUrl();
+      Backend.refreshLiveStockCache();
+      return parsed;
+    }
+  };
+
+  window.fetchLiveStock = async function () {
+    const localStock = Backend.refreshLiveStockCache();
+    const apiUrl = syncCloudApiUrl();
+    if (!apiUrl || apiUrl.includes('วาง_URL')) return localStock;
+    try {
+      const res = await fetch(apiUrl);
       const data = await res.json();
       if (data && data.status === 'success' && data.stock) {
-        window.CLOUDY_LIVE_STOCK = data.stock;
+        const db = readBackendDb();
+        const merged = { ...localStock };
+        Object.keys(data.stock).forEach((pid) => {
+          if (db.stockOverrides[pid] === undefined) {
+            merged[pid] = data.stock[pid];
+          }
+        });
+        window.CLOUDY_LIVE_STOCK = merged;
         applyStockBadgesToButtons();
-        return data.stock;
+        return merged;
       }
     } catch (e) {
-      console.warn('ไม่สามารถดึงข้อมูลสต็อกจาก Google Sheets ได้:', e);
+      console.warn('ไม่สามารถซิงค์สต็อกเสริมจาก Cloud API ได้ (กำลังใช้ฐานข้อมูลในเครื่อง):', e);
     }
-    return null;
+    return localStock;
   };
 
   function applyStockBadgesToButtons() {
@@ -775,10 +1094,18 @@ window.CLOUDY_LIVE_STOCK = null;
       if (!info) return;
       const stockCount = Number(info.stock) || 0;
       if (stockCount <= 0) {
+        if (!btn.dataset.origCls) {
+          btn.dataset.origCls = btn.className;
+          btn.dataset.origText = btn.textContent;
+        }
         btn.disabled = true;
         btn.textContent = 'สินค้าหมด';
         btn.className =
           'px-4 py-2.5 rounded-full bg-slate-200 text-slate-400 text-xs sm:text-sm font-semibold cursor-not-allowed';
+      } else if (btn.disabled && btn.dataset.origCls) {
+        btn.disabled = false;
+        btn.className = btn.dataset.origCls;
+        btn.textContent = btn.dataset.origText || '+ เพิ่มลงตะกร้า';
       }
     });
   }
@@ -938,7 +1265,8 @@ window.CLOUDY_LIVE_STOCK = null;
       { key: 'reviews', href: 'reviews.html', label: 'รีวิวจากลูกค้า' },
       { key: 'contact', href: 'contact.html', label: 'ติดต่อบูทีค' },
       { key: 'cart', href: 'cart.html', label: 'ตะกร้าสินค้า' },
-      { key: 'login', href: 'login.html', label: 'สมาชิก & ที่อยู่' }
+      { key: 'login', href: 'login.html', label: 'สมาชิก & ที่อยู่' },
+      { key: 'admin', href: 'admin.html', label: '🔐 แอดมินร้าน' }
     ];
 
     const linksHtml = links
@@ -975,13 +1303,19 @@ window.CLOUDY_LIVE_STOCK = null;
     `;
   }
 
+  syncCloudApiUrl();
+
   window.CloudyApp = {
     CART_KEY,
     USER_KEY,
     ORDERS_KEY,
     REVIEWS_KEY,
+    ACCOUNTS_KEY,
+    INQUIRIES_KEY,
+    BACKEND_DB_KEY,
     FREE_SHIPPING_THRESHOLD,
     BASE_SHIPPING_FEE,
+    Backend,
     getCart,
     saveCart,
     getTotalCartQty,
@@ -998,6 +1332,12 @@ window.CLOUDY_LIVE_STOCK = null;
       renderFooter(options ? options.activePage : '');
     }
   };
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === BACKEND_DB_KEY) {
+      Backend.refreshLiveStockCache();
+    }
+  });
 
   document.addEventListener('DOMContentLoaded', () => {
     updateAllCartBadges();

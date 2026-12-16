@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ติดต่อร้านค้า | Cloudy Pillow</title>
+  <script src="auth-guard.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="styles.css" />
 </head>
@@ -161,11 +162,16 @@
       const message = document.getElementById('contact-message').value.trim();
       const ticketId = '#INQ-2026-' + Math.floor(1000 + Math.random() * 9000);
 
-      try {
-        const list = JSON.parse(localStorage.getItem('cloudy_inquiries') || '[]');
-        list.unshift({ ticketId, name, contact, topic, message, createdAt: new Date().toISOString() });
-        localStorage.setItem('cloudy_inquiries', JSON.stringify(list));
-      } catch (err) {}
+      const entry = { ticketId, name, contact, topic, message, createdAt: new Date().toISOString() };
+      if (CloudyApp.Backend) {
+        CloudyApp.Backend.addInquiry(entry);
+      } else {
+        try {
+          const list = JSON.parse(localStorage.getItem('cloudy_inquiries') || '[]');
+          list.unshift(entry);
+          localStorage.setItem('cloudy_inquiries', JSON.stringify(list));
+        } catch (err) {}
+      }
 
       e.target.reset();
       const box = document.getElementById('contact-success');
