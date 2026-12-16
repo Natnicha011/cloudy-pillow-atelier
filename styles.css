@@ -15,10 +15,11 @@
   box-sizing: border-box;
 }
 
-html {
+html:root {
   scroll-behavior: smooth;
   overflow-x: clip;
   -webkit-text-size-adjust: 100%;
+  font-family: 'Plus Jakarta Sans', 'Anuphan', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
 }
 
 .backdrop-blur-xs {
@@ -30,7 +31,7 @@ html {
   box-shadow: 0 1px 2px rgba(27, 17, 40, 0.05);
 }
 
-body {
+html:root body {
   margin: 0;
   position: relative;
   font-family: 'Plus Jakarta Sans', 'Anuphan', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
@@ -39,6 +40,10 @@ body {
   color: var(--cp-ink);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
+}
+
+body :is(h1, h2, h3, button, input, select, textarea) {
+  font-family: 'Plus Jakarta Sans', 'Anuphan', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
 }
 
 /* พื้นหลังเล่นสีเปลี่ยนเฉดแบบสมูท (Smooth Living Aurora Silk Mesh) */
@@ -107,11 +112,11 @@ body::after {
 }
 
 .font-serif-luxury {
-  font-family: 'Playfair Display', 'Plus Jakarta Sans', 'Anuphan', serif;
+  font-family: 'Playfair Display', 'Plus Jakarta Sans', 'Anuphan', 'Noto Sans Thai', sans-serif;
   font-variant-numeric: lining-nums tabular-nums;
 }
 
-.font-num-luxury {
+body .font-num-luxury {
   font-family: 'Plus Jakarta Sans', 'Anuphan', 'Noto Sans Thai', sans-serif;
   font-variant-numeric: lining-nums tabular-nums;
   letter-spacing: -0.025em;
