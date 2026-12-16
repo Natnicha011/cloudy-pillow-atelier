@@ -1368,12 +1368,143 @@ window.CLOUDY_LIVE_STOCK = null;
     showToast,
     getAvailableStock,
     applyStockBadgesToButtons,
+    enhancePillowFrames,
     renderShell(options) {
       injectFavicon();
       renderHeader(options);
       renderFooter(options ? options.activePage : '');
     }
   };
+
+  // =========================================================================
+  // 8) ระบบอนิเมชั่นกรอบหมอน 3 มิติ & Cursor Spotlight Sheen ทุกหน้า
+  // =========================================================================
+  function enhancePillowFrames(root) {
+    const scope = root && typeof root.querySelectorAll === 'function' ? root : document;
+    const frames = scope.querySelectorAll('.pillow-frame-luxury');
+    frames.forEach((frame) => {
+      if (frame.dataset.atelierReady === '1') return;
+      frame.dataset.atelierReady = '1';
+
+      const frag = document.createDocumentFragment();
+      const halo = document.createElement('span');
+      halo.className = 'pillow-atelier-halo';
+      halo.setAttribute('aria-hidden', 'true');
+
+      const sheen = document.createElement('span');
+      sheen.className = 'pillow-atelier-sheen';
+      sheen.setAttribute('aria-hidden', 'true');
+
+      const beam = document.createElement('span');
+      beam.className = 'pillow-sheen-beam';
+      beam.setAttribute('aria-hidden', 'true');
+
+      const corners = document.createElement('span');
+      corners.className = 'pillow-atelier-corners';
+      corners.setAttribute('aria-hidden', 'true');
+      corners.innerHTML =
+        '<span class="pillow-corner-bracket pillow-corner-tl"></span>' +
+        '<span class="pillow-corner-bracket pillow-corner-tr"></span>' +
+        '<span class="pillow-corner-bracket pillow-corner-bl"></span>' +
+        '<span class="pillow-corner-bracket pillow-corner-br"></span>';
+
+      frag.appendChild(halo);
+      frag.appendChild(sheen);
+      frag.appendChild(beam);
+      frag.appendChild(corners);
+      frame.prepend(frag);
+    });
+  }
+
+  function initLuxuryHoverFrames() {
+    enhancePillowFrames(document);
+
+    // ตรวจจับเมื่อหน้าเว็บมีการเรนเดอร์การ์ดหมอนใหม่แบบไดนามิก (ตัวกรอง/ค้นหา/ตะกร้า/แอดมิน)
+    if (typeof MutationObserver !== 'undefined' && document.body && !window.__cloudyAtelierObserver) {
+      let queued = false;
+      const obs = new MutationObserver(() => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          enhancePillowFrames(document);
+        });
+      });
+      obs.observe(document.body, { childList: true, subtree: true });
+      window.__cloudyAtelierObserver = obs;
+    }
+
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    document.addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType === 'touch') return;
+        const card = e.target && typeof e.target.closest === 'function' ? e.target.closest('.pillow-card-luxury') : null;
+        if (card) {
+          const rect = card.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            const rxRatio = (e.clientX - rect.left) / rect.width;
+            const ryRatio = (e.clientY - rect.top) / rect.height;
+            const nx = rxRatio - 0.5;
+            const ny = ryRatio - 0.5;
+            card.style.setProperty('--card-mx', `${(rxRatio * 100).toFixed(1)}%`);
+            card.style.setProperty('--card-my', `${(ryRatio * 100).toFixed(1)}%`);
+            card.style.setProperty('--card-rx', `${(-ny * 5.2).toFixed(2)}deg`);
+            card.style.setProperty('--card-ry', `${(nx * 6.2).toFixed(2)}deg`);
+
+            const innerFrame = card.querySelector('.pillow-frame-luxury');
+            if (innerFrame) {
+              innerFrame.style.setProperty('--img-tx', `${(nx * 7).toFixed(1)}px`);
+              innerFrame.style.setProperty('--img-rot', `${(nx * 4 - 0.8).toFixed(2)}deg`);
+            }
+          }
+        }
+
+        const frame = e.target && typeof e.target.closest === 'function' ? e.target.closest('.pillow-frame-luxury') : null;
+        if (frame) {
+          const rect = frame.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) {
+            const rxRatio = (e.clientX - rect.left) / rect.width;
+            const ryRatio = (e.clientY - rect.top) / rect.height;
+            const nx = rxRatio - 0.5;
+            frame.style.setProperty('--mx', `${(rxRatio * 100).toFixed(1)}%`);
+            frame.style.setProperty('--my', `${(ryRatio * 100).toFixed(1)}%`);
+            frame.style.setProperty('--img-tx', `${(nx * 8).toFixed(1)}px`);
+            frame.style.setProperty('--img-rot', `${(nx * 4.5 - 0.8).toFixed(2)}deg`);
+          }
+        }
+      },
+      { passive: true }
+    );
+
+    document.addEventListener(
+      'pointerout',
+      (e) => {
+        const card = e.target && typeof e.target.closest === 'function' ? e.target.closest('.pillow-card-luxury') : null;
+        if (card && (!e.relatedTarget || !card.contains(e.relatedTarget))) {
+          card.style.removeProperty('--card-rx');
+          card.style.removeProperty('--card-ry');
+          card.style.removeProperty('--card-mx');
+          card.style.removeProperty('--card-my');
+          const innerFrame = card.querySelector('.pillow-frame-luxury');
+          if (innerFrame) {
+            innerFrame.style.removeProperty('--img-tx');
+            innerFrame.style.removeProperty('--img-rot');
+          }
+        }
+
+        const frame = e.target && typeof e.target.closest === 'function' ? e.target.closest('.pillow-frame-luxury') : null;
+        if (frame && (!e.relatedTarget || !frame.contains(e.relatedTarget))) {
+          frame.style.removeProperty('--mx');
+          frame.style.removeProperty('--my');
+          frame.style.removeProperty('--img-tx');
+          frame.style.removeProperty('--img-rot');
+        }
+      },
+      { passive: true }
+    );
+  }
 
   window.addEventListener('storage', (e) => {
     if (e.key === BACKEND_DB_KEY) {
@@ -1391,6 +1522,7 @@ window.CLOUDY_LIVE_STOCK = null;
     setupChristmasSnow();
     renderFloatingControls();
     initBackgroundMusic();
+    initLuxuryHoverFrames();
     window.fetchLiveStock();
   });
 })();

@@ -29,7 +29,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       <!-- คอลัมน์ซ้าย: ช่องทางติดต่อ & คำถามที่พบบ่อย -->
       <div class="lg:col-span-5 space-y-5">
-        <div class="luxury-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div class="luxury-card pillow-card-luxury rounded-3xl p-5 sm:p-6 space-y-4">
           <h2 class="text-lg font-bold text-[#1B1424]">ช่องทางการติดต่อด่วน</h2>
 
           <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-[#FAF8F4] border border-amber-200/70">
@@ -50,18 +50,31 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-3.5 p-3.5 rounded-2xl bg-[#FAF8F4] border border-amber-200/70">
-            <span class="w-10 h-10 rounded-xl bg-[#1B1128] text-amber-200 flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-            </span>
-            <div>
-              <p class="text-xs text-slate-500">โชว์รูมทดลองนอน</p>
-              <p class="font-bold text-sm text-[#1B1424]">ชั้น 2 วิทยาลัยเทคนิคระยอง ระยอง</p>
+          <div class="p-3.5 rounded-2xl bg-[#FAF8F4] border border-amber-200/70 space-y-3">
+            <div class="flex items-center gap-3.5">
+              <span class="w-10 h-10 rounded-xl bg-[#1B1128] text-amber-200 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              </span>
+              <div>
+                <p class="text-xs text-slate-500">โชว์รูมทดลองนอน</p>
+                <p class="font-bold text-sm text-[#1B1424]">ชั้น 2 วิทยาลัยเทคนิคระยอง ระยอง</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-1">
+              <button type="button" onclick="if(window.openQuickView)openQuickView('pillow-1')" title="คลิกชมหมอนโรงแรม 360°" class="pillow-frame-luxury pillow-frame-sm group h-16 rounded-xl bg-white p-1.5 border border-amber-200/60 flex items-center justify-center cursor-pointer">
+                <img src="Pic/หมอนหนุนขาว.jpg" alt="Cloudy Hotel Pillow" class="w-full h-full object-contain" />
+              </button>
+              <button type="button" onclick="if(window.openQuickView)openQuickView('neck-3')" title="คลิกชมหมอนรองคอ 360°" class="pillow-frame-luxury pillow-frame-sm group h-16 rounded-xl bg-white p-1.5 border border-amber-200/60 flex items-center justify-center cursor-pointer">
+                <img src="Pic/รองคอฟ้า.jpg" alt="Sky Starry Neck" class="w-full h-full object-contain" />
+              </button>
+              <button type="button" onclick="if(window.openQuickView)openQuickView('cushion-3')" title="คลิกชมหมอนกำมะหยี่ 360°" class="pillow-frame-luxury pillow-frame-sm group h-16 rounded-xl bg-white p-1.5 border border-amber-200/60 flex items-center justify-center cursor-pointer">
+                <img src="Pic/cushion-3.jpg" alt="Plum Velvet Round" class="w-full h-full object-contain" />
+              </button>
             </div>
           </div>
         </div>
 
-        <div class="luxury-card rounded-3xl p-6 space-y-3">
+        <div class="luxury-card pillow-card-luxury rounded-3xl p-6 space-y-3">
           <h3 class="text-base font-bold text-[#1B1424]">คำถามที่พบบ่อย (FAQ)</h3>
           <details class="p-3.5 rounded-2xl bg-[#FAF6EF] border border-amber-200/60 text-xs sm:text-sm cursor-pointer" open>
             <summary class="font-semibold text-[#3D225C]">หมอนสามารถซักทำความสะอาดได้ไหม?</summary>
@@ -144,7 +157,9 @@
   <div id="site-footer"></div>
 
   <script src="products-data.js"></script>
+  <script src="pillow-renderer.js"></script>
   <script src="script.js"></script>
+  <script src="pillow-3d.js"></script>
   <script>
     CloudyApp.renderShell({ activePage: 'contact', showBanner: false });
 

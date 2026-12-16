@@ -148,13 +148,412 @@ body::after {
   box-shadow:
     0 14px 36px -14px rgba(36, 22, 54, 0.11),
     inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  transition:
+    transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease;
 }
 
 .luxury-card:hover {
+  border-color: rgba(184, 139, 58, 0.48);
   box-shadow:
-    0 22px 48px -14px rgba(36, 22, 54, 0.17),
-    0 0 0 1px rgba(184, 139, 58, 0.44),
+    0 24px 52px -14px rgba(36, 22, 54, 0.19),
+    0 0 0 1px rgba(184, 139, 58, 0.38),
     inset 0 1px 0 rgba(255, 255, 255, 0.98);
+}
+
+/* =========================================================
+   Atelier Luxury Pillow Card & Frame Hover Choreography (All Pages)
+   ========================================================= */
+@property --pillow-orbit-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes pillowOrbitSpin {
+  0% {
+    --pillow-orbit-angle: 0deg;
+  }
+  100% {
+    --pillow-orbit-angle: 360deg;
+  }
+}
+
+@keyframes pillowDiagonalSweep {
+  0% {
+    transform: translateX(-140%) skewX(-22deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateX(250%) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+.pillow-card-luxury {
+  position: relative;
+  transform-style: preserve-3d;
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease;
+  will-change: transform;
+}
+
+.pillow-card-luxury::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--pillow-orbit-angle),
+    rgba(184, 139, 58, 0.9),
+    rgba(255, 248, 224, 0.96),
+    rgba(122, 41, 70, 0.72),
+    rgba(61, 34, 92, 0.65),
+    rgba(231, 207, 160, 0.95),
+    rgba(184, 139, 58, 0.9)
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+  z-index: 2;
+}
+
+.pillow-card-luxury::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    320px circle at var(--card-mx, 50%) var(--card-my, 35%),
+    rgba(255, 248, 226, 0.34) 0%,
+    rgba(184, 139, 58, 0.08) 44%,
+    transparent 72%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+  z-index: 1;
+}
+
+.pillow-card-luxury:hover {
+  transform: perspective(1100px) rotateX(var(--card-rx, 1.5deg)) rotateY(var(--card-ry, -1.5deg)) translateY(-7px);
+  box-shadow:
+    0 26px 52px -14px rgba(36, 22, 54, 0.24),
+    0 0 28px rgba(184, 139, 58, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+}
+
+.pillow-card-luxury:hover::before {
+  opacity: 1;
+  animation: pillowOrbitSpin 4.2s linear infinite;
+}
+
+.pillow-card-luxury:hover::after {
+  opacity: 1;
+}
+
+.pillow-card-luxury:focus-within {
+  transform: translateY(-4px);
+}
+
+.pillow-frame-luxury {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  --pillow-lift-y: -8px;
+  --pillow-corner-inset: 9px;
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease;
+}
+
+.pillow-frame-luxury.pillow-frame-sm {
+  --pillow-lift-y: -3px;
+  --pillow-corner-inset: 4px;
+}
+
+.pillow-frame-luxury::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--pillow-orbit-angle),
+    #b88b3a 0%,
+    #fff7e0 18%,
+    #7a2946 38%,
+    #e7cfa0 56%,
+    #3d225c 78%,
+    #b88b3a 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.34s ease;
+  z-index: 16;
+}
+
+.pillow-frame-luxury .pillow-atelier-halo {
+  position: absolute;
+  inset: 8%;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle,
+    rgba(253, 230, 138, 0.34) 0%,
+    rgba(216, 180, 254, 0.24) 46%,
+    transparent 74%
+  );
+  opacity: 0;
+  transform: scale(0.82);
+  pointer-events: none;
+  transition:
+    opacity 0.45s ease,
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 1;
+}
+
+.pillow-frame-luxury .pillow-atelier-sheen {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    230px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 250, 232, 0.66) 0%,
+    rgba(212, 175, 55, 0.16) 44%,
+    transparent 74%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.32s ease;
+  z-index: 8;
+}
+
+.pillow-frame-luxury .pillow-sheen-beam {
+  position: absolute;
+  top: -20%;
+  left: 0;
+  width: 48%;
+  height: 140%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.58) 48%,
+    rgba(253, 230, 138, 0.32) 64%,
+    transparent 100%
+  );
+  transform: translateX(-150%) skewX(-22deg);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 9;
+}
+
+.pillow-frame-luxury .pillow-atelier-corners {
+  position: absolute;
+  inset: var(--pillow-corner-inset);
+  pointer-events: none;
+  z-index: 15;
+}
+
+.pillow-frame-luxury .pillow-corner-bracket {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: rgba(184, 139, 58, 0.34);
+  border-style: solid;
+  border-width: 0;
+  opacity: 0.32;
+  transition:
+    transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.32s ease,
+    border-color 0.32s ease;
+}
+
+.pillow-frame-luxury.pillow-frame-sm .pillow-corner-bracket {
+  width: 8px;
+  height: 8px;
+}
+
+.pillow-corner-tl {
+  top: 0;
+  left: 0;
+  border-top-width: 2px;
+  border-left-width: 2px;
+  border-top-left-radius: 5px;
+  transform: translate(-4px, -4px);
+}
+
+.pillow-corner-tr {
+  top: 0;
+  right: 0;
+  border-top-width: 2px;
+  border-right-width: 2px;
+  border-top-right-radius: 5px;
+  transform: translate(4px, -4px);
+}
+
+.pillow-corner-bl {
+  bottom: 0;
+  left: 0;
+  border-bottom-width: 2px;
+  border-left-width: 2px;
+  border-bottom-left-radius: 5px;
+  transform: translate(-4px, 4px);
+}
+
+.pillow-corner-br {
+  bottom: 0;
+  right: 0;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+  border-bottom-right-radius: 5px;
+  transform: translate(4px, 4px);
+}
+
+.pillow-frame-luxury > img,
+.pillow-frame-luxury > canvas {
+  position: relative;
+  z-index: 5;
+  transition:
+    transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.45s ease;
+}
+
+.pillow-frame-luxury:hover,
+.pillow-card-luxury:hover .pillow-frame-luxury {
+  box-shadow:
+    0 18px 38px -12px rgba(36, 22, 54, 0.2),
+    0 0 24px rgba(184, 139, 58, 0.28),
+    inset 0 0 24px rgba(252, 244, 222, 0.65);
+  border-color: rgba(184, 139, 58, 0.65);
+}
+
+.pillow-frame-luxury:hover::before,
+.pillow-card-luxury:hover .pillow-frame-luxury::before {
+  opacity: 1;
+  animation: pillowOrbitSpin 3.2s linear infinite;
+}
+
+.pillow-frame-luxury:hover .pillow-atelier-halo,
+.pillow-card-luxury:hover .pillow-frame-luxury .pillow-atelier-halo {
+  opacity: 1;
+  transform: scale(1.08);
+}
+
+.pillow-frame-luxury:hover .pillow-atelier-sheen,
+.pillow-card-luxury:hover .pillow-frame-luxury .pillow-atelier-sheen {
+  opacity: 1;
+}
+
+.pillow-frame-luxury:hover .pillow-sheen-beam,
+.pillow-card-luxury:hover .pillow-frame-luxury .pillow-sheen-beam {
+  animation: pillowDiagonalSweep 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pillow-frame-luxury:hover .pillow-corner-bracket,
+.pillow-card-luxury:hover .pillow-frame-luxury .pillow-corner-bracket {
+  opacity: 1;
+  border-color: #b88b3a;
+  transform: translate(0, 0);
+  filter: drop-shadow(0 0 5px rgba(212, 175, 55, 0.55));
+}
+
+.pillow-frame-luxury:hover > img,
+.pillow-frame-luxury:hover > canvas,
+.pillow-card-luxury:hover .pillow-frame-luxury > img,
+.pillow-card-luxury:hover .pillow-frame-luxury > canvas {
+  transform: translate3d(var(--img-tx, 0px), var(--pillow-lift-y, -8px), 0) scale(1.085) rotate(var(--img-rot, -1.8deg));
+  filter:
+    drop-shadow(0 18px 22px rgba(36, 22, 54, 0.24))
+    drop-shadow(0 4px 12px rgba(184, 139, 58, 0.28));
+}
+
+/* สำหรับการ์ดที่มี parallax transform จาก JS (เช่น Floating Hero Cards) */
+.pillow-chip-luxury {
+  transition:
+    box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s ease;
+}
+
+.pillow-chip-luxury::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--pillow-orbit-angle),
+    #b88b3a,
+    #fff7e0,
+    #7a2946,
+    #e7cfa0,
+    #b88b3a
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.32s ease;
+}
+
+.pillow-chip-luxury:hover {
+  box-shadow:
+    0 20px 38px -10px rgba(36, 22, 54, 0.28),
+    0 0 22px rgba(184, 139, 58, 0.36);
+}
+
+.pillow-chip-luxury:hover::before {
+  opacity: 1;
+  animation: pillowOrbitSpin 3.4s linear infinite;
+}
+
+.pillow-chip-luxury img {
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pillow-chip-luxury:hover img {
+  transform: scale(1.12) rotate(-4deg);
+}
+
+/* แสงออร่าเฉพาะสำหรับหมอนกลางใน Recess Stage */
+.recess-pillow-hover-ring {
+  position: absolute;
+  inset: -14px;
+  border-radius: 9999px;
+  border: 1.5px dashed rgba(184, 139, 58, 0.52);
+  background: radial-gradient(circle, rgba(253, 230, 138, 0.2) 0%, rgba(124, 58, 237, 0.1) 52%, transparent 74%);
+  opacity: 0;
+  transform: scale(0.84) rotate(0deg);
+  pointer-events: none;
+  transition:
+    opacity 0.42s ease,
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#recess-pillow-wrap:hover .recess-pillow-hover-ring {
+  opacity: 1;
+  transform: scale(1.06) rotate(24deg);
+}
+
+#recess-pillow-wrap:hover #recess-pillow-img {
+  filter: drop-shadow(0 28px 36px rgba(27, 17, 40, 0.42)) drop-shadow(0 0 28px rgba(212, 175, 55, 0.36)) !important;
 }
 
 .luxury-btn-primary {
@@ -546,6 +945,11 @@ body::after {
   .hero-3d-card,
   .parallax-node,
   .magnetic-cta,
+  .pillow-card-luxury,
+  .pillow-card-luxury::before,
+  .pillow-frame-luxury::before,
+  .pillow-frame-luxury .pillow-sheen-beam,
+  .pillow-chip-luxury::before,
   .falling-snowflake-item,
   .cursor-snow-flake,
   .cursor-frost-ring,

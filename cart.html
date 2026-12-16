@@ -304,6 +304,7 @@
   <script src="products-data.js"></script>
   <script src="pillow-renderer.js"></script>
   <script src="script.js"></script>
+  <script src="pillow-3d.js"></script>
   <script>
     CloudyApp.renderShell({ activePage: 'cart', showBanner: false });
 
@@ -599,13 +600,21 @@
       } else {
         listEl.innerHTML = cart
           .map((item, idx) => `
-            <div class="bg-white/95 rounded-2xl p-3.5 sm:p-4 border border-amber-200/60 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+            <div class="group luxury-card pillow-card-luxury rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
               <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-                <img
-                  src="${item.image}"
-                  alt="${item.name}"
-                  class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl object-contain bg-white p-1.5 border border-amber-200/50 shrink-0"
-                />
+                <button
+                  type="button"
+                  onclick="if(window.openQuickView)openQuickView('${item.id}')"
+                  title="คลิกดูโมเดล 3 มิติ 360°"
+                  class="pillow-frame-luxury pillow-frame-sm w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-white p-1.5 border border-amber-200/60 flex items-center justify-center shrink-0 cursor-pointer"
+                >
+                  <img
+                    src="${item.image}"
+                    alt="${item.name}"
+                    class="w-full h-full object-contain"
+                  />
+                  <span class="z-20 opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-1 right-1 px-1.5 py-0.5 rounded-full bg-[#1B1128]/90 text-amber-100 text-[9px] font-bold border border-amber-300/40 pointer-events-none">360°</span>
+                </button>
                 <div class="min-w-0">
                   <h3 class="font-bold text-sm sm:text-base text-[#1B1424] leading-snug sm:truncate">${item.name}</h3>
                   <p class="font-num-luxury text-xs sm:text-sm font-semibold text-[#7A2946] mt-0.5">฿${item.price.toLocaleString()} / ชิ้น</p>
