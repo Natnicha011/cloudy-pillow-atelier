@@ -143,14 +143,17 @@
                 <span class="px-2.5 sm:px-3 py-1 rounded-full bg-[#FCF8EF] border border-amber-300/70 text-[#8B6420]">฿199 – ฿499</span>
               </div>
 
-              <div class="hero-depth-pop mt-4 sm:mt-5 rounded-2xl sm:rounded-3xl bg-white p-3.5 sm:p-4 border border-amber-200/60 shadow-lg relative">
+              <div onclick="openQuickView('pillow-1')" class="hero-depth-pop mt-4 sm:mt-5 rounded-2xl sm:rounded-3xl bg-white p-3.5 sm:p-4 border border-amber-200/60 shadow-lg relative cursor-pointer group">
                 <span class="hero-depth-badge absolute top-2.5 left-2.5 sm:top-3 sm:left-3 px-2.5 sm:px-3 py-1 rounded-full bg-[#1B1128] text-amber-100 text-[9px] sm:text-[10px] tracking-[0.14em] uppercase font-semibold shadow-md">
                   5-Star Grade
+                </span>
+                <span class="absolute top-2.5 right-2.5 sm:top-3 sm:right-3 px-2.5 py-1 rounded-full bg-[#FAF6EF] border border-amber-300/70 text-[#3D225C] text-[10px] font-bold shadow-xs group-hover:bg-[#1B1128] group-hover:text-amber-100 transition">
+                  🔄 หมุนดู 360°
                 </span>
                 <img
                   src="Pic/หมอนหนุนขาว.jpg"
                   alt="Cloudy Pillow Pure White Hotel Signature"
-                  class="w-full h-40 sm:h-48 object-contain mx-auto"
+                  class="w-full h-40 sm:h-48 object-contain mx-auto group-hover:scale-105 transition-transform"
                 />
                 <div class="mt-2 pt-3 border-t border-slate-100 flex items-center justify-between">
                   <div>
@@ -277,12 +280,12 @@
 
           <!-- ตรงกลาง: ภาพหมอนโปร่งใสลอยกลางจอ เคลื่อนไหว-ขยาย-หมุนตามการเลื่อน -->
           <div class="lg:col-span-4 order-1 lg:order-2 flex flex-col items-center justify-center relative">
-            <div id="recess-pillow-wrap" class="relative flex items-center justify-center will-change-transform">
+            <div id="recess-pillow-wrap" onclick="openRecessActive3D()" title="คลิกเพื่อหมุนชมหมอน 360°" class="relative flex items-center justify-center will-change-transform cursor-pointer group">
               <img
                 id="recess-pillow-img"
                 src="Pic/hero-plum-cutout.png"
                 alt="Cloudy Pillow Floating Showcase"
-                class="w-36 h-36 sm:w-56 sm:h-56 lg:w-72 lg:h-72 xl:w-[22rem] xl:h-[22rem] object-contain select-none pointer-events-none transition-opacity duration-300"
+                class="w-36 h-36 sm:w-56 sm:h-56 lg:w-72 lg:h-72 xl:w-[22rem] xl:h-[22rem] object-contain select-none transition-opacity duration-300"
                 style="filter: drop-shadow(0 24px 32px rgba(27, 17, 40, 0.34));"
               />
             </div>
@@ -300,14 +303,24 @@
                 </div>
               </div>
 
-              <button
-                type="button"
-                id="recess-add-btn"
-                onclick="addToCart('cushion-3')"
-                class="luxury-btn-primary w-full py-2.5 sm:py-3 rounded-full text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
-              >
-                เพิ่มรุ่นนี้ลงตะกร้า →
-              </button>
+              <div class="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  id="recess-3d-btn"
+                  onclick="openQuickView('cushion-3')"
+                  class="w-full py-2.5 sm:py-3 rounded-full bg-[#FAF6EF] hover:bg-amber-50 border border-amber-300/70 text-[#1B1424] text-xs font-semibold transition cursor-pointer"
+                >
+                  🔄 หมุน 360°
+                </button>
+                <button
+                  type="button"
+                  id="recess-add-btn"
+                  onclick="addToCart('cushion-3')"
+                  class="luxury-btn-primary w-full py-2.5 sm:py-3 rounded-full text-white text-xs font-semibold transition cursor-pointer"
+                >
+                  เพิ่มลงตะกร้า →
+                </button>
+              </div>
 
               <!-- ปุ่มสลับรุ่นตรง + Progress Bar -->
               <div class="pt-1 space-y-2">
@@ -718,6 +731,7 @@
   <script src="products-data.js"></script>
   <script src="pillow-renderer.js"></script>
   <script src="script.js"></script>
+  <script src="pillow-3d.js"></script>
   <script>
     CloudyApp.renderShell({ activePage: 'index', showBanner: false });
 
@@ -766,14 +780,16 @@
       return `
         <div class="luxury-card rounded-3xl p-5 hover:-translate-y-1 transition-all flex flex-col justify-between">
           <div>
-            <a href="products.html?cat=${prod.categoryKey}" class="block h-48 rounded-2xl studio-photo-box flex items-center justify-center relative overflow-hidden p-3 border border-amber-200/50">
+            <div onclick="openQuickView('${prod.id}')" class="group cursor-pointer block h-48 rounded-2xl studio-photo-box flex items-center justify-center relative overflow-hidden p-3 border border-amber-200/50">
               ${badgeText ? `<span class="z-10 absolute top-3 left-3 ${badgeCls} text-[11px] font-semibold px-3 py-1 rounded-full shadow-xs">${badgeText}</span>` : ''}
               <span class="z-10 absolute top-3 right-3 bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full">-${discountPct}%</span>
-              <img src="${thumb}" alt="${prod.name}" class="w-full h-full object-contain rounded-xl" />
-            </a>
+              <span class="z-10 opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-[#1B1128]/90 text-amber-100 text-[10px] font-semibold border border-amber-300/40">🔄 ดู 3D 360°</span>
+              <span class="z-10 absolute bottom-2.5 left-2.5 px-2 py-0.5 rounded-full bg-white/90 text-[#3D225C] text-[10px] font-bold border border-amber-200/70">360°</span>
+              <img src="${thumb}" alt="${prod.name}" class="w-full h-full object-contain rounded-xl group-hover:scale-105 transition-transform" />
+            </div>
             <div class="mt-4">
               <div class="flex items-start justify-between gap-2">
-                <h3 class="font-bold text-base sm:text-lg text-[#1B1424] leading-snug">${prod.name}</h3>
+                <h3 onclick="openQuickView('${prod.id}')" class="font-bold text-base sm:text-lg text-[#1B1424] leading-snug cursor-pointer hover:text-[#7A2946] transition">${prod.name}</h3>
                 <span class="text-xs text-amber-500 font-semibold shrink-0 mt-0.5">★ ${prod.ratingScore.toFixed(1)}</span>
               </div>
               <p class="text-xs text-[#7A2946] font-medium mt-1">${prod.colorName}</p>
@@ -1185,6 +1201,11 @@
       let mouseTiltX = 0;
       let mouseTiltY = 0;
 
+      window.openRecessActive3D = function () {
+        const s = slides[activeSlideIdx];
+        if (s && window.openQuickView) window.openQuickView(s.id);
+      };
+
       window.jumpToRecessSlide = function (idx) {
         const scrollable = stage.offsetHeight - window.innerHeight;
         if (scrollable <= 0) return;
@@ -1220,7 +1241,9 @@
         if (stepPrice) stepPrice.textContent = s.price;
         if (callout1Text) callout1Text.textContent = s.c1;
         if (callout2Text) callout2Text.textContent = s.c2;
+        const btn3d = document.getElementById('recess-3d-btn');
         if (addBtn) addBtn.setAttribute('onclick', `addToCart('${s.id}')`);
+        if (btn3d) btn3d.setAttribute('onclick', `openQuickView('${s.id}')`);
 
         pills.forEach((pill, pIdx) => {
           pill.className = pIdx === idx

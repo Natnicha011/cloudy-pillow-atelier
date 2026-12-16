@@ -35,53 +35,74 @@ body {
   position: relative;
   font-family: 'Plus Jakarta Sans', 'Anuphan', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
   font-variant-numeric: lining-nums tabular-nums;
-  background: linear-gradient(140deg, #faf6ef 0%, #f3ecf8 36%, #f9eff4 68%, #f1f0fa 100%);
+  background: linear-gradient(135deg, #fbf7f2 0%, #f4ecf9 36%, #faeff4 68%, #eff3fb 100%);
   color: var(--cp-ink);
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
 
-/* พื้นหลังเล่นสีแบบ Luxury Atelier Silk Mesh */
+/* พื้นหลังเล่นสีเปลี่ยนเฉดแบบสมูท (Smooth Living Aurora Silk Mesh) */
 body::before,
 body::after {
   content: '';
   position: fixed;
-  inset: -14%;
+  inset: -16%;
   pointer-events: none;
   z-index: -1;
+  will-change: transform, filter;
 }
 
 body::before {
   background:
-    radial-gradient(44% 38% at 10% 14%, rgba(124, 92, 168, 0.22) 0%, rgba(124, 92, 168, 0) 70%),
-    radial-gradient(40% 36% at 88% 16%, rgba(196, 146, 88, 0.20) 0%, rgba(196, 146, 88, 0) 72%),
-    radial-gradient(42% 40% at 80% 84%, rgba(168, 92, 128, 0.18) 0%, rgba(168, 92, 128, 0) 72%),
-    radial-gradient(38% 36% at 16% 84%, rgba(100, 116, 178, 0.17) 0%, rgba(100, 116, 178, 0) 72%);
-  animation: luxuryAuraDrift 22s ease-in-out infinite alternate;
+    radial-gradient(46% 42% at 12% 16%, rgba(147, 102, 214, 0.32) 0%, rgba(147, 102, 214, 0) 70%),
+    radial-gradient(42% 38% at 86% 18%, rgba(219, 152, 96, 0.28) 0%, rgba(219, 152, 96, 0) 72%),
+    radial-gradient(44% 42% at 80% 82%, rgba(216, 118, 162, 0.26) 0%, rgba(216, 118, 162, 0) 72%),
+    radial-gradient(40% 38% at 18% 82%, rgba(104, 168, 218, 0.26) 0%, rgba(104, 168, 218, 0) 72%);
+  animation: luxuryColorPlayA 26s linear infinite;
 }
 
 body::after {
   background:
-    radial-gradient(32% 30% at 50% 45%, rgba(236, 214, 178, 0.18) 0%, rgba(236, 214, 178, 0) 75%),
+    radial-gradient(38% 36% at 52% 46%, rgba(232, 188, 128, 0.24) 0%, rgba(232, 188, 128, 0) 74%),
+    radial-gradient(36% 34% at 32% 62%, rgba(168, 126, 226, 0.22) 0%, rgba(168, 126, 226, 0) 72%),
     repeating-linear-gradient(
       125deg,
-      rgba(255, 255, 255, 0.12) 0px,
-      rgba(255, 255, 255, 0.12) 1px,
+      rgba(255, 255, 255, 0.14) 0px,
+      rgba(255, 255, 255, 0.14) 1px,
       transparent 1px,
       transparent 56px
     );
-  opacity: 0.7;
+  opacity: 0.85;
+  animation: luxuryColorPlayB 20s linear infinite;
 }
 
-@keyframes luxuryAuraDrift {
+@keyframes luxuryColorPlayA {
   0% {
     transform: translate3d(0, 0, 0) scale(1);
+    filter: hue-rotate(0deg) saturate(1.05);
   }
   50% {
-    transform: translate3d(-1.5%, 2%, 0) scale(1.03);
+    transform: translate3d(-2%, 2.5%, 0) scale(1.04);
+    filter: hue-rotate(180deg) saturate(1.18);
   }
   100% {
-    transform: translate3d(2%, -1.2%, 0) scale(1.015);
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: hue-rotate(360deg) saturate(1.05);
+  }
+}
+
+@keyframes luxuryColorPlayB {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: hue-rotate(360deg);
+  }
+  50% {
+    transform: translate3d(2%, -2%, 0) scale(1.03);
+    filter: hue-rotate(180deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    filter: hue-rotate(0deg);
   }
 }
 
@@ -528,7 +549,8 @@ body::after {
   .falling-snowflake-item,
   .cursor-snow-flake,
   .cursor-frost-ring,
-  body::before {
+  body::before,
+  body::after {
     animation: none !important;
     transform: none !important;
   }

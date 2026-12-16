@@ -36,6 +36,7 @@ jobs:
           node --check auth-guard.js
           node --check products-data.js
           node --check pillow-renderer.js
+          node --check pillow-3d.js
           node --check script.js
 
       - name: Verify HTML links, DOM IDs, catalog & images

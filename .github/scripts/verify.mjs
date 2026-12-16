@@ -17,6 +17,7 @@ const requiredFiles = [
   'auth-guard.js',
   'products-data.js',
   'pillow-renderer.js',
+  'pillow-3d.js',
   'script.js'
 ];
 
