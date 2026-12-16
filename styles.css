@@ -46,6 +46,11 @@ body :is(h1, h2, h3, button, input, select, textarea) {
   font-family: 'Plus Jakarta Sans', 'Anuphan', 'Noto Sans Thai', system-ui, -apple-system, sans-serif;
 }
 
+body :is(h1, h2, h3).font-extrabold,
+body .font-num-luxury.font-extrabold {
+  font-weight: 700;
+}
+
 /* พื้นหลังเล่นสีเปลี่ยนเฉดแบบสมูท (Smooth Living Aurora Silk Mesh) */
 body::before,
 body::after {

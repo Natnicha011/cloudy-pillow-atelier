@@ -1084,7 +1084,7 @@
               </div>
 
               <div class="flex items-center gap-1.5 pointer-events-auto">
-                <select id="c3d-light-mood" aria-label="เลือกโทนแสง" class="px-2.5 py-1.5 rounded-full bg-white/92 border border-amber-300/70 text-[#1B1424] text-[11px] font-semibold shadow-sm cursor-pointer">
+                <select id="c3d-light-mood" aria-label="เลือกโทนแสง" class="px-2.5 py-1.5 rounded-full bg-white/95 border border-amber-300/70 text-[#1B1424] text-[11px] font-semibold shadow-sm cursor-pointer">
                   <option value="studio">แสงสตูดิโอ</option>
                   <option value="warm">แสงห้องนอนอุ่น</option>
                   <option value="evening">แสงโทนค่ำ</option>
@@ -1092,7 +1092,7 @@
                 <button
                   type="button"
                   id="c3d-mode-toggle"
-                  class="px-3 py-1.5 rounded-full bg-white/92 hover:bg-white border border-amber-300/70 text-[#1B1424] text-[11px] font-semibold shadow-sm transition cursor-pointer"
+                  class="px-3 py-1.5 rounded-full bg-white/95 hover:bg-white border border-amber-300/70 text-[#1B1424] text-[11px] font-semibold shadow-sm transition cursor-pointer"
                 >
                   รูป 2D
                 </button>
@@ -1103,7 +1103,7 @@
             <div id="qv-3d-viewport" class="relative flex-1 w-full min-h-[220px] sm:min-h-[300px] cursor-grab active:cursor-grabbing touch-none select-none">
               <div id="qv-3d-canvas-host" class="w-full h-full"></div>
 
-              <div id="qv-2d-fallback" class="hidden absolute inset-0 flex items-center justify-center p-6 bg-white/92">
+              <div id="qv-2d-fallback" class="hidden absolute inset-0 flex items-center justify-center p-6 bg-white/95">
                 <img id="c3d-img-2d" src="" alt="" class="w-full h-56 sm:h-72 object-contain rounded-xl" />
               </div>
 
