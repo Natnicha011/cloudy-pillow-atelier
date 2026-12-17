@@ -416,8 +416,14 @@
           : '🛡️ บัญชีแอดมิน (สิทธิ์จำกัด): จัดการสต็อกสินค้า อัปเดตสถานะจัดส่ง และดูข้อความติดต่อได้เท่านั้น (ซ่อนยอดขายรวม ข้อมูลส่วนตัวสมาชิก รายงาน CSV และตั้งค่าระบบ)';
       }
 
-      if (settingsTabBtn) settingsTabBtn.classList.toggle('hidden', !owner);
-      if (exportBtn) exportBtn.classList.toggle('hidden', !owner);
+      if (settingsTabBtn) {
+        settingsTabBtn.classList.toggle('hidden', !owner);
+        settingsTabBtn.style.display = owner ? '' : 'none';
+      }
+      if (exportBtn) {
+        exportBtn.classList.toggle('hidden', !owner);
+        exportBtn.style.display = owner ? '' : 'none';
+      }
       if (membersTabBtn) {
         membersTabBtn.textContent = owner ? '👥 สมาชิก & ข้อความติดต่อ' : '💬 ข้อความติดต่อลูกค้า (จำกัดสมาชิก)';
       }

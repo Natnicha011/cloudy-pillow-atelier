@@ -172,12 +172,12 @@ window.CLOUDY_LIVE_STOCK = null;
       if (consoleRole === 'owner') {
         el.classList.remove('hidden');
         el.classList.add('inline-flex');
-        el.innerHTML = '<span>👑</span><span class="hidden md:inline">เจ้าของร้าน</span>';
+        el.innerHTML = '<span>👑</span><span class="hidden md:inline">จัดการร้านทั้งหมด</span>';
         el.title = 'ศูนย์ควบคุมเจ้าของร้าน (เข้าถึงทั้งหมด)';
       } else if (consoleRole === 'admin') {
         el.classList.remove('hidden');
         el.classList.add('inline-flex');
-        el.innerHTML = '<span>🛡️</span><span class="hidden md:inline">หลังบ้าน</span>';
+        el.innerHTML = '<span>🛡️</span><span class="hidden md:inline">หลังบ้าน (จำกัด)</span>';
         el.title = 'ระบบแอดมินร้าน (สิทธิ์จำกัด)';
       } else {
         el.classList.add('hidden');
