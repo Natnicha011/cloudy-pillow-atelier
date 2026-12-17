@@ -24,18 +24,18 @@
           </svg>
         </div>
         <span class="luxury-pill-badge inline-block px-3.5 py-1 rounded-full text-[11px] font-semibold uppercase tracking-[0.16em]">
-          Admin Console
+          Owner &amp; Admin Console
         </span>
-        <h1 class="text-2xl font-extrabold text-[#1B1424]">เข้าสู่ระบบผู้ดูแลร้าน</h1>
+        <h1 class="text-2xl font-extrabold text-[#1B1424]">เข้าสู่ระบบจัดการหลังบ้าน</h1>
         <p class="text-xs sm:text-sm text-slate-600">
-          เฉพาะแอดมินของร้าน Cloudy Pillow เพื่อจัดการสต็อกสินค้า ตรวจสอบคำสั่งซื้อ และฐานข้อมูลหลังบ้าน
+          กรอกรหัสเจ้าของร้านเพื่อเข้าถึงข้อมูลและระบบทั้งหมด หรือรหัสแอดมินเพื่อจัดการสต็อกและสถานะจัดส่ง (สิทธิ์จำกัด)
         </p>
       </div>
 
       <form id="admin-login-form" class="space-y-4">
         <div>
           <label for="admin-passcode-input" class="block text-xs font-semibold text-slate-700 mb-1.5">
-            รหัสแอดมิน (Admin Passcode)
+            รหัสผ่านเจ้าของร้าน / แอดมิน (Passcode)
           </label>
           <div class="relative">
             <input
@@ -43,7 +43,7 @@
               id="admin-passcode-input"
               required
               autocomplete="current-password"
-              placeholder="กรอกรหัสผ่านผู้ดูแลระบบ"
+              placeholder="กรอกรหัสเจ้าของร้าน หรือ รหัสแอดมิน"
               class="w-full px-4 py-3 pr-16 rounded-2xl border border-amber-200/80 bg-white text-sm focus:outline-none focus:border-[#3D225C]"
             />
             <button
@@ -62,7 +62,7 @@
           type="submit"
           class="luxury-btn-primary w-full py-3.5 rounded-2xl text-white font-semibold text-sm transition cursor-pointer"
         >
-          ปลดล็อกเข้าสู่หลังบ้านแอดมิน
+          ปลดล็อกเข้าสู่ระบบหลังบ้าน
         </button>
       </form>
 
@@ -79,7 +79,7 @@
       <div class="luxury-card rounded-[1.75rem] sm:rounded-[2rem] p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div class="flex flex-wrap items-center gap-2">
-            <span class="px-3 py-1 rounded-full bg-[#1B1128] text-amber-200 text-[11px] font-bold uppercase tracking-wider">
+            <span id="console-role-badge" class="px-3 py-1 rounded-full bg-[#1B1128] text-amber-200 text-[11px] font-bold uppercase tracking-wider">
               Admin Verified
             </span>
             <span id="admin-backend-status" class="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
@@ -89,12 +89,18 @@
           <h1 class="text-2xl sm:text-3xl font-extrabold text-[#1B1424] mt-2">
             ศูนย์จัดการหลังบ้าน Cloudy Pillow Atelier
           </h1>
-          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+          <p id="console-role-banner" class="text-xs sm:text-sm text-slate-600 mt-1">
             จัดการสต็อกสินค้าทั้ง 36 ดีไซน์ ดูออเดอร์ทั้งหมด จัดการสถานะจัดส่ง และสำรองฐานข้อมูลร้านค้า
           </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
+          <a
+            href="index.html"
+            class="px-4 py-2.5 rounded-full bg-[#FAF6EF] hover:bg-amber-50 border border-amber-300/70 text-[#3D225C] text-xs font-semibold transition"
+          >
+            🌐 ไปหน้าร้านค้า
+          </a>
           <button
             type="button"
             onclick="refreshAdminAll()"
@@ -107,7 +113,7 @@
             onclick="logoutAdmin()"
             class="px-4 py-2.5 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-semibold transition cursor-pointer"
           >
-            ออกจากระบบแอดมิน
+            ออกจากระบบหลังบ้าน
           </button>
         </div>
       </div>
@@ -136,19 +142,19 @@
         </div>
       </div>
 
-      <!-- แถบเลือกเมนูแอดมิน -->
+      <!-- แถบเลือกเมนูแอดมิน / เจ้าของร้าน -->
       <div class="flex flex-wrap items-center gap-2" id="admin-tabs">
         <button type="button" data-tab="inventory" class="admin-tab-btn px-4 py-2.5 rounded-full bg-[#1B1128] text-amber-100 border border-amber-300/60 text-xs sm:text-sm font-semibold cursor-pointer transition">
           📦 จัดการสต็อกสินค้า
         </button>
         <button type="button" data-tab="orders" class="admin-tab-btn px-4 py-2.5 rounded-full bg-white text-slate-700 border border-amber-200/70 hover:bg-purple-50 text-xs sm:text-sm font-semibold cursor-pointer transition">
-          🧾 ดูออเดอร์ทั้งหมด
+          🧾 ดูออเดอร์ &amp; จัดส่ง
         </button>
-        <button type="button" data-tab="members" class="admin-tab-btn px-4 py-2.5 rounded-full bg-white text-slate-700 border border-amber-200/70 hover:bg-purple-50 text-xs sm:text-sm font-semibold cursor-pointer transition">
+        <button type="button" id="admin-tab-members" data-tab="members" class="admin-tab-btn px-4 py-2.5 rounded-full bg-white text-slate-700 border border-amber-200/70 hover:bg-purple-50 text-xs sm:text-sm font-semibold cursor-pointer transition">
           👥 สมาชิก &amp; ข้อความติดต่อ
         </button>
-        <button type="button" data-tab="settings" class="admin-tab-btn px-4 py-2.5 rounded-full bg-white text-slate-700 border border-amber-200/70 hover:bg-purple-50 text-xs sm:text-sm font-semibold cursor-pointer transition">
-          ⚙️ ตั้งค่าหลังบ้าน &amp; รหัสแอดมิน
+        <button type="button" id="admin-tab-settings" data-tab="settings" class="admin-tab-btn px-4 py-2.5 rounded-full bg-white text-slate-700 border border-amber-200/70 hover:bg-purple-50 text-xs sm:text-sm font-semibold cursor-pointer transition">
+          👑 ตั้งค่าระบบ &amp; รหัส (เจ้าของร้าน)
         </button>
       </div>
 
@@ -216,6 +222,7 @@
 
           <button
             type="button"
+            id="btn-export-csv"
             onclick="exportOrdersCsv()"
             class="px-5 py-2.5 rounded-2xl bg-[#1B1128] hover:bg-[#2E1E44] text-amber-100 text-xs sm:text-sm font-semibold transition cursor-pointer shrink-0"
           >
@@ -245,26 +252,53 @@
         </div>
       </div>
 
-      <!-- แท็บ 4: ตั้งค่าฐานข้อมูลหลังบ้าน & เปลี่ยนรหัสแอดมิน -->
+      <!-- แท็บ 4: ตั้งค่าฐานข้อมูลหลังบ้าน & เปลี่ยนรหัสผ่าน (เฉพาะเจ้าของร้านเท่านั้น) -->
       <div id="tab-panel-settings" class="admin-panel hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- เปลี่ยนรหัสผ่านแอดมิน -->
-        <div class="lg:col-span-6 luxury-card rounded-3xl p-5 sm:p-6 space-y-4">
-          <h2 class="text-lg font-bold text-[#1B1424]">🔐 เปลี่ยนรหัสแอดมิน (Admin Passcode)</h2>
-          <p class="text-xs text-slate-500">รหัสผ่านใหม่จะถูกเข้ารหัสแบบ SHA-256 ก่อนบันทึกลงในฐานข้อมูลหลังบ้าน</p>
+        <!-- เปลี่ยนรหัสผ่านเจ้าของร้าน & แอดมิน + จัดการสิทธิ์บัญชี -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="luxury-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <h2 class="text-lg font-bold text-[#1B1424]">👑 เปลี่ยนรหัสเจ้าของร้าน (Owner Passcode)</h2>
+            <p class="text-xs text-slate-500">ใช้ปลดล็อกทั้งหน้าศูนย์ควบคุมทั้งหมดและการเข้าสู่ระบบผ่านอีเมลเจ้าของร้าน (SHA-256)</p>
 
-          <form id="change-admin-pass-form" class="space-y-3.5">
-            <div>
-              <label for="current-admin-pass" class="block text-xs font-semibold text-slate-700 mb-1">รหัสแอดมินปัจจุบัน</label>
-              <input type="password" id="current-admin-pass" required class="w-full px-4 py-2.5 rounded-xl border border-purple-100 bg-white text-sm focus:outline-none focus:border-purple-400" />
-            </div>
-            <div>
-              <label for="new-admin-pass" class="block text-xs font-semibold text-slate-700 mb-1">รหัสแอดมินใหม่ (อย่างน้อย 6 ตัวอักษร)</label>
-              <input type="password" id="new-admin-pass" required minlength="6" class="w-full px-4 py-2.5 rounded-xl border border-purple-100 bg-white text-sm focus:outline-none focus:border-purple-400" />
-            </div>
-            <button type="submit" class="luxury-btn-primary px-5 py-2.5 rounded-2xl text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
-              บันทึกรหัสแอดมินใหม่
-            </button>
-          </form>
+            <form id="change-owner-pass-form" class="space-y-3">
+              <div>
+                <label for="current-owner-pass" class="block text-xs font-semibold text-slate-700 mb-1">รหัสเจ้าของร้านปัจจุบัน</label>
+                <input type="password" id="current-owner-pass" required class="w-full px-4 py-2.5 rounded-xl border border-purple-100 bg-white text-sm focus:outline-none focus:border-purple-400" />
+              </div>
+              <div>
+                <label for="new-owner-pass" class="block text-xs font-semibold text-slate-700 mb-1">รหัสเจ้าของร้านใหม่ (อย่างน้อย 6 ตัวอักษร)</label>
+                <input type="password" id="new-owner-pass" required minlength="6" class="w-full px-4 py-2.5 rounded-xl border border-purple-100 bg-white text-sm focus:outline-none focus:border-purple-400" />
+              </div>
+              <button type="submit" class="px-5 py-2.5 rounded-2xl bg-[#1B1128] hover:bg-[#2F1D45] text-amber-100 text-xs sm:text-sm font-semibold transition cursor-pointer">
+                บันทึกรหัสเจ้าของร้านใหม่
+              </button>
+            </form>
+          </div>
+
+          <div class="luxury-card rounded-3xl p-5 sm:p-6 space-y-4">
+            <h2 class="text-lg font-bold text-[#1B1424]">🔐 เปลี่ยนรหัสแอดมิน (Admin Passcode)</h2>
+            <p class="text-xs text-slate-500">รหัสผ่านใหม่จะถูกเข้ารหัสแบบ SHA-256 ก่อนบันทึกลงในฐานข้อมูลหลังบ้าน</p>
+
+            <form id="change-admin-pass-form" class="space-y-3.5">
+              <div>
+                <label for="current-admin-pass" class="block text-xs font-semibold text-slate-700 mb-1">รหัสแอดมินปัจจุบัน</label>
+                <input type="password" id="current-admin-pass" required class="w-full px-4 py-2.5 rounded-xl border border-purple-100 bg-white text-sm focus:outline-none focus:border-purple-400" />
+              </div>
+              <div>
+                <label for="new-admin-pass" class="block text-xs font-semibold text-slate-700 mb-1">รหัสแอดมินใหม่ (อย่างน้อย 6 ตัวอักษร)</label>
+                <input type="password" id="new-admin-pass" required minlength="6" class="w-full px-4 py-2.5 rounded-xl border border-purple-100 bg-white text-sm focus:outline-none focus:border-purple-400" />
+              </div>
+              <button type="submit" class="luxury-btn-primary px-5 py-2.5 rounded-2xl text-white text-xs sm:text-sm font-semibold transition cursor-pointer">
+                บันทึกรหัสแอดมินใหม่
+              </button>
+            </form>
+          </div>
+
+          <div class="luxury-card rounded-3xl p-5 sm:p-6 space-y-3">
+            <h2 class="text-lg font-bold text-[#1B1424]">🛡️ จัดการสิทธิ์บัญชีสมาชิก (Owner Only)</h2>
+            <p class="text-xs text-slate-500">กำหนดสิทธิ์ให้บัญชีที่ลงทะเบียนไว้เป็น "สมาชิกทั่วไป" หรือ "แอดมินร้าน (สิทธิ์จำกัด)"</p>
+            <div id="owner-role-manager-list" class="space-y-2.5"></div>
+          </div>
         </div>
 
         <!-- เชื่อมต่อ Cloud API / สำรองข้อมูล JSON -->
@@ -337,11 +371,58 @@
       { key: 'returned', label: '🟠 ของโดนตีกลับ', badge: 'bg-orange-100 text-orange-800 border-orange-300' }
     ];
 
+    function getActiveRole() {
+      return CloudyApp.getConsoleRole ? CloudyApp.getConsoleRole() : '';
+    }
+
+    function isOwnerRole() {
+      return getActiveRole() === 'owner';
+    }
+
     function isAdminAuthenticated() {
-      try {
-        return sessionStorage.getItem(ADMIN_SESSION_KEY) === 'verified';
-      } catch (e) {
-        return false;
+      const r = getActiveRole();
+      return r === 'owner' || r === 'admin';
+    }
+
+    function maskPhone(phone) {
+      const s = String(phone || '').trim();
+      if (!s || s === '-') return '-';
+      if (s.length <= 4) return 'xxx-xxxx';
+      return s.slice(0, 3) + '-xxx-' + s.slice(-2);
+    }
+
+    function applyRoleUiRestrictions() {
+      const owner = isOwnerRole();
+      const roleBadge = document.getElementById('console-role-badge');
+      const roleBanner = document.getElementById('console-role-banner');
+      const settingsTabBtn = document.getElementById('admin-tab-settings');
+      const membersTabBtn = document.getElementById('admin-tab-members');
+      const exportBtn = document.getElementById('btn-export-csv');
+      const settingsPanel = document.getElementById('tab-panel-settings');
+
+      if (roleBadge) {
+        if (owner) {
+          roleBadge.textContent = '👑 OWNER VERIFIED · เข้าถึงทั้งหมด';
+          roleBadge.className = 'px-3 py-1 rounded-full bg-[#1B1128] text-amber-200 border border-amber-300/60 text-[11px] font-bold uppercase tracking-wider';
+        } else {
+          roleBadge.textContent = '🛡️ ADMIN · สิทธิ์จำกัด';
+          roleBadge.className = 'px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-[11px] font-bold uppercase tracking-wider';
+        }
+      }
+
+      if (roleBanner) {
+        roleBanner.textContent = owner
+          ? '👑 บัญชีเจ้าของร้าน (Full Access): ดูยอดขายรวม รายชื่อสมาชิกทั้งหมด รายงาน CSV ลบออเดอร์ ตั้งค่ารหัสผ่าน และสำรองฐานข้อมูลได้ครบทุกส่วน'
+          : '🛡️ บัญชีแอดมิน (สิทธิ์จำกัด): จัดการสต็อกสินค้า อัปเดตสถานะจัดส่ง และดูข้อความติดต่อได้เท่านั้น (ซ่อนยอดขายรวม ข้อมูลส่วนตัวสมาชิก รายงาน CSV และตั้งค่าระบบ)';
+      }
+
+      if (settingsTabBtn) settingsTabBtn.classList.toggle('hidden', !owner);
+      if (exportBtn) exportBtn.classList.toggle('hidden', !owner);
+      if (membersTabBtn) {
+        membersTabBtn.textContent = owner ? '👥 สมาชิก & ข้อความติดต่อ' : '💬 ข้อความติดต่อลูกค้า (จำกัดสมาชิก)';
+      }
+      if (!owner && settingsPanel && !settingsPanel.classList.contains('hidden')) {
+        switchAdminTab('inventory');
       }
     }
 
@@ -376,13 +457,20 @@
       const totalUnits = stockEntries.reduce((sum, s) => sum + (Number(s.stock) || 0), 0);
       const lowCount = stockEntries.filter((s) => (Number(s.stock) || 0) <= 5).length;
 
-      document.getElementById('kpi-revenue').textContent = `฿${totalRevenue.toLocaleString()}`;
-      document.getElementById('kpi-revenue-sub').textContent = `เฉลี่ย ฿${orders.length ? Math.round(totalRevenue / orders.length).toLocaleString() : 0} / ออเดอร์`;
+      const owner = isOwnerRole();
+      if (owner) {
+        document.getElementById('kpi-revenue').textContent = `฿${totalRevenue.toLocaleString()}`;
+        document.getElementById('kpi-revenue-sub').textContent = `เฉลี่ย ฿${orders.length ? Math.round(totalRevenue / orders.length).toLocaleString() : 0} / ออเดอร์`;
+        document.getElementById('kpi-members').textContent = `${accounts.length} คน`;
+      } else {
+        document.getElementById('kpi-revenue').textContent = '🔒 เจ้าของร้าน';
+        document.getElementById('kpi-revenue-sub').textContent = 'จำกัดสิทธิ์การดูยอดขาย';
+        document.getElementById('kpi-members').textContent = '🔒 เจ้าของร้าน';
+      }
       document.getElementById('kpi-orders').textContent = String(orders.length);
       document.getElementById('kpi-pending').textContent = `รอดำเนินการ ${pendingCount} รายการ`;
       document.getElementById('kpi-stock-total').textContent = `${totalUnits.toLocaleString()} ชิ้น`;
       document.getElementById('kpi-stock-low').textContent = `ใกล้หมด / หมด ${lowCount} รุ่น`;
-      document.getElementById('kpi-members').textContent = `${accounts.length} คน`;
       document.getElementById('kpi-inquiries').textContent = `ข้อความติดต่อ ${inquiries.length} รายการ`;
 
       const settings = CloudyApp.Backend.getSettings();
@@ -548,12 +636,24 @@
         return;
       }
 
+      const owner = isOwnerRole();
       container.innerHTML = filtered
         .map((order) => {
           const stObj = ORDER_STATUS_OPTIONS.find((s) => s.key === (order.status || 'pending')) || ORDER_STATUS_OPTIONS[0];
           const optionsHtml = ORDER_STATUS_OPTIONS.map(
             (opt) => `<option value="${opt.key}" ${opt.key === (order.status || 'pending') ? 'selected' : ''}>${opt.label}</option>`
           ).join('');
+          const priceHtml = owner
+            ? `<p class="font-num-luxury text-2xl font-bold text-[#7A2946]">฿${Number(order.netTotal || 0).toLocaleString()}</p>`
+            : `<span class="px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold">🔒 ยอดเงินเฉพาะเจ้าของร้าน</span>`;
+          const phoneDisplay = owner ? escapeHtml(order.phone) : escapeHtml(maskPhone(order.phone));
+          const addressDisplay = owner ? escapeHtml(order.address || '-') : '🔒 สงวนสิทธิ์เฉพาะเจ้าของร้าน (แอดมินดูได้เฉพาะสถานะ)';
+          const emailLine = order.memberEmail
+            ? `<p><span class="text-slate-500">อีเมลสมาชิก:</span> ${owner ? escapeHtml(order.memberEmail) : '🔒 สงวนสิทธิ์เจ้าของร้าน'}</p>`
+            : '';
+          const deleteBtnHtml = owner
+            ? `<button type="button" onclick="adminDeleteOrder('${escapeHtml(order.orderId)}')" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer transition">ลบออเดอร์นี้</button>`
+            : `<span class="text-[11px] text-slate-400">🔒 การลบออเดอร์จำกัดเฉพาะเจ้าของร้าน</span>`;
 
           return `
             <div class="luxury-card rounded-3xl p-5 sm:p-6 space-y-4">
@@ -563,15 +663,15 @@
                   <span class="text-xs text-slate-500">${escapeHtml(order.dateTime)}</span>
                   <span class="px-3 py-0.5 rounded-full text-xs font-bold border ${stObj.badge}">${stObj.label}</span>
                 </div>
-                <p class="font-num-luxury text-2xl font-bold text-[#7A2946]">฿${Number(order.netTotal || 0).toLocaleString()}</p>
+                ${priceHtml}
               </div>
 
               <div class="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs sm:text-sm">
                 <div class="md:col-span-6 space-y-1.5">
-                  <p><span class="text-slate-500">ผู้รับ:</span> <b>${escapeHtml(order.customerName)}</b> (${escapeHtml(order.phone)})</p>
-                  <p><span class="text-slate-500">ที่อยู่จัดส่ง:</span> ${escapeHtml(order.address || '-')}</p>
+                  <p><span class="text-slate-500">ผู้รับ:</span> <b>${escapeHtml(order.customerName)}</b> (${phoneDisplay})</p>
+                  <p><span class="text-slate-500">ที่อยู่จัดส่ง:</span> ${addressDisplay}</p>
                   ${order.note ? `<p><span class="text-slate-500">หมายเหตุ:</span> ${escapeHtml(order.note)}</p>` : ''}
-                  ${order.memberEmail ? `<p><span class="text-slate-500">อีเมลสมาชิก:</span> ${escapeHtml(order.memberEmail)}</p>` : ''}
+                  ${emailLine}
                 </div>
                 <div class="md:col-span-6 space-y-1.5">
                   <p><span class="text-slate-500">รายการสินค้า:</span> <span class="font-medium text-[#1B1424]">${escapeHtml(order.itemsSummary)}</span></p>
@@ -591,13 +691,7 @@
                   </select>
                 </div>
 
-                <button
-                  type="button"
-                  onclick="adminDeleteOrder('${escapeHtml(order.orderId)}')"
-                  class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer transition"
-                >
-                  ลบออเดอร์นี้
-                </button>
+                ${deleteBtnHtml}
               </div>
             </div>
           `;
@@ -613,6 +707,10 @@
     };
 
     window.adminDeleteOrder = function (orderId) {
+      if (!isOwnerRole()) {
+        CloudyApp.showToast('ขออภัย สิทธิ์แอดมินไม่สามารถลบออเดอร์ได้ (เฉพาะเจ้าของร้าน)', true);
+        return;
+      }
       if (!confirm(`ยืนยันการลบออเดอร์ ${orderId} ออกจากฐานข้อมูลหลังบ้าน?`)) return;
       CloudyApp.Backend.deleteOrder(orderId);
       renderKpis();
@@ -621,6 +719,10 @@
     };
 
     window.exportOrdersCsv = function () {
+      if (!isOwnerRole()) {
+        CloudyApp.showToast('ขออภัย รายงาน CSV สงวนสิทธิ์เฉพาะเจ้าของร้านเท่านั้น', true);
+        return;
+      }
       const orders = CloudyApp.Backend.getOrders();
       const header = ['OrderID', 'DateTime', 'Customer', 'Phone', 'Address', 'Items', 'Payment', 'PromoCode', 'NetTotal', 'Status'];
       const rows = orders.map((o) =>
@@ -650,21 +752,34 @@
     };
 
     function renderMembersAndInquiries() {
+      const owner = isOwnerRole();
       const accounts = Object.values(CloudyApp.Backend.getAccountsMap());
       const inquiries = CloudyApp.Backend.getInquiries();
 
-      document.getElementById('members-count-badge').textContent = `${accounts.length} คน`;
+      document.getElementById('members-count-badge').textContent = owner ? `${accounts.length} คน` : '🔒 เจ้าของร้าน';
       document.getElementById('inquiries-count-badge').textContent = `${inquiries.length} รายการ`;
 
       const membersEl = document.getElementById('admin-members-list');
-      if (accounts.length === 0) {
+      if (!owner) {
+        membersEl.innerHTML = `
+          <div class="p-6 rounded-2xl bg-[#FAF6EF] border border-amber-300/70 text-center space-y-2">
+            <p class="text-sm font-bold text-[#3D225C]">🔒 จำกัดสิทธิ์สำหรับแอดมินร้าน</p>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              ข้อมูลรายชื่อ อีเมล เบอร์โทร และที่อยู่ส่วนตัวของสมาชิกสงวนสิทธิ์ให้เข้าชมได้เฉพาะบัญชี <b>เจ้าของร้าน</b> เท่านั้น
+            </p>
+          </div>
+        `;
+      } else if (accounts.length === 0) {
         membersEl.innerHTML = '<p class="text-xs text-slate-500 py-6 text-center">ยังไม่มีสมาชิกสมัครใช้งานในเครื่องนี้</p>';
       } else {
         membersEl.innerHTML = accounts
           .map((acc) => `
             <div class="p-3.5 rounded-2xl bg-white border border-amber-200/60 space-y-1 text-xs">
               <div class="flex items-center justify-between gap-2">
-                <span class="font-bold text-sm text-[#1B1424]">${escapeHtml(acc.name)}</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="font-bold text-sm text-[#1B1424]">${escapeHtml(acc.name)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${acc.role === 'admin' ? 'bg-amber-100 text-amber-800' : 'bg-purple-50 text-purple-700'}">${acc.role === 'admin' ? 'แอดมิน' : 'สมาชิก'}</span>
+                </div>
                 <span class="text-[11px] text-purple-700 font-medium">${escapeHtml(acc.email)}</span>
               </div>
               <p class="text-slate-600">โทร: ${escapeHtml(acc.phone || '-')} • ที่อยู่: ${escapeHtml(acc.address || '-')}</p>
@@ -692,13 +807,61 @@
       }
     }
 
+    function renderOwnerRoleManager() {
+      const host = document.getElementById('owner-role-manager-list');
+      if (!host) return;
+      if (!isOwnerRole()) {
+        host.innerHTML = '';
+        return;
+      }
+      const accounts = Object.values(CloudyApp.Backend.getAccountsMap());
+      if (accounts.length === 0) {
+        host.innerHTML = '<p class="text-xs text-slate-500 py-3">ยังไม่มีบัญชีสมาชิกที่ลงทะเบียนไว้เพิ่มเติม (บัญชีเจ้าของร้านและแอดมินหลักพร้อมใช้งานแล้ว)</p>';
+        return;
+      }
+      host.innerHTML = accounts
+        .map((acc) => {
+          const email = escapeHtml(acc.email || '');
+          const isAdm = acc.role === 'admin';
+          return `
+            <div class="p-3 rounded-2xl bg-[#FAF6EF] border border-amber-200/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <p class="font-bold text-[#1B1424] truncate">${escapeHtml(acc.name || acc.email)}</p>
+                <p class="text-[11px] text-slate-500 truncate">${email}</p>
+              </div>
+              <select
+                onchange="ownerUpdateMemberRole('${email}', this.value)"
+                class="px-3 py-1.5 rounded-xl border border-amber-300 bg-white font-semibold text-[#3D225C] cursor-pointer"
+              >
+                <option value="member" ${!isAdm ? 'selected' : ''}>สมาชิกทั่วไป</option>
+                <option value="admin" ${isAdm ? 'selected' : ''}>แอดมิน (สิทธิ์จำกัด)</option>
+              </select>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    window.ownerUpdateMemberRole = function (email, nextRole) {
+      if (!isOwnerRole()) return;
+      CloudyApp.Backend.setAccountRole(email, nextRole);
+      renderMembersAndInquiries();
+      renderOwnerRoleManager();
+      CloudyApp.showToast(`ปรับสิทธิ์ของ ${email} เป็น "${nextRole === 'admin' ? 'แอดมิน (สิทธิ์จำกัด)' : 'สมาชิกทั่วไป'}" แล้ว`, false);
+    };
+
     function renderSettingsForm() {
       const settings = CloudyApp.Backend.getSettings();
       const input = document.getElementById('cloud-api-url-input');
       if (input) input.value = settings.cloudApiUrl || '';
+      renderOwnerRoleManager();
     }
 
     window.saveCloudApiUrl = function () {
+      if (!isOwnerRole()) {
+        CloudyApp.showToast('ขออภัย เฉพาะเจ้าของร้านเท่านั้นที่แก้ไข Cloud API ได้', true);
+        return;
+      }
       const url = (document.getElementById('cloud-api-url-input').value || '').trim();
       CloudyApp.Backend.saveSettings({ cloudApiUrl: url });
       renderKpis();
@@ -706,6 +869,10 @@
     };
 
     window.downloadBackendBackup = function () {
+      if (!isOwnerRole()) {
+        CloudyApp.showToast('ขออภัย การสำรองข้อมูลระบบสงวนสิทธิ์เฉพาะเจ้าของร้าน', true);
+        return;
+      }
       const json = CloudyApp.Backend.exportBackupJson();
       const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
@@ -718,6 +885,10 @@
     };
 
     function switchAdminTab(tabName) {
+      if (tabName === 'settings' && !isOwnerRole()) {
+        CloudyApp.showToast('ขออภัย แท็บตั้งค่าระบบสงวนสิทธิ์เฉพาะเจ้าของร้านเท่านั้น', true);
+        return;
+      }
       document.querySelectorAll('.admin-tab-btn').forEach((btn) => {
         const active = btn.dataset.tab === tabName;
         btn.className = active
@@ -730,6 +901,7 @@
     }
 
     window.refreshAdminAll = function () {
+      applyRoleUiRestrictions();
       renderKpis();
       renderInventory();
       renderAdminOrders();
@@ -738,13 +910,15 @@
     };
 
     window.logoutAdmin = function () {
-      try {
-        sessionStorage.removeItem(ADMIN_SESSION_KEY);
-      } catch (e) {}
+      if (CloudyApp.setConsoleRole) CloudyApp.setConsoleRole('');
+      const currentUser = CloudyApp.getUser();
+      if (currentUser && (currentUser.role === 'owner' || currentUser.role === 'admin')) {
+        CloudyApp.setUser(null);
+      }
       document.getElementById('admin-dashboard-view').classList.add('hidden');
       document.getElementById('admin-login-gate').classList.remove('hidden');
       document.getElementById('admin-passcode-input').value = '';
-      CloudyApp.showToast('ออกจากระบบแอดมินแล้ว', false);
+      CloudyApp.showToast('ออกจากระบบหลังบ้านแล้ว', false);
     };
 
     function unlockAdminView() {
@@ -752,6 +926,7 @@
       document.getElementById('admin-dashboard-view').classList.remove('hidden');
       populateCategoryDropdown();
       refreshAdminAll();
+      switchAdminTab('inventory');
     }
 
     document.getElementById('toggle-admin-pass-btn').addEventListener('click', () => {
@@ -766,18 +941,32 @@
       e.preventDefault();
       const pass = document.getElementById('admin-passcode-input').value;
       const errEl = document.getElementById('admin-login-error');
-      const ok = await CloudyApp.Backend.verifyAdminPasscode(pass);
-      if (!ok) {
-        errEl.textContent = '⚠️ รหัสแอดมินไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง';
+      const role = CloudyApp.Backend.verifyConsolePasscode
+        ? await CloudyApp.Backend.verifyConsolePasscode(pass)
+        : ((await CloudyApp.Backend.verifyAdminPasscode(pass)) ? 'admin' : null);
+      if (!role) {
+        errEl.textContent = '⚠️ รหัสผ่านไม่ถูกต้อง กรุณาตรวจสอบอีกครั้ง';
         errEl.classList.remove('hidden');
         return;
       }
       errEl.classList.add('hidden');
-      try {
-        sessionStorage.setItem(ADMIN_SESSION_KEY, 'verified');
-      } catch (err) {}
+      if (CloudyApp.setConsoleRole) CloudyApp.setConsoleRole(role);
+      const currUser = CloudyApp.getUser();
+      if (!currUser || role === 'owner') {
+        CloudyApp.setUser({
+          name: role === 'owner' ? 'เจ้าของร้าน Cloudy Pillow' : 'แอดมินร้าน Cloudy Pillow',
+          email: role === 'owner' ? 'owner@cloudypillow.com' : 'admin@cloudypillow.com',
+          role,
+          phone: '095-854-7241',
+          address: role === 'owner' ? 'Cloudy Pillow Atelier Flagship' : 'ฝ่ายปฏิบัติการ Cloudy Pillow',
+          note: role === 'owner' ? 'Full Access' : 'Restricted Admin'
+        });
+      }
       unlockAdminView();
-      CloudyApp.showToast('เข้าสู่ระบบแอดมินสำเร็จ', false);
+      CloudyApp.showToast(
+        role === 'owner' ? 'เข้าสู่ระบบเจ้าของร้านสำเร็จ (เข้าถึงทั้งหมด) 👑' : 'เข้าสู่ระบบแอดมินสำเร็จ (สิทธิ์จำกัด) 🛡️',
+        false
+      );
     });
 
     document.getElementById('admin-tabs').addEventListener('click', (e) => {
@@ -791,12 +980,40 @@
     document.getElementById('ord-search').addEventListener('input', renderAdminOrders);
     document.getElementById('ord-status-filter').addEventListener('change', renderAdminOrders);
 
+    document.getElementById('change-owner-pass-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!isOwnerRole()) {
+        CloudyApp.showToast('เฉพาะเจ้าของร้านเท่านั้นที่เปลี่ยนรหัสเจ้าของร้านได้', true);
+        return;
+      }
+      const curr = document.getElementById('current-owner-pass').value;
+      const next = document.getElementById('new-owner-pass').value;
+      const valid = await CloudyApp.Backend.verifyOwnerPasscode(curr);
+      if (!valid) {
+        CloudyApp.showToast('รหัสเจ้าของร้านปัจจุบันไม่ถูกต้อง', true);
+        return;
+      }
+      const saved = await CloudyApp.Backend.setOwnerPasscode(next);
+      if (!saved) {
+        CloudyApp.showToast('กรุณาตั้งรหัสใหม่อย่างน้อย 6 ตัวอักษร', true);
+        return;
+      }
+      e.target.reset();
+      CloudyApp.showToast('เปลี่ยนรหัสเจ้าของร้านเรียบร้อยแล้ว', false);
+    });
+
     document.getElementById('change-admin-pass-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (!isOwnerRole()) {
+        CloudyApp.showToast('เฉพาะเจ้าของร้านเท่านั้นที่เปลี่ยนรหัสแอดมินได้', true);
+        return;
+      }
       const curr = document.getElementById('current-admin-pass').value;
       const next = document.getElementById('new-admin-pass').value;
-      const valid = await CloudyApp.Backend.verifyAdminPasscode(curr);
-      if (!valid) {
+      const currRole = CloudyApp.Backend.verifyConsolePasscode
+        ? await CloudyApp.Backend.verifyConsolePasscode(curr)
+        : ((await CloudyApp.Backend.verifyAdminPasscode(curr)) ? 'admin' : null);
+      if (currRole !== 'admin') {
         CloudyApp.showToast('รหัสแอดมินปัจจุบันไม่ถูกต้อง', true);
         return;
       }
@@ -810,6 +1027,11 @@
     });
 
     document.getElementById('import-backup-file').addEventListener('change', (e) => {
+      if (!isOwnerRole()) {
+        CloudyApp.showToast('ขออภัย เฉพาะเจ้าของร้านเท่านั้นที่นำเข้าไฟล์กู้คืนระบบได้', true);
+        e.target.value = '';
+        return;
+      }
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const reader = new FileReader();

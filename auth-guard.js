@@ -6,11 +6,17 @@
 
   var isAuthenticated = false;
   try {
-    var raw = localStorage.getItem(USER_KEY);
-    if (raw) {
-      var parsed = JSON.parse(raw);
-      if (parsed && typeof parsed.email === 'string' && parsed.email.trim().length > 0) {
-        isAuthenticated = true;
+    var consoleRole = sessionStorage.getItem('cloudy_admin_session') || '';
+    if (consoleRole === 'owner' || consoleRole === 'admin' || consoleRole === 'verified') {
+      isAuthenticated = true;
+    }
+    if (!isAuthenticated) {
+      var raw = localStorage.getItem(USER_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed.email === 'string' && parsed.email.trim().length > 0) {
+          isAuthenticated = true;
+        }
       }
     }
   } catch (e) {

@@ -20,7 +20,7 @@
         <span class="px-2.5 py-0.5 rounded-full bg-amber-300 text-[#1B1128] font-bold text-[11px] shrink-0">MEMBER ONLY</span>
         <span>กรุณา<strong>สมัครสมาชิกหรือเข้าสู่ระบบ</strong>ก่อนเข้าชมคอลเลกชันและสั่งซื้อสินค้า</span>
       </div>
-      <a href="admin.html" class="text-[11px] text-amber-200/90 hover:text-white underline shrink-0">สำหรับแอดมินร้าน →</a>
+      <a href="admin.html" class="text-[11px] text-amber-200/90 hover:text-white underline shrink-0">สำหรับแอดมิน / เจ้าของร้าน →</a>
     </div>
 
     <!-- มุมมองสำหรับผู้ที่ยังไม่ได้เข้าสู่ระบบ -->
@@ -220,11 +220,19 @@
     <div id="member-dashboard-view" class="hidden max-w-4xl w-full luxury-card rounded-[2.2rem] overflow-hidden grid grid-cols-1 md:grid-cols-12 animate-fade-up">
       <div class="md:col-span-5 bg-gradient-to-br from-[#FBF7F0] via-[#F7EFFB] to-[#F9EFF4] p-6 sm:p-8 flex flex-col justify-between space-y-6 border-b md:border-b-0 md:border-r border-amber-200/50">
         <div>
-          <span class="luxury-pill-badge inline-block px-3 py-1 rounded-full text-xs font-bold">
+          <span id="member-role-badge" class="luxury-pill-badge inline-block px-3 py-1 rounded-full text-xs font-bold">
             👑 Cloudy Member Club
           </span>
           <h2 id="member-greeting" class="text-2xl font-extrabold text-[#1B1424] mt-4"></h2>
           <p id="member-email-text" class="text-xs text-slate-600 mt-1"></p>
+
+          <a
+            id="member-console-link"
+            href="admin.html"
+            class="hidden mt-3 w-full py-2.5 px-3.5 rounded-xl bg-[#1B1128] hover:bg-[#2F1D45] text-amber-100 border border-amber-300/60 text-xs font-semibold text-center shadow-sm transition"
+          >
+            👑 เปิดศูนย์ควบคุมหลังบ้าน →
+          </a>
 
           <div class="mt-5 luxury-card pillow-card-luxury rounded-2xl p-4 space-y-2">
             <p class="text-xs font-bold text-[#3D225C]">🎟️ โค้ดส่วนลดสำหรับสมาชิก</p>
@@ -375,6 +383,33 @@
         return;
       }
 
+      const badgeEl = document.getElementById('member-role-badge');
+      const consoleLinkEl = document.getElementById('member-console-link');
+      const activeRole = CloudyApp.getConsoleRole ? (CloudyApp.getConsoleRole() || user.role || 'member') : (user.role || 'member');
+      if (badgeEl) {
+        if (activeRole === 'owner') {
+          badgeEl.textContent = '👑 เจ้าของร้าน · Full Web Access';
+        } else if (activeRole === 'admin') {
+          badgeEl.textContent = '🛡️ แอดมินร้าน · สิทธิ์จำกัด';
+        } else {
+          badgeEl.textContent = '👑 Cloudy Member Club';
+        }
+      }
+      if (consoleLinkEl) {
+        if (activeRole === 'owner') {
+          consoleLinkEl.textContent = '👑 เข้าสู่ศูนย์จัดการเจ้าของร้าน (ทั้งหมด) →';
+          consoleLinkEl.classList.remove('hidden');
+          consoleLinkEl.classList.add('block');
+        } else if (activeRole === 'admin') {
+          consoleLinkEl.textContent = '🛡️ เข้าสู่ระบบแอดมิน (สต็อก & จัดส่ง) →';
+          consoleLinkEl.classList.remove('hidden');
+          consoleLinkEl.classList.add('block');
+        } else {
+          consoleLinkEl.classList.add('hidden');
+          consoleLinkEl.classList.remove('block');
+        }
+      }
+
       if (gateNotice) gateNotice.classList.add('hidden');
       guestView.classList.add('hidden');
       memberView.classList.remove('hidden');
@@ -399,6 +434,7 @@
     };
 
     window.logoutMember = function () {
+      if (CloudyApp.setConsoleRole) CloudyApp.setConsoleRole('');
       CloudyApp.setUser(null);
       renderAuthState();
       CloudyApp.showToast('ออกจากระบบเรียบร้อยแล้ว', false);
@@ -417,7 +453,7 @@
       btn.textContent = showing ? 'แสดง' : 'ซ่อน';
     });
 
-    document.getElementById('auth-form').addEventListener('submit', (e) => {
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const errBox = document.getElementById('auth-error');
       const email = document.getElementById('auth-email').value.trim().toLowerCase();
@@ -431,33 +467,41 @@
       const existing = accounts[email];
 
       if (authMode === 'login') {
-        if (!existing) {
-          errBox.textContent = '⚠️ ไม่พบบัญชีอีเมลนี้ในระบบ กรุณากดแท็บ "สมัครสมาชิกใหม่" เพื่อลงทะเบียนก่อนเข้าใช้งาน';
+        const authenticated = CloudyApp.Backend && CloudyApp.Backend.authenticateAccount
+          ? await CloudyApp.Backend.authenticateAccount(email, password)
+          : (existing && existing.password === password ? existing : null);
+
+        if (!authenticated) {
+          const hasEmail = existing || email === 'owner@cloudypillow.com' || email === 'admin@cloudypillow.com';
+          errBox.textContent = hasEmail
+            ? '⚠️ รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง'
+            : '⚠️ ไม่พบบัญชีอีเมลนี้ในระบบ กรุณากดแท็บ "สมัครสมาชิกใหม่" เพื่อลงทะเบียนก่อนเข้าใช้งาน';
           errBox.classList.remove('hidden');
           return;
         }
-        if (existing.password !== password) {
-          errBox.textContent = '⚠️ รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง';
-          errBox.classList.remove('hidden');
-          return;
+
+        const role = authenticated.role === 'owner' || authenticated.role === 'admin' ? authenticated.role : 'member';
+        if (CloudyApp.setConsoleRole) {
+          CloudyApp.setConsoleRole(role === 'owner' || role === 'admin' ? role : '');
         }
         CloudyApp.setUser({
-          name: existing.name,
-          email: existing.email || email,
-          address: existing.address || '',
-          phone: existing.phone || '',
-          note: existing.note || ''
+          name: authenticated.name,
+          email: authenticated.email || email,
+          role,
+          address: authenticated.address || '',
+          phone: authenticated.phone || '',
+          note: authenticated.note || ''
         });
         renderAuthState();
-        CloudyApp.showToast(`ยินดีต้อนรับกลับคุณ ${existing.name} 💕`, false);
+        CloudyApp.showToast(`ยินดีต้อนรับคุณ ${authenticated.name} 💕`, false);
         setTimeout(() => {
           window.location.href = getSafeNextUrl();
         }, 650);
         return;
       }
 
-      if (existing) {
-        errBox.textContent = '⚠️ อีเมลนี้มีบัญชีสมาชิกอยู่แล้ว กรุณากดแท็บ "เข้าสู่ระบบ"';
+      if (existing || email === 'owner@cloudypillow.com' || email === 'admin@cloudypillow.com') {
+        errBox.textContent = '⚠️ อีเมลนี้ถูกใช้งานแล้ว กรุณากดแท็บ "เข้าสู่ระบบ"';
         errBox.classList.remove('hidden');
         return;
       }
@@ -466,6 +510,7 @@
       const userObj = {
         name: displayName,
         email,
+        role: 'member',
         password,
         address,
         phone,
@@ -473,7 +518,8 @@
         createdAt: new Date().toISOString()
       };
       saveAccountRecord(email, userObj);
-      CloudyApp.setUser({ name: displayName, email, address, phone, note });
+      if (CloudyApp.setConsoleRole) CloudyApp.setConsoleRole('');
+      CloudyApp.setUser({ name: displayName, email, role: 'member', address, phone, note });
       renderAuthState();
       CloudyApp.showToast(`สมัครสมาชิกสำเร็จ ยินดีต้อนรับคุณ ${displayName} 💕`, false);
       setTimeout(() => {

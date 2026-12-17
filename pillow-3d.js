@@ -1073,18 +1073,18 @@
           <!-- ซ้าย: เวทีหมุน 3 มิติ 360° + เลือกแสง + สลับดูรูป 2D -->
           <div id="qv-3d-viewport-wrap" class="md:col-span-7 relative flex flex-col justify-between min-h-[320px] sm:min-h-[420px] md:min-h-[480px] overflow-hidden md:rounded-l-[2rem] rounded-t-[1.75rem] md:rounded-tr-none border-b md:border-b-0 md:border-r border-amber-200/60 transition-colors duration-500">
 
-            <!-- แถบหัวเวที 3D -->
+            <!-- แถบหัวเวที 2D / 3D -->
             <div class="relative z-20 flex flex-wrap items-center justify-between gap-2 p-3.5 sm:p-4 pointer-events-none">
               <div class="flex items-center gap-1.5 pointer-events-auto">
                 <span id="c3d-discount" class="px-3 py-1 rounded-full bg-[#1B1128] text-amber-200 border border-amber-300/50 text-[11px] font-bold shadow-sm"></span>
-                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 border border-amber-200/80 text-[#3D225C] text-[11px] font-bold shadow-2xs">
-                  <span>360°</span>
-                  <span id="c3d-deg-badge" class="font-num-luxury text-[#7A2946]">0°</span>
+                <span id="c3d-view-pill" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 border border-amber-200/80 text-[#3D225C] text-[11px] font-bold shadow-2xs">
+                  <span id="c3d-view-mode-label">2D</span>
+                  <span id="c3d-deg-badge" class="hidden font-num-luxury text-[#7A2946]">0°</span>
                 </span>
               </div>
 
               <div class="flex items-center gap-1.5 pointer-events-auto">
-                <select id="c3d-light-mood" aria-label="เลือกโทนแสง" class="px-2.5 py-1.5 rounded-full bg-white/95 border border-amber-300/70 text-[#1B1424] text-[11px] font-semibold shadow-sm cursor-pointer">
+                <select id="c3d-light-mood" aria-label="เลือกโทนแสง" class="hidden px-2.5 py-1.5 rounded-full bg-white/95 border border-amber-300/70 text-[#1B1424] text-[11px] font-semibold shadow-sm cursor-pointer">
                   <option value="studio">แสงสตูดิโอ</option>
                   <option value="warm">แสงห้องนอนอุ่น</option>
                   <option value="evening">แสงโทนค่ำ</option>
@@ -1092,33 +1092,48 @@
                 <button
                   type="button"
                   id="c3d-mode-toggle"
-                  class="px-3 py-1.5 rounded-full bg-white/95 hover:bg-white border border-amber-300/70 text-[#1B1424] text-[11px] font-semibold shadow-sm transition cursor-pointer"
+                  class="px-3.5 py-1.5 rounded-full bg-[#1B1128] hover:bg-[#2F1D45] border border-amber-300/70 text-amber-100 text-[11px] font-semibold shadow-sm transition cursor-pointer"
                 >
-                  รูป 2D
+                  🔄 เปลี่ยนเป็น 3D 360°
                 </button>
               </div>
             </div>
 
-            <!-- พื้นที่แคนวาส WebGL -->
-            <div id="qv-3d-viewport" class="relative flex-1 w-full min-h-[220px] sm:min-h-[300px] cursor-grab active:cursor-grabbing touch-none select-none">
+            <!-- พื้นที่แคนวาส WebGL + รูป 2D เริ่มต้น -->
+            <div id="qv-3d-viewport" class="relative flex-1 w-full min-h-[240px] sm:min-h-[320px] cursor-grab active:cursor-grabbing touch-none select-none">
               <div id="qv-3d-canvas-host" class="w-full h-full"></div>
 
-              <div id="qv-2d-fallback" class="hidden absolute inset-0 flex items-center justify-center p-6 bg-white/95">
-                <img id="c3d-img-2d" src="" alt="" class="w-full h-56 sm:h-72 object-contain rounded-xl" />
+              <div id="qv-2d-fallback" class="absolute inset-0 flex flex-col items-center justify-center p-6 sm:p-8 bg-gradient-to-b from-white via-[#FCF9F4] to-[#F7F1FA]">
+                <img id="c3d-img-2d" src="" alt="" class="w-full h-56 sm:h-72 object-contain rounded-xl drop-shadow-[0_14px_24px_rgba(36,22,54,0.14)]" />
+                <button
+                  type="button"
+                  id="qv-switch-to-3d-cta"
+                  class="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1B1128] hover:bg-[#2F1D45] text-amber-100 border border-amber-300/60 text-xs font-semibold shadow-md transition cursor-pointer"
+                >
+                  <span>🔄 เปลี่ยนเป็นโมเดล 3D หมุนดู 360°</span>
+                </button>
               </div>
 
-              <div id="qv-3d-loading" class="hidden absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white/65 backdrop-blur-xs pointer-events-none">
+              <div id="qv-3d-loading" class="hidden absolute inset-0 flex flex-col items-center justify-center gap-2 bg-white/75 backdrop-blur-xs pointer-events-none">
                 <span class="w-8 h-8 rounded-full border-3 border-amber-300 border-t-[#1B1128] animate-spin"></span>
                 <span class="text-xs font-semibold text-[#3D225C]">กำลังปั้นโมเดลหมอน 3 มิติ...</span>
               </div>
 
-              <div id="qv-3d-hint" class="pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#1B1128]/78 text-amber-50 text-[10px] sm:text-[11px] font-medium whitespace-nowrap backdrop-blur-xs transition-opacity">
+              <div id="qv-3d-hint" class="hidden pointer-events-none absolute top-2 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#1B1128]/80 text-amber-50 text-[10px] sm:text-[11px] font-medium whitespace-nowrap backdrop-blur-xs transition-opacity">
                 ลากเมาส์ / ปัดนิ้วหมุน 360° • เลื่อนลูกกลิ้งเพื่อซูม
               </div>
             </div>
 
-            <!-- แถบปุ่มมุมมองและซูมด้านล่าง -->
-            <div id="qv-3d-controls" class="relative z-20 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-white/85 backdrop-blur-md border-t border-amber-200/50 text-[11px]">
+            <!-- แถบแจ้งสถานะเมื่ออยู่ในโหมดรูป 2D -->
+            <div id="qv-2d-footer" class="relative z-20 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-white/85 backdrop-blur-md border-t border-amber-200/50 text-[11px] text-[#3D225C]">
+              <span class="font-medium">📸 กำลังแสดงภาพสินค้าจริง (2D)</span>
+              <button type="button" id="qv-2d-footer-3d-btn" class="font-semibold text-[#7A2946] hover:underline cursor-pointer">
+                ดูโมเดลหมุน 3D 360° →
+              </button>
+            </div>
+
+            <!-- แถบปุ่มมุมมองและซูมด้านล่าง (แสดงเมื่อสลับเป็นโหมด 3D) -->
+            <div id="qv-3d-controls" class="hidden relative z-20 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-white/85 backdrop-blur-md border-t border-amber-200/50 text-[11px]">
               <div class="flex flex-wrap items-center gap-1">
                 <button type="button" data-c3d-angle="front" class="px-2.5 py-1 rounded-lg bg-[#1B1128] text-amber-100 font-semibold cursor-pointer">หน้า 0°</button>
                 <button type="button" data-c3d-angle="angle45" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#FAF6EF] border border-amber-200/80 text-[#1B1424] font-semibold cursor-pointer">45°</button>
@@ -1148,7 +1163,7 @@
               <p id="c3d-desc" class="text-xs sm:text-sm text-slate-600 mt-3 leading-relaxed"></p>
 
               <div class="mt-4 flex flex-wrap gap-1.5 text-[11px] font-medium text-[#3D225C]">
-                <span class="px-2.5 py-1 rounded-full bg-[#FAF6EF] border border-amber-200/70">หมุนชม 360° ได้จริง</span>
+                <span class="px-2.5 py-1 rounded-full bg-[#FAF6EF] border border-amber-200/70">ภาพ 2D &amp; โมเดล 3D 360°</span>
                 <span class="px-2.5 py-1 rounded-full bg-[#FAF6EF] border border-amber-200/70">กันไรฝุ่น 100%</span>
                 <span class="px-2.5 py-1 rounded-full bg-[#FAF6EF] border border-amber-200/70">รับประกัน 14 วัน</span>
               </div>
@@ -1192,6 +1207,16 @@
     document.getElementById('c3d-mode-toggle').addEventListener('click', () => {
       setViewMode(viewMode === '3d' ? '2d' : '3d');
     });
+
+    const sw3d = document.getElementById('qv-switch-to-3d-cta');
+    if (sw3d) {
+      sw3d.addEventListener('click', () => setViewMode('3d'));
+    }
+
+    const ft3d = document.getElementById('qv-2d-footer-3d-btn');
+    if (ft3d) {
+      ft3d.addEventListener('click', () => setViewMode('3d'));
+    }
 
     document.getElementById('c3d-light-mood').addEventListener('change', (e) => {
       applyLightingMood(e.target.value);
@@ -1251,27 +1276,87 @@
     velY = 0;
   }
 
-  function setViewMode(mode) {
+  let built3DProductId = null;
+
+  async function ensure3DModelBuilt() {
+    if (!currentProduct || built3DProductId === currentProduct.id) return true;
+    const prod = currentProduct;
+    const thumb = window.getPillowThumbnailUrl ? window.getPillowThumbnailUrl(prod) : prod.image;
+    const modal = document.getElementById('cloudy-3d-modal');
+    const loadingEl = document.getElementById('qv-3d-loading');
+    if (loadingEl) loadingEl.classList.remove('hidden');
+
+    try {
+      const [THREE, loadedImg] = await Promise.all([loadThreeLibrary(), loadProductImage(thumb)]);
+      if (!currentProduct || currentProduct.id !== prod.id || !modal || modal.classList.contains('hidden')) {
+        return false;
+      }
+
+      const ok = initWebGLScene(THREE);
+      if (!ok) throw new Error('WebGL init failed');
+
+      clearCurrentPillowModel();
+      const cutoutInfo = loadedImg ? extractCleanPillowCutout(loadedImg) : null;
+      const atlasTex = buildDualAtlasTexture(THREE, prod, cutoutInfo, loadedImg);
+      const modelGroup = buildPillow3DGroup(THREE, prod, atlasTex, cutoutInfo);
+      pillowPivot.add(modelGroup);
+      built3DProductId = prod.id;
+
+      if (loadingEl) loadingEl.classList.add('hidden');
+      return true;
+    } catch (err) {
+      if (loadingEl) loadingEl.classList.add('hidden');
+      return false;
+    }
+  }
+
+  async function setViewMode(mode) {
     viewMode = mode;
     const fallbackEl = document.getElementById('qv-2d-fallback');
     const toggleBtn = document.getElementById('c3d-mode-toggle');
     const controlsEl = document.getElementById('qv-3d-controls');
+    const footer2dEl = document.getElementById('qv-2d-footer');
     const hintEl = document.getElementById('qv-3d-hint');
+    const lightSelect = document.getElementById('c3d-light-mood');
+    const degBadge = document.getElementById('c3d-deg-badge');
+    const modeLabel = document.getElementById('c3d-view-mode-label');
 
     if (mode === '2d') {
       stopRenderLoop();
       if (fallbackEl) fallbackEl.classList.remove('hidden');
-      if (controlsEl) controlsEl.classList.add('opacity-40', 'pointer-events-none');
+      if (controlsEl) controlsEl.classList.add('hidden');
+      if (footer2dEl) footer2dEl.classList.remove('hidden');
       if (hintEl) hintEl.classList.add('hidden');
-      if (toggleBtn) toggleBtn.textContent = 'กลับสู่ 3D 360°';
-    } else {
-      if (fallbackEl) fallbackEl.classList.add('hidden');
-      if (controlsEl) controlsEl.classList.remove('opacity-40', 'pointer-events-none');
-      if (hintEl) hintEl.classList.remove('hidden');
-      if (toggleBtn) toggleBtn.textContent = 'รูป 2D';
-      resizeRenderer();
-      startRenderLoop();
+      if (lightSelect) lightSelect.classList.add('hidden');
+      if (degBadge) degBadge.classList.add('hidden');
+      if (modeLabel) modeLabel.textContent = 'รูปภาพ 2D';
+      if (toggleBtn) {
+        toggleBtn.textContent = '🔄 เปลี่ยนเป็น 3D 360°';
+        toggleBtn.className = 'px-3.5 py-1.5 rounded-full bg-[#1B1128] hover:bg-[#2F1D45] border border-amber-300/70 text-amber-100 text-[11px] font-semibold shadow-sm transition cursor-pointer';
+      }
+      return;
     }
+
+    // สลับเป็นมุมมอง 3D 360° เมื่อผู้ใช้กดปุ่มเปลี่ยน
+    if (fallbackEl) fallbackEl.classList.add('hidden');
+    if (footer2dEl) footer2dEl.classList.add('hidden');
+    if (controlsEl) controlsEl.classList.remove('hidden', 'opacity-40', 'pointer-events-none');
+    if (hintEl) hintEl.classList.remove('hidden');
+    if (lightSelect) lightSelect.classList.remove('hidden');
+    if (degBadge) degBadge.classList.remove('hidden');
+    if (modeLabel) modeLabel.textContent = '360°';
+    if (toggleBtn) {
+      toggleBtn.textContent = '🖼️ กลับไปดูรูป 2D';
+      toggleBtn.className = 'px-3 py-1.5 rounded-full bg-white/95 hover:bg-white border border-amber-300/70 text-[#1B1424] text-[11px] font-semibold shadow-sm transition cursor-pointer';
+    }
+
+    const builtOk = await ensure3DModelBuilt();
+    if (!builtOk || viewMode !== '3d') {
+      if (!builtOk && viewMode === '3d') setViewMode('2d');
+      return;
+    }
+    resizeRenderer();
+    startRenderLoop();
   }
 
   window.openQuickView = async function (productId) {
@@ -1279,6 +1364,7 @@
     if (!prod) return;
 
     currentProduct = prod;
+    built3DProductId = null;
     currentQty = 1;
     autoSpin = true;
     ensureModalExists();
@@ -1314,33 +1400,15 @@
     modal.classList.remove('hidden');
 
     const loadingEl = document.getElementById('qv-3d-loading');
-    if (loadingEl) loadingEl.classList.remove('hidden');
-    setViewMode('3d');
+    if (loadingEl) loadingEl.classList.add('hidden');
+
     resetCameraToDefault();
     currRotX = targetRotX;
     currRotY = targetRotY;
     currCamZ = targetCamZ;
 
-    try {
-      const [THREE, loadedImg] = await Promise.all([loadThreeLibrary(), loadProductImage(thumb)]);
-      if (!currentProduct || currentProduct.id !== prod.id || modal.classList.contains('hidden')) return;
-
-      const ok = initWebGLScene(THREE);
-      if (!ok) throw new Error('WebGL init failed');
-
-      clearCurrentPillowModel();
-      const cutoutInfo = loadedImg ? extractCleanPillowCutout(loadedImg) : null;
-      const atlasTex = buildDualAtlasTexture(THREE, prod, cutoutInfo, loadedImg);
-      const modelGroup = buildPillow3DGroup(THREE, prod, atlasTex, cutoutInfo);
-      pillowPivot.add(modelGroup);
-
-      if (loadingEl) loadingEl.classList.add('hidden');
-      resizeRenderer();
-      startRenderLoop();
-    } catch (err) {
-      if (loadingEl) loadingEl.classList.add('hidden');
-      setViewMode('2d');
-    }
+    // เปิดหน้าต่างดูหมอนเป็นรูปภาพ 2D ตั้งแต่แรกเสมอ และให้ผู้ใช้กดเปลี่ยนเป็น 3D เมื่อต้องการ
+    setViewMode('2d');
   };
 
   window.closeQuickView = function () {

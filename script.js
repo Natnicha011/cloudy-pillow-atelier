@@ -12,6 +12,7 @@ window.CLOUDY_LIVE_STOCK = null;
   const CART_KEY = 'cloudy_pillow_cart';
   const LEGACY_CART_KEY = 'cloudy_cart';
   const USER_KEY = 'cloudy_user';
+  const CONSOLE_SESSION_KEY = 'cloudy_admin_session';
   const ORDERS_KEY = 'cloudy_pillow_orders';
   const REVIEWS_KEY = 'cloudy_reviews';
   const ACCOUNTS_KEY = 'cloudy_accounts';
@@ -114,18 +115,73 @@ window.CLOUDY_LIVE_STOCK = null;
     window.dispatchEvent(new CustomEvent('cloudy:auth-updated', { detail: userObj || null }));
   }
 
+  function getConsoleRole() {
+    try {
+      const s = sessionStorage.getItem(CONSOLE_SESSION_KEY);
+      if (s === 'owner') return 'owner';
+      if (s === 'admin' || s === 'verified') return 'admin';
+    } catch (e) {}
+    const u = getUser();
+    if (u && (u.role === 'owner' || u.role === 'admin')) return u.role;
+    return '';
+  }
+
+  function setConsoleRole(role) {
+    try {
+      if (role === 'owner' || role === 'admin') {
+        sessionStorage.setItem(CONSOLE_SESSION_KEY, role);
+      } else {
+        sessionStorage.removeItem(CONSOLE_SESSION_KEY);
+      }
+    } catch (e) {}
+    updateAuthHeaderLinks();
+  }
+
+  function isOwner() {
+    return getConsoleRole() === 'owner';
+  }
+
+  function getCurrentRole() {
+    return getConsoleRole() || (getUser() ? getUser().role || 'member' : '');
+  }
+
   function updateAuthHeaderLinks() {
     const user = getUser();
+    const consoleRole = getConsoleRole();
     document.querySelectorAll('[data-auth-link]').forEach((el) => {
       const labelEl = el.querySelector('[data-auth-label]');
       if (!labelEl) return;
-      if (user) {
+      if (consoleRole === 'owner' && (!user || user.role === 'owner')) {
+        labelEl.textContent = 'เจ้าของร้าน';
+        el.title = 'บัญชีเจ้าของร้าน (Full Access)';
+      } else if (consoleRole === 'admin' && (!user || user.role === 'admin')) {
+        labelEl.textContent = 'แอดมินร้าน';
+        el.title = 'บัญชีแอดมินร้าน (สิทธิ์จำกัด)';
+      } else if (user) {
+        const prefix = user.role === 'owner' ? '👑 ' : user.role === 'admin' ? '🛡️ ' : '';
         const displayName = (user.name || user.email.split('@')[0]).slice(0, 14);
-        labelEl.textContent = displayName;
+        labelEl.textContent = prefix + displayName;
         el.title = `บัญชีของ ${user.name || user.email}`;
       } else {
         labelEl.textContent = 'สมาชิก';
         el.title = 'เข้าสู่ระบบ / สมัครสมาชิก';
+      }
+    });
+
+    document.querySelectorAll('[data-console-link]').forEach((el) => {
+      if (consoleRole === 'owner') {
+        el.classList.remove('hidden');
+        el.classList.add('inline-flex');
+        el.innerHTML = '<span>👑</span><span class="hidden md:inline">เจ้าของร้าน</span>';
+        el.title = 'ศูนย์ควบคุมเจ้าของร้าน (เข้าถึงทั้งหมด)';
+      } else if (consoleRole === 'admin') {
+        el.classList.remove('hidden');
+        el.classList.add('inline-flex');
+        el.innerHTML = '<span>🛡️</span><span class="hidden md:inline">หลังบ้าน</span>';
+        el.title = 'ระบบแอดมินร้าน (สิทธิ์จำกัด)';
+      } else {
+        el.classList.add('hidden');
+        el.classList.remove('inline-flex');
       }
     });
   }
@@ -816,7 +872,8 @@ window.CLOUDY_LIVE_STOCK = null;
       inquiries: Array.isArray(legacyInquiries) ? legacyInquiries : [],
       settings: {
         cloudApiUrl: '',
-        adminPassHash: ''
+        adminPassHash: '',
+        ownerPassHash: ''
       }
     };
     writeJsonStorage(BACKEND_DB_KEY, freshDb);
@@ -1026,16 +1083,110 @@ window.CLOUDY_LIVE_STOCK = null;
       syncCloudApiUrl();
     },
 
-    async verifyAdminPasscode(input) {
+    async authenticateAccount(email, password) {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      const rawPass = String(password || '');
+      if (!cleanEmail || !rawPass) return null;
+
+      if (cleanEmail === 'owner@cloudypillow.com') {
+        const ownerOk = await Backend.verifyOwnerPasscode(rawPass);
+        if (ownerOk) {
+          return {
+            name: 'เจ้าของร้าน Cloudy Pillow',
+            email: 'owner@cloudypillow.com',
+            role: 'owner',
+            phone: '095-854-7241',
+            address: 'Cloudy Pillow Atelier Flagship',
+            note: 'สิทธิ์เจ้าของร้าน (เข้าถึงทั้งหมด)'
+          };
+        }
+        return null;
+      }
+
+      if (cleanEmail === 'admin@cloudypillow.com') {
+        const db = readBackendDb();
+        const savedAdminHash = db.settings && db.settings.adminPassHash;
+        const adminPassMatches = savedAdminHash
+          ? (await sha256Hex(rawPass)) === savedAdminHash
+          : rawPass === 'Admin@2026' || rawPass === 'CLOUDY-ADMIN-2026';
+        if (adminPassMatches) {
+          return {
+            name: 'แอดมินร้าน Cloudy Pillow',
+            email: 'admin@cloudypillow.com',
+            role: 'admin',
+            phone: '095-854-7241',
+            address: 'ฝ่ายปฏิบัติการ Cloudy Pillow',
+            note: 'สิทธิ์แอดมิน (จัดการสต็อกและสถานะจัดส่ง)'
+          };
+        }
+        return null;
+      }
+
+      const accounts = Backend.getAccountsMap();
+      const acc = accounts[cleanEmail];
+      if (!acc || acc.password !== rawPass) return null;
+      return {
+        ...acc,
+        email: acc.email || cleanEmail,
+        role: acc.role === 'owner' || acc.role === 'admin' ? acc.role : 'member'
+      };
+    },
+
+    setAccountRole(email, role) {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      const nextRole = role === 'admin' ? 'admin' : 'member';
+      const db = readBackendDb();
+      if (!db.accounts || !db.accounts[cleanEmail]) return false;
+      db.accounts[cleanEmail].role = nextRole;
+      writeBackendDb(db);
+      return true;
+    },
+
+    async verifyConsolePasscode(input) {
+      const raw = String(input || '').trim();
+      if (!raw) return null;
+      const db = readBackendDb();
+
+      const savedOwnerHash = db.settings && db.settings.ownerPassHash;
+      if (savedOwnerHash) {
+        if ((await sha256Hex(raw)) === savedOwnerHash) return 'owner';
+      } else if (raw === 'CLOUDY-OWNER-2026' || raw === 'Owner@2026') {
+        return 'owner';
+      }
+
+      const savedAdminHash = db.settings && db.settings.adminPassHash;
+      if (savedAdminHash) {
+        if ((await sha256Hex(raw)) === savedAdminHash) return 'admin';
+      } else if (raw === 'CLOUDY-ADMIN-2026' || raw === 'Admin@2026') {
+        return 'admin';
+      }
+
+      return null;
+    },
+
+    async verifyOwnerPasscode(input) {
       const raw = String(input || '').trim();
       if (!raw) return false;
       const db = readBackendDb();
-      const savedHash = db.settings && db.settings.adminPassHash;
-      if (!savedHash) {
-        return raw === 'CLOUDY-ADMIN-2026';
+      const savedOwnerHash = db.settings && db.settings.ownerPassHash;
+      if (!savedOwnerHash) {
+        return raw === 'CLOUDY-OWNER-2026' || raw === 'Owner@2026';
       }
       const hashed = await sha256Hex(raw);
-      return hashed === savedHash;
+      return hashed === savedOwnerHash;
+    },
+
+    async setOwnerPasscode(newPasscode) {
+      const clean = String(newPasscode || '').trim();
+      if (clean.length < 6) return false;
+      const hashed = await sha256Hex(clean);
+      Backend.saveSettings({ ownerPassHash: hashed });
+      return true;
+    },
+
+    async verifyAdminPasscode(input) {
+      const role = await Backend.verifyConsolePasscode(input);
+      return role === 'admin' || role === 'owner';
     },
 
     async setAdminPasscode(newPasscode) {
@@ -1234,6 +1385,12 @@ window.CLOUDY_LIVE_STOCK = null;
 
             <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
               <a
+                href="admin.html"
+                data-console-link="true"
+                class="hidden items-center gap-1.5 px-3 py-2 rounded-full bg-[#FAF6EF] hover:bg-amber-100 text-[#7A2946] border border-amber-300/70 text-xs font-semibold transition shadow-sm"
+              ></a>
+
+              <a
                 href="login.html"
                 data-auth-link="true"
                 class="hidden sm:inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-full border text-xs sm:text-sm transition shadow-sm ${loginActiveCls}"
@@ -1364,6 +1521,10 @@ window.CLOUDY_LIVE_STOCK = null;
     updateAllCartBadges,
     getUser,
     setUser,
+    getConsoleRole,
+    setConsoleRole,
+    isOwner,
+    getCurrentRole,
     updateAuthHeaderLinks,
     showToast,
     getAvailableStock,
