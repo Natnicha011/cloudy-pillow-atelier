@@ -1055,6 +1055,105 @@
     });
   }
 
+  const normalized2DStudioCache = new Map();
+
+  function normalize2DStudioWhiteDataUrl(img) {
+    if (!img || !img.naturalWidth || !img.naturalHeight) return null;
+    if (normalized2DStudioCache.has(img.src)) {
+      return normalized2DStudioCache.get(img.src);
+    }
+
+    try {
+      const w = img.naturalWidth;
+      const h = img.naturalHeight;
+      const scale = Math.min(1, 760 / Math.max(w, h));
+      const cw = Math.max(32, Math.round(w * scale));
+      const ch = Math.max(32, Math.round(h * scale));
+
+      const c = document.createElement('canvas');
+      c.width = cw;
+      c.height = ch;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, cw, ch);
+
+      const imgData = ctx.getImageData(0, 0, cw, ch);
+      const d = imgData.data;
+
+      const samplePx = (px, py) => {
+        const idx = (Math.min(ch - 1, Math.max(0, py)) * cw + Math.min(cw - 1, Math.max(0, px))) * 4;
+        return [d[idx], d[idx + 1], d[idx + 2]];
+      };
+
+      const corners = [
+        samplePx(2, 2),
+        samplePx(cw - 3, 2),
+        samplePx(2, ch - 3),
+        samplePx(cw - 3, ch - 3),
+      ];
+      const minCornerCh = Math.min(...corners.map(([r, g, b]) => Math.min(r, g, b)));
+
+      // ถ้ารูปพื้นหลังเป็นสีขาวบริสุทธิ์ (#FFFFFF) อยู่แล้ว ไม่ต้องแปลงซ้ำ
+      if (minCornerCh >= 253) {
+        normalized2DStudioCache.set(img.src, null);
+        return null;
+      }
+
+      // ปรับสมดุลจุดขาวสตูดิโอ (Smooth White-Point) + เฟดขอบภาพให้เป็นสีขาว #FFFFFF อย่างกลมกลืน
+      // ไม่ใช้ flood-fill แบบแข็ง เพื่อไม่ให้กัดขอบหมอนสีขาว (เช่น หมอนหนุนขาว / หมอนผ้าห่มขาว)
+      const cornerMins = corners.map(([r, g, b]) => Math.min(r, g, b));
+      const whitePt = Math.max(234, Math.min(251, Math.min(...cornerMins) - 1));
+      const lowKnee = Math.max(198, whitePt - 34);
+      const marginX = Math.max(12, Math.round(cw * 0.14));
+      const marginY = Math.max(12, Math.round(ch * 0.14));
+
+      for (let y = 0; y < ch; y++) {
+        const dy = Math.min(y, ch - 1 - y);
+        const ty = dy < marginY ? dy / marginY : 1;
+        for (let x = 0; x < cw; x++) {
+          const dx = Math.min(x, cw - 1 - x);
+          const tx = dx < marginX ? dx / marginX : 1;
+          const idx = (y * cw + x) * 4;
+          const r = d[idx];
+          const g = d[idx + 1];
+          const b = d[idx + 2];
+          const minCh = Math.min(r, g, b);
+          const maxCh = Math.max(r, g, b);
+          const sat = maxCh - minCh;
+          if (sat > 22) continue;
+
+          const neutralW = 1 - Math.min(1, sat / 22);
+          let fade = 0;
+
+          if (minCh > lowKnee) {
+            const tLum = Math.min(1, (minCh - lowKnee) / Math.max(1, whitePt - lowKnee));
+            const smoothLum = tLum * tLum * (3 - 2 * tLum);
+            fade = smoothLum * neutralW;
+          }
+
+          if ((tx < 1 || ty < 1) && minCh >= 182) {
+            const edgeT = Math.min(tx, ty);
+            const edgeFade = (1 - edgeT * edgeT * (3 - 2 * edgeT)) * neutralW;
+            if (edgeFade > fade) fade = edgeFade;
+          }
+
+          if (fade > 0.001) {
+            d[idx] = Math.round(r + (255 - r) * fade);
+            d[idx + 1] = Math.round(g + (255 - g) * fade);
+            d[idx + 2] = Math.round(b + (255 - b) * fade);
+          }
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      const outUrl = c.toDataURL('image/png');
+      normalized2DStudioCache.set(img.src, outUrl);
+      return outUrl;
+    } catch (e) {
+      normalized2DStudioCache.set(img.src, null);
+      return null;
+    }
+  }
+
   function ensureModalExists() {
     let modal = document.getElementById('cloudy-3d-modal');
     if (modal) return modal;
@@ -1068,7 +1167,7 @@
     modal.setAttribute('aria-labelledby', 'c3d-name');
 
     modal.innerHTML = `
-      <div class="luxury-card bg-white/95 rounded-[1.75rem] sm:rounded-[2rem] max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-amber-200/80 animate-fade-up my-auto">
+      <div class="luxury-card bg-white rounded-[1.75rem] sm:rounded-[2rem] max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-amber-200/80 animate-fade-up my-auto">
         <div class="grid grid-cols-1 md:grid-cols-12">
           <!-- ซ้าย: เวทีหมุน 3 มิติ 360° + เลือกแสง + สลับดูรูป 2D -->
           <div id="qv-3d-viewport-wrap" class="md:col-span-7 relative flex flex-col justify-between min-h-[320px] sm:min-h-[420px] md:min-h-[480px] overflow-hidden md:rounded-l-[2rem] rounded-t-[1.75rem] md:rounded-tr-none border-b md:border-b-0 md:border-r border-amber-200/60 transition-colors duration-500">
@@ -1103,8 +1202,8 @@
             <div id="qv-3d-viewport" class="relative flex-1 w-full min-h-[240px] sm:min-h-[320px] cursor-grab active:cursor-grabbing touch-none select-none">
               <div id="qv-3d-canvas-host" class="w-full h-full"></div>
 
-              <div id="qv-2d-fallback" class="absolute inset-0 flex flex-col items-center justify-center p-6 sm:p-8 bg-gradient-to-b from-white via-[#FCF9F4] to-[#F7F1FA]">
-                <img id="c3d-img-2d" src="" alt="" class="w-full h-56 sm:h-72 object-contain rounded-xl drop-shadow-[0_14px_24px_rgba(36,22,54,0.14)]" />
+              <div id="qv-2d-fallback" class="absolute inset-0 flex flex-col items-center justify-center p-6 sm:p-8 bg-white">
+                <img id="c3d-img-2d" src="" alt="" class="w-full h-56 sm:h-72 object-contain bg-white" />
                 <button
                   type="button"
                   id="qv-switch-to-3d-cta"
@@ -1125,7 +1224,7 @@
             </div>
 
             <!-- แถบแจ้งสถานะเมื่ออยู่ในโหมดรูป 2D -->
-            <div id="qv-2d-footer" class="relative z-20 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-white/85 backdrop-blur-md border-t border-amber-200/50 text-[11px] text-[#3D225C]">
+            <div id="qv-2d-footer" class="relative z-20 flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 bg-white border-t border-slate-100 text-[11px] text-[#3D225C]">
               <span class="font-medium">📸 กำลังแสดงภาพสินค้าจริง (2D)</span>
               <button type="button" id="qv-2d-footer-3d-btn" class="font-semibold text-[#7A2946] hover:underline cursor-pointer">
                 ดูโมเดลหมุน 3D 360° →
@@ -1312,6 +1411,7 @@
 
   async function setViewMode(mode) {
     viewMode = mode;
+    const viewportWrap = document.getElementById('qv-3d-viewport-wrap');
     const fallbackEl = document.getElementById('qv-2d-fallback');
     const toggleBtn = document.getElementById('c3d-mode-toggle');
     const controlsEl = document.getElementById('qv-3d-controls');
@@ -1323,6 +1423,7 @@
 
     if (mode === '2d') {
       stopRenderLoop();
+      if (viewportWrap) viewportWrap.style.background = '#ffffff';
       if (fallbackEl) fallbackEl.classList.remove('hidden');
       if (controlsEl) controlsEl.classList.add('hidden');
       if (footer2dEl) footer2dEl.classList.remove('hidden');
@@ -1338,6 +1439,7 @@
     }
 
     // สลับเป็นมุมมอง 3D 360° เมื่อผู้ใช้กดปุ่มเปลี่ยน
+    applyLightingMood(lightSelect ? lightSelect.value : lightMood);
     if (fallbackEl) fallbackEl.classList.add('hidden');
     if (footer2dEl) footer2dEl.classList.add('hidden');
     if (controlsEl) controlsEl.classList.remove('hidden', 'opacity-40', 'pointer-events-none');
@@ -1373,8 +1475,16 @@
     const stock = window.CloudyApp ? CloudyApp.getAvailableStock(prod.id, prod.stock) : prod.stock;
     const thumb = window.getPillowThumbnailUrl ? window.getPillowThumbnailUrl(prod) : prod.image;
 
-    document.getElementById('c3d-img-2d').src = thumb;
-    document.getElementById('c3d-img-2d').alt = prod.name;
+    const img2dEl = document.getElementById('c3d-img-2d');
+    img2dEl.src = thumb;
+    img2dEl.alt = prod.name;
+    loadProductImage(thumb).then((loadedImg) => {
+      if (!loadedImg || !currentProduct || currentProduct.id !== prod.id) return;
+      const whiteUrl = normalize2DStudioWhiteDataUrl(loadedImg);
+      if (whiteUrl) {
+        img2dEl.src = whiteUrl;
+      }
+    });
     document.getElementById('c3d-discount').textContent = `ประหยัด ${discountPct}%`;
     document.getElementById('c3d-cat').textContent = prod.categoryTitle;
     document.getElementById('c3d-name').textContent = prod.name;
