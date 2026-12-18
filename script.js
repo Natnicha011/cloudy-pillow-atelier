@@ -1530,6 +1530,7 @@ window.CLOUDY_LIVE_STOCK = null;
     getAvailableStock,
     applyStockBadgesToButtons,
     enhancePillowFrames,
+    normalizeStudioWhiteDataUrl,
     renderShell(options) {
       injectFavicon();
       renderHeader(options);
@@ -1538,42 +1539,171 @@ window.CLOUDY_LIVE_STOCK = null;
   };
 
   // =========================================================================
-  // 8) ระบบอนิเมชั่นกรอบหมอน 3 มิติ & Cursor Spotlight Sheen ทุกหน้า
+  // 8) ระบบอนิเมชั่นกรอบหมอน 3 มิติ, Passe-Partout & Cursor Spotlight ทุกหน้า
   // =========================================================================
+  const normalizedStudioWhiteCache = new Map();
+
+  function normalizeStudioWhiteDataUrl(img, maxDim) {
+    if (!img || !img.naturalWidth || !img.naturalHeight) return null;
+    const limit = maxDim || 760;
+    const cacheKey = `${img.src}#${limit}`;
+    if (normalizedStudioWhiteCache.has(cacheKey)) {
+      return normalizedStudioWhiteCache.get(cacheKey);
+    }
+
+    try {
+      const w = img.naturalWidth;
+      const h = img.naturalHeight;
+      const scale = Math.min(1, limit / Math.max(w, h));
+      const cw = Math.max(32, Math.round(w * scale));
+      const ch = Math.max(32, Math.round(h * scale));
+
+      const c = document.createElement('canvas');
+      c.width = cw;
+      c.height = ch;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, cw, ch);
+
+      const imgData = ctx.getImageData(0, 0, cw, ch);
+      const d = imgData.data;
+
+      const samplePx = (px, py) => {
+        const idx = (Math.min(ch - 1, Math.max(0, py)) * cw + Math.min(cw - 1, Math.max(0, px))) * 4;
+        return [d[idx], d[idx + 1], d[idx + 2]];
+      };
+
+      const corners = [
+        samplePx(2, 2),
+        samplePx(cw - 3, 2),
+        samplePx(2, ch - 3),
+        samplePx(cw - 3, ch - 3),
+      ];
+      const cornerMins = corners.map(([r, g, b]) => Math.min(r, g, b));
+      const minCornerCh = Math.min(...cornerMins);
+
+      if (minCornerCh >= 253) {
+        normalizedStudioWhiteCache.set(cacheKey, null);
+        return null;
+      }
+
+      const whitePt = Math.max(234, Math.min(251, minCornerCh - 1));
+      const lowKnee = Math.max(198, whitePt - 34);
+      const marginX = Math.max(12, Math.round(cw * 0.14));
+      const marginY = Math.max(12, Math.round(ch * 0.14));
+
+      for (let y = 0; y < ch; y++) {
+        const dy = Math.min(y, ch - 1 - y);
+        const ty = dy < marginY ? dy / marginY : 1;
+        for (let x = 0; x < cw; x++) {
+          const dx = Math.min(x, cw - 1 - x);
+          const tx = dx < marginX ? dx / marginX : 1;
+          const idx = (y * cw + x) * 4;
+          const r = d[idx];
+          const g = d[idx + 1];
+          const b = d[idx + 2];
+          const minCh = Math.min(r, g, b);
+          const maxCh = Math.max(r, g, b);
+          const sat = maxCh - minCh;
+          if (sat > 22) continue;
+
+          const neutralW = 1 - Math.min(1, sat / 22);
+          let fade = 0;
+
+          if (minCh > lowKnee) {
+            const tLum = Math.min(1, (minCh - lowKnee) / Math.max(1, whitePt - lowKnee));
+            fade = tLum * tLum * (3 - 2 * tLum) * neutralW;
+          }
+
+          if ((tx < 1 || ty < 1) && minCh >= 182) {
+            const edgeT = Math.min(tx, ty);
+            const edgeFade = (1 - edgeT * edgeT * (3 - 2 * edgeT)) * neutralW;
+            if (edgeFade > fade) fade = edgeFade;
+          }
+
+          if (fade > 0.001) {
+            d[idx] = Math.round(r + (255 - r) * fade);
+            d[idx + 1] = Math.round(g + (255 - g) * fade);
+            d[idx + 2] = Math.round(b + (255 - b) * fade);
+          }
+        }
+      }
+
+      ctx.putImageData(imgData, 0, 0);
+      const outUrl = c.toDataURL('image/png');
+      normalizedStudioWhiteCache.set(cacheKey, outUrl);
+      return outUrl;
+    } catch (e) {
+      normalizedStudioWhiteCache.set(cacheKey, null);
+      return null;
+    }
+  }
+
+  function applyStudioWhiteOnImage(imgEl, maxDim) {
+    if (!imgEl || imgEl.dataset.studioWhitened === '1') return;
+    const apply = () => {
+      if (imgEl.dataset.studioWhitened === '1') return;
+      imgEl.dataset.studioWhitened = '1';
+      if (!imgEl.src || imgEl.src.startsWith('data:')) return;
+      const whiteUrl = normalizeStudioWhiteDataUrl(imgEl, maxDim);
+      if (whiteUrl) imgEl.src = whiteUrl;
+    };
+    if (imgEl.complete && imgEl.naturalWidth > 0) {
+      apply();
+    } else {
+      imgEl.addEventListener('load', apply, { once: true });
+    }
+  }
+
   function enhancePillowFrames(root) {
     const scope = root && typeof root.querySelectorAll === 'function' ? root : document;
     const frames = scope.querySelectorAll('.pillow-frame-luxury');
     frames.forEach((frame) => {
-      if (frame.dataset.atelierReady === '1') return;
-      frame.dataset.atelierReady = '1';
+      if (frame.dataset.atelierReady !== '1') {
+        frame.dataset.atelierReady = '1';
 
-      const frag = document.createDocumentFragment();
-      const halo = document.createElement('span');
-      halo.className = 'pillow-atelier-halo';
-      halo.setAttribute('aria-hidden', 'true');
+        const frag = document.createDocumentFragment();
+        const halo = document.createElement('span');
+        halo.className = 'pillow-atelier-halo';
+        halo.setAttribute('aria-hidden', 'true');
 
-      const sheen = document.createElement('span');
-      sheen.className = 'pillow-atelier-sheen';
-      sheen.setAttribute('aria-hidden', 'true');
+        if (!frame.classList.contains('pillow-frame-sm')) {
+          const pedestal = document.createElement('span');
+          pedestal.className = 'pillow-atelier-pedestal';
+          pedestal.setAttribute('aria-hidden', 'true');
+          frag.appendChild(pedestal);
+        }
 
-      const beam = document.createElement('span');
-      beam.className = 'pillow-sheen-beam';
-      beam.setAttribute('aria-hidden', 'true');
+        const passepartout = document.createElement('span');
+        passepartout.className = 'pillow-atelier-passepartout';
+        passepartout.setAttribute('aria-hidden', 'true');
 
-      const corners = document.createElement('span');
-      corners.className = 'pillow-atelier-corners';
-      corners.setAttribute('aria-hidden', 'true');
-      corners.innerHTML =
-        '<span class="pillow-corner-bracket pillow-corner-tl"></span>' +
-        '<span class="pillow-corner-bracket pillow-corner-tr"></span>' +
-        '<span class="pillow-corner-bracket pillow-corner-bl"></span>' +
-        '<span class="pillow-corner-bracket pillow-corner-br"></span>';
+        const sheen = document.createElement('span');
+        sheen.className = 'pillow-atelier-sheen';
+        sheen.setAttribute('aria-hidden', 'true');
 
-      frag.appendChild(halo);
-      frag.appendChild(sheen);
-      frag.appendChild(beam);
-      frag.appendChild(corners);
-      frame.prepend(frag);
+        const beam = document.createElement('span');
+        beam.className = 'pillow-sheen-beam';
+        beam.setAttribute('aria-hidden', 'true');
+
+        const corners = document.createElement('span');
+        corners.className = 'pillow-atelier-corners';
+        corners.setAttribute('aria-hidden', 'true');
+        corners.innerHTML =
+          '<span class="pillow-corner-bracket pillow-corner-tl"></span>' +
+          '<span class="pillow-corner-bracket pillow-corner-tr"></span>' +
+          '<span class="pillow-corner-bracket pillow-corner-bl"></span>' +
+          '<span class="pillow-corner-bracket pillow-corner-br"></span>';
+
+        frag.appendChild(halo);
+        frag.appendChild(passepartout);
+        frag.appendChild(sheen);
+        frag.appendChild(beam);
+        frag.appendChild(corners);
+        frame.prepend(frag);
+      }
+
+      const img = frame.querySelector(':scope > img');
+      if (img) applyStudioWhiteOnImage(img, frame.classList.contains('pillow-frame-sm') ? 260 : 520);
     });
   }
 

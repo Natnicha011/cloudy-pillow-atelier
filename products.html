@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261216b" />
+  <link rel="stylesheet" href="styles.css?v=20261218a" />
 </head>
 <body class="flex flex-col min-h-screen overflow-x-clip">
 
@@ -204,31 +204,31 @@
       }).replace(/"/g, '&quot;');
 
       const mediaHtml = hasRealImg
-        ? `<img src="${item.image}" alt="${item.name}" loading="lazy" class="w-full h-full object-contain p-3" />`
-        : `<canvas class="studio-fallback-canvas w-full h-full object-contain p-3" data-item="${safeRenderData}"></canvas>`;
+        ? `<img src="${item.image}" alt="${item.name}" loading="lazy" class="w-full h-full object-contain p-2.5 sm:p-3" />`
+        : `<canvas class="studio-fallback-canvas w-full h-full object-contain p-2.5 sm:p-3" data-item="${safeRenderData}"></canvas>`;
 
       return `
         <article class="group luxury-card pillow-card-luxury rounded-3xl p-5 flex flex-col justify-between">
           <div>
             <div
               onclick="openQuickView('${item.id}')"
-              class="pillow-frame-luxury relative rounded-2xl overflow-hidden studio-photo-box h-56 sm:h-60 flex items-center justify-center mb-4 border border-amber-200/50 cursor-pointer"
+              class="pillow-frame-luxury relative rounded-2xl overflow-hidden studio-photo-box h-56 sm:h-60 flex items-center justify-center mb-4 p-3 pb-4 border border-amber-300/60 cursor-pointer"
             >
-              <span class="absolute top-3 left-3 z-20 px-3 py-1 rounded-full bg-amber-50/95 border border-amber-200 text-amber-800 text-[11px] font-bold shadow-2xs">
+              <span class="font-num-luxury absolute top-3 left-3 z-20 px-2.5 py-0.5 rounded-full bg-[#1B1128] border border-[#D4AF37]/65 text-amber-200 text-[10px] font-bold tracking-wider shadow-sm">
                 -${discountPct}%
               </span>
-              <span class="absolute top-3 right-3 z-20 w-5 h-5 rounded-full border-2 border-white shadow-xs" style="background-color: ${item.swatch};"></span>
+              <span class="absolute top-3 right-3 z-20 w-5 h-5 rounded-full border-2 border-white ring-1 ring-[#B88B3A]/75 shadow-[0_2px_8px_rgba(27,17,40,0.22)]" style="background-color: ${item.swatch};"></span>
               ${mediaHtml}
-              <span class="opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-3 right-3 z-20 px-3 py-1 rounded-full bg-[#1B1128]/90 text-amber-100 text-[11px] font-semibold shadow-sm border border-amber-300/50">
+              <span class="opacity-0 group-hover:opacity-100 transition-opacity absolute bottom-3 right-3 z-20 px-3 py-1 rounded-full bg-[#1B1128]/95 text-amber-100 text-[11px] font-semibold shadow-sm border border-amber-300/55">
                 🔄 ดู 3D 360°
               </span>
-              <span class="absolute bottom-3 left-3 z-20 px-2.5 py-0.5 rounded-full bg-white/90 text-[#3D225C] text-[10px] font-bold border border-amber-200/70">
-                360°
+              <span class="absolute bottom-3 left-3 z-20 px-2.5 py-0.5 rounded-full bg-white/95 text-[#3D225C] text-[10px] font-bold border border-[#B88B3A]/50 shadow-2xs">
+                ✦ 360°
               </span>
             </div>
 
-            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAF6EF] border border-amber-200/70 text-[#3D225C] text-[11px] font-medium mb-2">
-              <span class="w-2 h-2 rounded-full border border-amber-200" style="background-color: ${item.swatch};"></span>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gradient-to-r from-[#FCF8EE] to-[#FAF4FA] border border-amber-300/65 text-[#3D225C] text-[11px] font-semibold mb-2 shadow-2xs">
+              <span class="w-2 h-2 rounded-full border border-amber-300" style="background-color: ${item.swatch};"></span>
               <span>${item.colorName}</span>
             </div>
 
@@ -244,7 +244,7 @@
             </p>
           </div>
 
-          <div class="mt-4 pt-3.5 border-t border-amber-100/60 flex items-end justify-between gap-2">
+          <div class="mt-4 pt-3.5 border-t border-amber-200/55 flex items-end justify-between gap-2">
             <div>
               <span class="text-xs text-slate-400 line-through block">฿${item.oldPrice.toLocaleString()}</span>
               <span class="font-num-luxury text-xl font-extrabold text-[#241636]">฿${item.price.toLocaleString()}</span>

@@ -1055,103 +1055,11 @@
     });
   }
 
-  const normalized2DStudioCache = new Map();
-
   function normalize2DStudioWhiteDataUrl(img) {
-    if (!img || !img.naturalWidth || !img.naturalHeight) return null;
-    if (normalized2DStudioCache.has(img.src)) {
-      return normalized2DStudioCache.get(img.src);
+    if (window.CloudyApp && typeof window.CloudyApp.normalizeStudioWhiteDataUrl === 'function') {
+      return window.CloudyApp.normalizeStudioWhiteDataUrl(img, 760);
     }
-
-    try {
-      const w = img.naturalWidth;
-      const h = img.naturalHeight;
-      const scale = Math.min(1, 760 / Math.max(w, h));
-      const cw = Math.max(32, Math.round(w * scale));
-      const ch = Math.max(32, Math.round(h * scale));
-
-      const c = document.createElement('canvas');
-      c.width = cw;
-      c.height = ch;
-      const ctx = c.getContext('2d', { willReadFrequently: true });
-      ctx.drawImage(img, 0, 0, cw, ch);
-
-      const imgData = ctx.getImageData(0, 0, cw, ch);
-      const d = imgData.data;
-
-      const samplePx = (px, py) => {
-        const idx = (Math.min(ch - 1, Math.max(0, py)) * cw + Math.min(cw - 1, Math.max(0, px))) * 4;
-        return [d[idx], d[idx + 1], d[idx + 2]];
-      };
-
-      const corners = [
-        samplePx(2, 2),
-        samplePx(cw - 3, 2),
-        samplePx(2, ch - 3),
-        samplePx(cw - 3, ch - 3),
-      ];
-      const minCornerCh = Math.min(...corners.map(([r, g, b]) => Math.min(r, g, b)));
-
-      // ถ้ารูปพื้นหลังเป็นสีขาวบริสุทธิ์ (#FFFFFF) อยู่แล้ว ไม่ต้องแปลงซ้ำ
-      if (minCornerCh >= 253) {
-        normalized2DStudioCache.set(img.src, null);
-        return null;
-      }
-
-      // ปรับสมดุลจุดขาวสตูดิโอ (Smooth White-Point) + เฟดขอบภาพให้เป็นสีขาว #FFFFFF อย่างกลมกลืน
-      // ไม่ใช้ flood-fill แบบแข็ง เพื่อไม่ให้กัดขอบหมอนสีขาว (เช่น หมอนหนุนขาว / หมอนผ้าห่มขาว)
-      const cornerMins = corners.map(([r, g, b]) => Math.min(r, g, b));
-      const whitePt = Math.max(234, Math.min(251, Math.min(...cornerMins) - 1));
-      const lowKnee = Math.max(198, whitePt - 34);
-      const marginX = Math.max(12, Math.round(cw * 0.14));
-      const marginY = Math.max(12, Math.round(ch * 0.14));
-
-      for (let y = 0; y < ch; y++) {
-        const dy = Math.min(y, ch - 1 - y);
-        const ty = dy < marginY ? dy / marginY : 1;
-        for (let x = 0; x < cw; x++) {
-          const dx = Math.min(x, cw - 1 - x);
-          const tx = dx < marginX ? dx / marginX : 1;
-          const idx = (y * cw + x) * 4;
-          const r = d[idx];
-          const g = d[idx + 1];
-          const b = d[idx + 2];
-          const minCh = Math.min(r, g, b);
-          const maxCh = Math.max(r, g, b);
-          const sat = maxCh - minCh;
-          if (sat > 22) continue;
-
-          const neutralW = 1 - Math.min(1, sat / 22);
-          let fade = 0;
-
-          if (minCh > lowKnee) {
-            const tLum = Math.min(1, (minCh - lowKnee) / Math.max(1, whitePt - lowKnee));
-            const smoothLum = tLum * tLum * (3 - 2 * tLum);
-            fade = smoothLum * neutralW;
-          }
-
-          if ((tx < 1 || ty < 1) && minCh >= 182) {
-            const edgeT = Math.min(tx, ty);
-            const edgeFade = (1 - edgeT * edgeT * (3 - 2 * edgeT)) * neutralW;
-            if (edgeFade > fade) fade = edgeFade;
-          }
-
-          if (fade > 0.001) {
-            d[idx] = Math.round(r + (255 - r) * fade);
-            d[idx + 1] = Math.round(g + (255 - g) * fade);
-            d[idx + 2] = Math.round(b + (255 - b) * fade);
-          }
-        }
-      }
-
-      ctx.putImageData(imgData, 0, 0);
-      const outUrl = c.toDataURL('image/png');
-      normalized2DStudioCache.set(img.src, outUrl);
-      return outUrl;
-    } catch (e) {
-      normalized2DStudioCache.set(img.src, null);
-      return null;
-    }
+    return null;
   }
 
   function ensureModalExists() {
@@ -1167,7 +1075,7 @@
     modal.setAttribute('aria-labelledby', 'c3d-name');
 
     modal.innerHTML = `
-      <div class="luxury-card bg-white rounded-[1.75rem] sm:rounded-[2rem] max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl border border-amber-200/80 animate-fade-up my-auto">
+      <div class="luxury-card bg-white rounded-[1.75rem] sm:rounded-[2rem] max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-[0_32px_80px_-18px_rgba(27,17,40,0.45)] border border-amber-300/75 ring-1 ring-amber-400/25 animate-fade-up my-auto">
         <div class="grid grid-cols-1 md:grid-cols-12">
           <!-- ซ้าย: เวทีหมุน 3 มิติ 360° + เลือกแสง + สลับดูรูป 2D -->
           <div id="qv-3d-viewport-wrap" class="md:col-span-7 relative flex flex-col justify-between min-h-[320px] sm:min-h-[420px] md:min-h-[480px] overflow-hidden md:rounded-l-[2rem] rounded-t-[1.75rem] md:rounded-tr-none border-b md:border-b-0 md:border-r border-amber-200/60 transition-colors duration-500">
